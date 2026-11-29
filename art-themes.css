@@ -91,3 +91,7 @@ html[data-card-columns="3"] .art-theme-card-grid{grid-template-columns:repeat(3,
  .is-story-groups .art-story-card-grid.art-story-layout-3 .art-theme-card-scene,
  .is-story-groups .art-story-card-grid.art-story-layout-9 .art-theme-card-scene{font-size:.5rem}
 }
+
+/* 4열: 완료 버튼이 찜 버튼을 덮지 않도록 오른쪽에 고정 */
+@media(max-width:620px){html[data-card-columns="4"] body.collector-simple-dex .art-theme-owned-button{right:5px;left:auto;bottom:auto;font-size:0;padding:0}}
+@media(max-width:380px){html[data-card-columns="4"] .art-theme-card-grid .wish-heart{left:4px}}

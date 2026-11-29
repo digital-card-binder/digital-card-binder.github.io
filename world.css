@@ -586,12 +586,15 @@ html[data-card-columns="4"] .world-chapter-sequence {
     min-height: 0;
     padding-inline: 4px;
   }
+}
+
+@media (max-width: 380px) {
+  html[data-card-columns="4"] .world-chapter-sequence .wish-heart {
+    left: 4px;
+  }
 
   html[data-card-columns="4"] .world-chapter-sequence .collection-complete-button {
     right: 3px;
-    left: 3px;
-    font-size: .52rem;
-    padding-inline: 0;
   }
 }
 

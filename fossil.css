@@ -132,3 +132,8 @@ html[data-card-columns="4"] .fossil-grid { grid-template-columns: repeat(4,minma
   html[data-card-columns="4"] .fossil-complete-button { right: 5px; bottom: 5px; left: 5px; min-height: 32px; font-size: 8px; padding: 3px; }
   .fossil-dialog-details { grid-template-columns: 1fr; }
 }
+
+/* 4열: 완료 버튼이 찜 버튼을 덮지 않도록 오른쪽에 고정 */
+@media (max-width: 620px) {
+  html[data-card-columns="4"] body.collector-simple-dex .fossil-complete-button { right: 5px; left: auto; bottom: auto; font-size: 0; padding: 0; }
+}
