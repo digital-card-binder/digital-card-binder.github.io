@@ -261,6 +261,45 @@
     });
   }
 
+  // 비로그인 상태에서 수집 버튼을 눌렀을 때 모든 도감이 함께 쓰는 로그인 안내창.
+  // 저장 로직은 건드리지 않고, 로그인은 상단의 기존 Google 로그인 버튼에 맡긴다.
+  function showLoginPrompt(message) {
+    let prompt = document.querySelector("#dcb-login-prompt");
+    if (!prompt) {
+      prompt = document.createElement("dialog");
+      prompt.id = "dcb-login-prompt";
+      prompt.className = "dcb-login-prompt";
+      prompt.setAttribute("aria-labelledby", "dcb-login-prompt-title");
+      prompt.setAttribute("aria-describedby", "dcb-login-prompt-message");
+      prompt.innerHTML = `
+        <h2 id="dcb-login-prompt-title">로그인이 필요해요</h2>
+        <p id="dcb-login-prompt-message"></p>
+        <div class="dcb-login-prompt-actions">
+          <button type="button" data-prompt-close>닫기</button>
+          <button type="button" data-prompt-login>Google 로그인</button>
+        </div>
+      `;
+      prompt.addEventListener("click", (event) => {
+        if (event.target === prompt) prompt.close();
+      });
+      prompt.querySelector("[data-prompt-close]").addEventListener("click", () => prompt.close());
+      prompt.querySelector("[data-prompt-login]").addEventListener("click", () => {
+        prompt.close();
+        // 팝업 차단을 피하려면 사용자의 클릭 안에서 바로 호출해야 한다.
+        document.querySelector("#firebase-login")?.click();
+      });
+      document.body.append(prompt);
+    }
+
+    const headerLogin = document.querySelector("#firebase-login");
+    prompt.querySelector("[data-prompt-login]").hidden =
+      !headerLogin || headerLogin.hidden || headerLogin.disabled;
+    prompt.querySelector("#dcb-login-prompt-message").textContent = message;
+    if (!prompt.open) prompt.showModal();
+  }
+
+  window.DcbLoginPrompt = showLoginPrompt;
+
   document.addEventListener("click", confirmLoginAge, true);
 
   if (document.readyState === "loading") {

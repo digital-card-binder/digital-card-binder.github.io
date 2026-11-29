@@ -730,7 +730,7 @@
 
   function requireAccount() {
     if (!canEdit()) {
-      alert("Google 계정으로 로그인해야 내 도감을 수정할 수 있습니다.");
+      (window.DcbLoginPrompt || window.alert)("Google 계정으로 로그인해야 내 도감을 수정할 수 있습니다.");
       return false;
     }
     return true;

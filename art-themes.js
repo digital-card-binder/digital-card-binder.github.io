@@ -128,7 +128,7 @@
       event.stopPropagation();
       const manager = account();
       if (!manager?.canEdit?.()) {
-        alert("Google 로그인 후 내 도감을 수정할 수 있습니다.");
+        (window.DcbLoginPrompt || window.alert)("Google 로그인 후 내 도감을 수정할 수 있습니다.");
         return;
       }
       button.disabled = true;
@@ -195,7 +195,7 @@
         event.stopPropagation();
         const manager = account();
         if (!manager?.canEdit?.()) {
-          alert("Google 로그인 후 내 도감을 수정할 수 있습니다.");
+          (window.DcbLoginPrompt || window.alert)("Google 로그인 후 내 도감을 수정할 수 있습니다.");
           return;
         }
         button.disabled = true;

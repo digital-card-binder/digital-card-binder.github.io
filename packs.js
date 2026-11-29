@@ -700,7 +700,7 @@ async function persistPackOwned(pack, owned) {
 
 async function togglePackCompletion(pack, button) {
   if (!canEditPackCollection()) {
-    alert("Google 로그인 후 내 팩 수집 상태를 저장할 수 있습니다.");
+    (window.DcbLoginPrompt || window.alert)("Google 로그인 후 내 팩 수집 상태를 저장할 수 있습니다.");
     return;
   }
   button.disabled = true;
@@ -976,7 +976,7 @@ function updatePromoAction(button, pack) {
 
 async function togglePromoPack(pack, button) {
   if (!canEditPackCollection()) {
-    alert("Google 로그인 후 내 프로모 컬렉션을 변경할 수 있습니다.");
+    (window.DcbLoginPrompt || window.alert)("Google 로그인 후 내 프로모 컬렉션을 변경할 수 있습니다.");
     return;
   }
   button.disabled = true;
@@ -1165,7 +1165,7 @@ function renderPromo() {
 
 function openPromoCreateDialog() {
   if (!canEditPackCollection()) {
-    alert("Google 로그인 후 새 프로모를 직접 등록할 수 있습니다.");
+    (window.DcbLoginPrompt || window.alert)("Google 로그인 후 새 프로모를 직접 등록할 수 있습니다.");
     return;
   }
   const form = $("promo-create-form");

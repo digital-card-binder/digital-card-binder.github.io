@@ -232,7 +232,7 @@ function updateDialogOwnedState(person) {
 async function togglePeopleCompletion(person, button) {
   const account = window.PokemonPeopleManager;
   if (!account?.canEdit?.()) {
-    alert("Google 로그인 후 내 보유 상태를 저장할 수 있습니다.");
+    (window.DcbLoginPrompt || window.alert)("Google 로그인 후 내 보유 상태를 저장할 수 있습니다.");
     return;
   }
 

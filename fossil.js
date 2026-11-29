@@ -192,7 +192,7 @@ function updateComplete(button, card) {
 async function toggleOwned(card, button) {
   const account = window.PokemonDexPageAccount;
   if (!account?.canEdit?.()) {
-    alert("Google 로그인 후 내 수집 상태를 저장할 수 있습니다.");
+    (window.DcbLoginPrompt || window.alert)("Google 로그인 후 내 수집 상태를 저장할 수 있습니다.");
     return;
   }
   button.disabled = true;

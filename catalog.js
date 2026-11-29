@@ -1116,7 +1116,7 @@ function renderQuickCollectControl() {
       const next = Boolean(input.checked);
       if (next && !quickCollectCanEdit()) {
         input.checked = false;
-        alert("Google 로그인 후 빠른 수집 모드를 사용할 수 있습니다.");
+        (window.DcbLoginPrompt || window.alert)("Google 로그인 후 빠른 수집 모드를 사용할 수 있습니다.");
         return;
       }
       quickCollectMode = next;
@@ -1256,7 +1256,7 @@ function openQuickVariantPicker(card) {
 
 async function quickToggleCatalogCard(card, button) {
   if (!quickCollectCanEdit()) {
-    alert("Google 로그인 후 빠른 수집 모드를 사용할 수 있습니다.");
+    (window.DcbLoginPrompt || window.alert)("Google 로그인 후 빠른 수집 모드를 사용할 수 있습니다.");
     return;
   }
   if (card.quickCollectSaving) return;
@@ -1382,7 +1382,7 @@ function refreshCatalogAfterOwnershipSave(card) {
 async function toggleCatalogCompletion(card, button) {
   const account = window.PokemonDexPageAccount;
   if (!account?.canEdit?.()) {
-    alert("Google 로그인 후 내 수집 상태를 저장할 수 있습니다.");
+    (window.DcbLoginPrompt || window.alert)("Google 로그인 후 내 수집 상태를 저장할 수 있습니다.");
     return;
   }
 
