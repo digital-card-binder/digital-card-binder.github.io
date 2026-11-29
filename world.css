@@ -511,3 +511,110 @@
   padding-top: 14px;
   border-top: 1px dashed var(--line);
 }
+
+/* 다른 도감과 같은 압축 구성: 검색·지역 선택 아래에 카드가 바로 보인다. */
+.world-binder-panel.catalog-panel .world-story-title {
+  margin: 4px 2px 8px;
+  color: var(--ink);
+  font-size: .95rem;
+}
+
+.world-search-empty {
+  margin: 18px 2px;
+  color: #4b6076;
+  text-align: center;
+}
+
+body.dex-compact.collector-collection-page .world-binder-panel.catalog-panel {
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+body.dex-compact.collector-collection-page .dex-tools .dex-menus .world-generation-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  transform: none;
+  opacity: 1;
+}
+
+body.dex-compact .dex-tools .dex-menus .world-generation-button :is(strong, span) {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+html[data-card-columns="2"] .world-chapter-sequence {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html[data-card-columns="3"] .world-chapter-sequence {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+html[data-card-columns="4"] .world-chapter-sequence {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 690px) {
+  html[data-card-columns="4"] .world-journey {
+    padding-inline: 6px;
+  }
+
+  html[data-card-columns="4"] .world-chapter-sequence {
+    gap: 4px;
+  }
+
+  html[data-card-columns="4"] .world-chapter-sequence .card-name-en,
+  html[data-card-columns="4"] .world-chapter-sequence .card-tag,
+  html[data-card-columns="4"] .world-chapter-sequence .world-reference-origin,
+  html[data-card-columns="4"] .world-chapter-sequence .status-badge {
+    display: none;
+  }
+
+  html[data-card-columns="4"] .world-chapter-sequence .card-name-ko {
+    font-size: .56rem;
+  }
+
+  html[data-card-columns="4"] .world-chapter-sequence .world-card-body {
+    min-height: 0;
+    padding-inline: 4px;
+  }
+
+  html[data-card-columns="4"] .world-chapter-sequence .collection-complete-button {
+    right: 3px;
+    left: 3px;
+    font-size: .52rem;
+    padding-inline: 0;
+  }
+}
+
+@media print {
+  .collector-quick-controls,
+  .world-owned-button,
+  .world-chapter-sequence .wish-heart,
+  .world-search-empty,
+  .world-binder-panel .results-bar {
+    display: none !important;
+  }
+
+  .world-journey {
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  .world-chapter-sequence {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 2.2mm !important;
+  }
+
+  .world-chapter-sequence > * {
+    break-inside: avoid;
+  }
+}

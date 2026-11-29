@@ -25,7 +25,7 @@ const PRINT_ASSET_VERSIONS = {"./packs-promo-helper.js":"d3bbfc1a7996"};
   }
 
   async function waitForImages(){
-    const images=[...document.querySelectorAll("#card-grid img,#artist-card-grid img")];
+    const images=[...document.querySelectorAll("#card-grid img,#artist-card-grid img,#world-binder-content img")];
     images.forEach(image=>image.loading="eager");
     const tasks=images.map(image=>{
       if(image.complete)return Promise.resolve();

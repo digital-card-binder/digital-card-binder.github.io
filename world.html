@@ -12,13 +12,14 @@
     <link rel="icon" href="./assets/brand/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png" sizes="180x180" />
     <meta property="og:image" content="https://digital-card-binder.github.io/assets/brand/og-image.png" />
-    <link rel="stylesheet" href="./styles.css?v=9345027c854c" />
+    <link rel="stylesheet" href="./styles.css?v=398b87d7d8fb" />
     <link rel="stylesheet" href="./legal.css?v=8f2e2c916a04" />
     <link rel="stylesheet" href="./collection-manager.css?v=332f22b3a57d" />
     <link rel="stylesheet" href="./collector.css?v=36745f2b5be5" />
-    <link rel="stylesheet" href="./world.css?v=4d4646a21812" />
+    <link rel="stylesheet" href="./world.css?v=5e750f77f434" />
     <link rel="stylesheet" href="./world-mobile.css?v=1deb366ccd5a" />
     <link rel="stylesheet" href="./theme-detail.css?v=4aaa0f0a114d" />
+    <link rel="stylesheet" href="./print.css?v=f74be068586c" />
     <link rel="stylesheet" href="./collection-preview.css?v=362b7c72c8c5" />
     <link rel="stylesheet" href="./card-scanner.css?v=6d389069ee42" data-card-scanner-style="true" />
     <script src="./card-image-cdn.js?v=73ed9a2ef4dd" defer></script>
@@ -33,19 +34,20 @@
     <script src="./collector-collection-registry.js?v=cb08b4d59c30" defer></script>
     <script src="./collector-public-view.js?v=fbcabd853c6b" defer></script>
     <script src="./collector-public-sync.js?v=ecbb5d1ba6a1" defer></script>
-    <script src="./collector-nav.js?v=5f4d8a0c4f27" defer></script><script src="./card-scanner.js?v=e09b092918b3" defer data-card-scanner-script="true"></script>
+    <script src="./collector-nav.js?v=edc46c1096d9" defer></script><script src="./card-scanner.js?v=e09b092918b3" defer data-card-scanner-script="true"></script>
     <script src="./collection-preview.js?v=3c032388ba5a" defer></script>
     <script src="./firebase-page-manager.js?v=ed5d697644f4" defer></script>
     <script src="./owner-sheets-sync.js?v=10b7b988ceee" defer></script>
-    <script src="./world.js?v=d5a84279ce70" defer></script>
+    <script src="./world.js?v=c940d1babf42" defer></script>
+    <script src="./print.js?v=22bba70948dc" defer></script>
     <script src="./detail-card-navigation.js?v=2afbeb8b4d8c" defer></script>
     <script src="./world-card-code.js?v=41628a6a06e5" defer></script>
       <script src="./binder-bridge.js?v=c581c3f1d174" defer></script>
       <script src="./site-mobile-nav.js?v=a9720440c610" defer></script>
       <script src="./core/wish/wishlist.js?v=e3bd26b61ef0" defer></script>
       <script src="./wish-ui.js?v=c566b1673a48" defer></script>
-    <link rel="stylesheet" href="./dex-compact.css?v=2dfa1d873861" />
-    <script src="./dex-compact.js?v=4e87ac664e69" defer></script>
+    <link rel="stylesheet" href="./dex-compact.css?v=1030f0efe7af" />
+    <script src="./dex-compact.js?v=4eb8ded8d43f" defer></script>
   </head>
   <body class="theme-detail-page" data-page="world-exploration" data-catalog="world">
     <a class="skip-link" href="#main-content">본문으로 바로가기</a>
@@ -62,9 +64,14 @@
         <a href="./national.html">전국도감</a>
         <a href="./theme.html" aria-current="page">테마도감</a>
         <a href="./packs.html">팩도감</a>
+        <a href="./custom.html">나만의 도감</a>
         <a href="./studio.html">바인더 스튜디오</a>
         <a href="./#home-collection-section">나의 수집</a>
       </nav>
+      <div class="site-header-actions">
+        <a class="site-header-action" href="./card-radar.html" aria-label="카드 레이더 열기"><span aria-hidden="true">📡</span><span>레이더</span></a>
+        <a class="site-header-action" href="./collector-settings.html" aria-label="수집 설정"><span aria-hidden="true">⚙</span><span>수집 설정</span></a>
+      </div>
       <span class="header-chip">공개 보기</span>
     </header>
 
@@ -118,27 +125,23 @@
           </div>
         </section>
 
-        <section class="world-generation-panel" aria-labelledby="world-generation-title">
-          <div class="world-section-head">
-            <div>
-              
-              <h2 id="world-generation-title">지역별 월드 선택</h2>
+        <section class="world-binder-panel catalog-panel" aria-labelledby="world-story-title">
+          <div class="filter-panel world-filter-panel">
+            <label class="search-field">
+              <span class="search-icon" aria-hidden="true"></span><span class="sr-only">월드탐험도감 검색</span>
+              <input id="world-search" type="search" autocomplete="off" placeholder="이 지역의 장소·포켓몬·인물 검색" />
+            </label>
+            <div class="filter-row">
+              <div id="world-generation-grid" class="pill-group world-generation-grid" role="group" aria-label="지역 선택"></div>
             </div>
-            <p>지역마다 3개의 스토리 챕터 안에 장소·포켓몬·인물을 실제 탐험 흐름처럼 섞어 배치합니다.</p>
           </div>
-          <div id="world-generation-grid" class="world-generation-grid" role="group" aria-label="세대 선택"></div>
-        </section>
-
-        <section class="world-binder-panel" aria-labelledby="world-story-title">
-          <div class="world-story-header">
-            <div>
-              <p id="world-story-kicker" class="world-story-kicker">1세대 · 관동 · KANTO</p>
-              <h2 id="world-story-title">관동지방 장소 아카이브</h2>
-              <p id="world-story-tagline">체육관과 숲, 도로, 발전소, 연구소, 로켓단 시설까지 실제 한국어판 장소·스타디움 카드로 관동을 기록한다.</p>
-            </div>
-            <div id="world-story-chips" class="world-story-chips" aria-label="지역 탐험 하이라이트"></div>
+          <div class="results-bar">
+            <p id="world-result-count" role="status"></p>
+            <button class="print-button" type="button" data-print-page>인쇄 · PDF 저장</button>
           </div>
+          <h2 id="world-story-title" class="world-story-title">관동 탐험 아카이브</h2>
           <div id="world-binder-content" class="world-binder-shell" aria-live="polite"></div>
+          <p id="world-search-empty" class="world-search-empty" hidden>조건에 맞는 카드가 없습니다.</p>
         </section>
 
         <footer class="site-footer">

@@ -147,9 +147,10 @@
       quick.append(columnButton);
       document.body.classList.add("dex-has-column-button");
     }
-    const label = `${next.dataset.columns}열`;
+    // 현재 상태가 아니라 누르면 바뀌는 배열임을 문구로 알린다.
+    const label = `${next.dataset.columns}열로 보기`;
     set(columnButton, "textContent", label);
-    columnButton.setAttribute("aria-label", `${label}로 보기`);
+    columnButton.setAttribute("aria-label", label);
   }
 
   /* 메뉴에서 기본값이 아닌 조건이 선택돼 있는지 확인한다. */

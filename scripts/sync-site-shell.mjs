@@ -136,9 +136,10 @@ const TOP_NAV_ITEMS = [
   {
     href: "./theme.html",
     label: "테마도감",
-    pages: ["theme.html", "ar.html", "artists.html", "people.html", "trainer-pokemon.html", "fossil.html", "world.html", "art-themes.html", "eevee.html", "pokemon-collections.html", "custom.html"],
+    pages: ["theme.html", "ar.html", "artists.html", "people.html", "trainer-pokemon.html", "fossil.html", "world.html", "art-themes.html", "eevee.html", "pokemon-collections.html"],
   },
   { href: "./packs.html", label: "팩도감", pages: ["packs.html"] },
+  { href: "./custom.html", label: "나만의 도감", pages: ["custom.html"] },
   { href: "./studio.html", label: "바인더 스튜디오", pages: ["studio.html"] },
   { href: "./#home-collection-section", label: "나의 수집", pages: [] },
 ];
@@ -152,6 +153,12 @@ function renderTopNav(filename) {
         ${links.join("\n        ")}
       </nav>`;
 }
+
+// 휴대폰 상단바 오른쪽은 홈과 같은 두 버튼을 쓴다. 전체 메뉴는 하단 "메뉴" 탭이 담당한다.
+const headerActions = `<div class="site-header-actions">
+        <a class="site-header-action" href="./card-radar.html" aria-label="카드 레이더 열기"><span aria-hidden="true">📡</span><span>레이더</span></a>
+        <a class="site-header-action" href="./collector-settings.html" aria-label="수집 설정"><span aria-hidden="true">⚙</span><span>수집 설정</span></a>
+      </div>`;
 
 function footerLink(href, label, filename, activeFilename = "") {
   const current = activeFilename && filename === activeFilename ? ' aria-current="page"' : "";
@@ -182,7 +189,8 @@ function synchronize(filename, source) {
     if (filename !== "index.html") {
       next = next.replace(/\s*<nav class="studio-top-nav"[\s\S]*?<\/nav>/, "");
       next = next.replace(/\s*<nav class="site-top-nav"[\s\S]*?<\/nav>/, "");
-      next = next.replace(brand, `${brand}\n      ${renderTopNav(filename)}`);
+      next = next.replace(/\s*<div class="site-header-actions">[\s\S]*?<\/div>/, "");
+      next = next.replace(brand, `${brand}\n      ${renderTopNav(filename)}\n      ${headerActions}`);
     }
   }
 

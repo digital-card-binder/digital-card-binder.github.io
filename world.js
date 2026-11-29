@@ -308,28 +308,20 @@
       button.type = "button";
       button.dataset.generation = String(item.generation);
       button.className = "world-generation-button";
+      button.title = item.status === "active" ? `${item.region} · ${item.regionEn}` : `${item.region} · 준비 중`;
       button.classList.toggle("is-active", item.generation === state.generation);
       button.classList.toggle("is-planned", item.status !== "active");
       button.setAttribute("aria-pressed", String(item.generation === state.generation));
 
-      const cardCount = item.slots?.length || 0;
-      const pageCount = item.pages?.length || (cardCount ? Math.ceil(cardCount / 12) : 0);
       const title = document.createElement("strong");
       title.textContent = `${item.generation}세대`;
       const region = document.createElement("span");
-      region.textContent = `${item.region} · ${item.regionEn}`;
-      const meta = document.createElement("small");
-      const pokemonCount = item.pokemonRefs?.length || 0;
-      const peopleCount = item.peopleRefs?.length || 0;
-      meta.textContent = item.status === "active"
-        ? `${cardCount} 장소 · ${pokemonCount} 포켓몬 · ${peopleCount} 인물`
-        : "준비 중";
-      button.append(title, region, meta);
+      region.textContent = item.region;
+      button.append(title, region);
 
       button.addEventListener("click", () => {
         state.generation = item.generation;
         renderAll();
-        document.querySelector(".world-binder-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       container.append(button);
       if (focusedGeneration === button.dataset.generation) button.focus({ preventScroll: true });
@@ -535,53 +527,16 @@
     const wrapper = document.createElement("section");
     wrapper.className = "world-journey";
 
-    const intro = document.createElement("div");
-    intro.className = "world-journey-intro";
-    const kicker = document.createElement("span");
-    kicker.textContent = "스토리 탐험";
-    const title = document.createElement("strong");
-    title.textContent = `${generation.region}의 이야기를 카드로 따라가기`;
-    const description = document.createElement("p");
-    description.textContent =
-      "장소·포켓몬·인물을 이야기 순서에 맞춰 함께 배치했습니다. 모든 항목은 월드탐험도감 안에서 독립적으로 수집하고 대표 카드를 바꿀 수 있습니다.";
-    intro.append(kicker, title, description);
-    wrapper.append(intro);
-
     (generation.chapters || []).forEach((chapter, index) => {
       wrapper.append(renderStoryChapter(generation, chapter, index));
     });
 
-    const note = document.createElement("p");
-    note.className = "world-journey-note";
-    note.textContent =
-      "이 지역은 장소 12장·포켓몬 6종·인물 4명을 월드탐험 전용 수집 대상으로 관리합니다. 기존 장소 108개의 worldDex 보유값은 그대로 유지됩니다.";
-    wrapper.append(note);
     return wrapper;
   }
 
   function renderActiveGeneration(generation) {
     const title = el("world-story-title");
-    const tagline = el("world-story-tagline");
-    const kicker = el("world-story-kicker");
     if (title) title.textContent = generation.title;
-    if (tagline) tagline.textContent = generation.tagline;
-    if (kicker) kicker.textContent = `${generation.generation}세대 · ${generation.region} · ${generation.regionEn}`;
-
-    const chips = el("world-story-chips");
-    if (chips) {
-      chips.replaceChildren();
-      const referenceLabels = [
-        ...(generation.places || []).slice(0, 3),
-        ...(generation.pokemonRefs || []).slice(0, 3).map((number) => pokemonByNumber(number)?.nameKo).filter(Boolean),
-        ...(generation.peopleRefs || []).slice(0, 2).map((personId) => personById(personId)?.nameKo).filter(Boolean),
-      ];
-      referenceLabels.forEach((label) => {
-        const chip = document.createElement("span");
-        chip.className = "world-story-chip";
-        chip.textContent = label;
-        chips.append(chip);
-      });
-    }
 
     const binder = el("world-binder-content");
     if (!binder) return;

@@ -9,7 +9,7 @@
   const MOBILE_CARD_COLUMNS_STORAGE_KEY = "pokemonDexMobileCardColumnsV1";
   const COMPACT_CARD_LAYOUT_QUERY = "(max-width: 920px)";
   const MOBILE_CARD_LAYOUT_QUERY = "(max-width: 690px)";
-  const SITE_BUILD_VERSION = "b-fc1510cd11c4";
+  const SITE_BUILD_VERSION = "b-83ec31ea999c";
   const CARD_SCANNER_JS_VERSION = "03f62e451e5f";
   const CARD_SCANNER_CSS_VERSION = "1f4470ec220e";
   const NAV_ACCORDION_STORAGE_KEY = "digitalCardBinderNavAccordionV1";
@@ -1142,7 +1142,7 @@
     },
     world: {
       status: "",
-      surfaces: [".world-generation-panel"],
+      surfaces: [".world-filter-panel"],
       worldVisualFilter: true,
     },
     artThemes: {
@@ -1172,20 +1172,36 @@
       document.body.dataset.worldQuickStatus = normalized;
     }
 
+    const query = String(document.querySelector("#world-search")?.value || "")
+      .trim()
+      .toLowerCase();
+    const searchTargets =
+      ".number-badge, .card-tag, .card-name-ko, .card-name-en, .world-selected-card, .card-meta";
+    let total = 0;
+    let visible = 0;
+
     document.querySelectorAll("#world-binder-content .world-slot").forEach((card) => {
       const owned = !card.classList.contains("is-missing");
-      card.hidden =
-        normalized === "owned"
-          ? !owned
-          : normalized === "missing"
-            ? owned
-            : false;
+      const matches = !query || [...card.querySelectorAll(searchTargets)]
+        .some((node) => node.textContent.toLowerCase().includes(query));
+      card.hidden = !matches ||
+        (normalized === "owned" ? !owned : normalized === "missing" ? owned : false);
+      total += 1;
+      if (!card.hidden) visible += 1;
     });
 
     document.querySelectorAll("#world-binder-content .world-journey-chapter").forEach((chapter) => {
       const cards = [...chapter.querySelectorAll(".world-slot")];
       chapter.hidden = Boolean(cards.length) && cards.every((card) => card.hidden);
     });
+
+    const count = document.querySelector("#world-result-count");
+    if (count) {
+      const text = `${visible}장 표시 / 이 지역 ${total}장`;
+      if (count.textContent !== text) count.textContent = text;
+    }
+    const empty = document.querySelector("#world-search-empty");
+    if (empty) empty.hidden = !total || visible > 0;
   }
 
   function installUnifiedDexControls() {
@@ -1280,6 +1296,9 @@
           subtree: true,
         });
       }
+      document.querySelector("#world-search")?.addEventListener?.("input", () => {
+        applyWorldVisualStatus(currentStatus());
+      });
       applyWorldVisualStatus("all");
     }
 
@@ -1672,23 +1691,14 @@
     if (!document.getElementById("card-radar-nav-style")) {
       const sheet = document.createElement("style");
       sheet.id = "card-radar-nav-style";
+      // 다른 메뉴와 같은 모양을 쓰고, 선택 표시는 카드 레이더 화면(.is-active)에서만 나타난다.
       sheet.textContent = [
-        ".collection-nav .card-radar-shortcut{border:1px solid #b8c9fa!important;",
-        "background:linear-gradient(120deg,#eff4ff,#e8eeff)!important;",
-        "color:#233b86!important;border-radius:13px!important;",
-        "margin:8px 0!important;padding:11px 12px!important;min-height:54px!important}",
-        ".collection-nav .card-radar-shortcut:hover{border-color:#6589ef!important;",
-        "background:#e1eaff!important}",
-        ".collection-nav .card-radar-shortcut strong{color:#254bb5!important}",
-        ".collection-nav .card-radar-shortcut small{color:#5774ae!important}",
         ".card-radar-shortcut .radar-shortcut-emoji{font-size:21px;flex:0 0 30px;",
         "display:inline-flex;align-items:center;justify-content:center}",
-        
-        ".home-top-nav .card-radar-mobile-link{color:#80f2ed!important;font-weight:850!important;",
-        "border:1px solid rgba(72,209,225,.45);border-radius:999px;",
-        "padding:8px 11px;background:rgba(14,78,108,.44)}",
-        "@media(max-width:690px){.collection-nav .card-radar-shortcut{min-width:144px!important;",
-        "padding:8px 10px!important;margin:4px!important}.card-radar-shortcut small{font-size:10px!important}}"
+        ".home-top-nav .card-radar-mobile-link{color:#245079!important;font-weight:850!important;",
+        "border:1px solid #d4e3f2;border-radius:999px;",
+        "padding:8px 11px;background:#f1f7ff}",
+        "@media(max-width:690px){.collection-nav .card-radar-shortcut{min-width:144px!important}}"
       ].join("");
       document.head.append(sheet);
     }

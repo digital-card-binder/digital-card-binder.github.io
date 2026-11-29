@@ -97,7 +97,7 @@ body.dex-compact.collector-collection-page .catalog-panel.collector-content-pane
 
 /* 보기 탭과 열 전환 */
 body.dex-compact.collector-collection-page.collector-simple-dex.dex-has-column-button .collector-quick-controls {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 52px;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 84px;
 }
 body.dex-compact.collector-collection-page.collector-simple-dex .collector-quick-controls {
   margin: 0 0 8px;
@@ -110,6 +110,8 @@ body.dex-compact.collector-collection-page.collector-simple-dex .collector-quick
   border: 1px solid #74879a;
   background: #fff;
   color: #17314f;
+  padding-inline: 2px;
+  white-space: nowrap;
 }
 body.dex-compact.dex-has-column-button .results-bar :is(.series-card-layout-options, .card-layout-options) {
   display: none;

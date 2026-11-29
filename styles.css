@@ -2950,3 +2950,61 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
     display: none;
   }
 }
+
+/* 휴대폰 상단바: 모든 화면이 홈과 같은 레이더·수집 설정 버튼을 쓴다. */
+.site-header-actions {
+  display: none;
+}
+
+@media (max-width: 690px) {
+  body:not([data-page="dashboard"]) .site-header > .site-header-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .site-header-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 40px;
+    border: 1px solid #d4e3f2;
+    border-radius: 12px;
+    background: #f1f7ff;
+    color: #245079;
+    font-size: 0.7rem;
+    font-weight: 850;
+    padding: 0 10px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* 로그인은 홈과 같이 "수집 설정"에서 한다. */
+  body:not([data-page="dashboard"]) .site-header:has(> .site-header-actions) > .firebase-auth-panel {
+    display: none !important;
+  }
+
+  /* 하단 "메뉴" 탭이 있는 화면에서는 상단 메뉴 버튼이 중복이다. */
+  body.dcb-has-mobile-nav .site-header > .collection-mobile-menu-button,
+  body:has(> .collection-mobile-tabs) .site-header > .collection-mobile-menu-button {
+    display: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-header-action {
+    padding: 0 7px;
+  }
+}
+
+@media (min-width: 1101px) and (max-width: 1360px) {
+  body:not([data-page="dashboard"]) .site-header > .site-top-nav {
+    gap: 12px;
+  }
+
+  body:not([data-page="dashboard"]) .site-header .site-top-nav a {
+    font-size: 0.76rem;
+  }
+}
