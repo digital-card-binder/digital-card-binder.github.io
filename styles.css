@@ -2981,8 +2981,38 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
     white-space: nowrap;
   }
 
-  /* 로그인은 홈과 같이 "수집 설정"에서 한다. */
+  /* 로그인·로그아웃은 홈과 같이 "수집 설정"에서 한다. */
   body:not([data-page="dashboard"]) .site-header:has(> .site-header-actions) > .firebase-auth-panel {
+    display: none !important;
+  }
+
+  /* 수집 설정 화면에서는 자기 자신으로 가는 링크 대신 계정 버튼(로그아웃)을 보여준다. */
+  body[data-page="collector-settings"] .site-header > .site-header-actions > a[href$="collector-settings.html"] {
+    display: none;
+  }
+
+  /* 헤더가 2칸 grid라 레이더와 로그아웃이 같은 칸에 겹치지 않도록 한 줄로 배치한다. */
+  body[data-page="collector-settings"] .site-header:has(> .site-header-actions) {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+  }
+
+  body[data-page="collector-settings"] .site-header:has(> .site-header-actions) > .firebase-auth-panel.is-account {
+    display: flex !important;
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    order: 3;
+    margin: 0;
+    flex: 0 0 auto;
+    border: 0;
+    background: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  body[data-page="collector-settings"] .site-header > #firebase-auth-panel.is-account > :not(#firebase-logout) {
     display: none !important;
   }
 
