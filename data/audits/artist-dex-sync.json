@@ -4,13 +4,13 @@
  "cardCount": 18759,
  "addedCount": 0,
  "added": {},
- "heldCount": 1296,
+ "heldCount": 1277,
  "heldByReason": {
-  "image-unavailable": 823,
+  "image-unavailable": 806,
   "name-mismatch": 232,
-  "no-visual-match": 74,
+  "no-visual-match": 76,
   "no-korean-catalog-row": 138,
-  "name-ambiguous": 28,
+  "name-ambiguous": 24,
   "unknown-species": 1
  },
  "held": [
@@ -5472,7 +5472,7 @@
   {
    "artist": "PLANETA Tsuji",
    "tcgdexPath": "S/S-P/020.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "PLANETA Tsuji",
@@ -5534,60 +5534,6 @@
   },
   {
    "artist": "NC Empire",
-   "tcgdexPath": "SV/SVEL/019.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "NC Empire",
-   "tcgdexPath": "SV/SVEM/020.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "NC Empire",
-   "tcgdexPath": "SV/SVF/032.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "NC Empire",
-   "tcgdexPath": "SV/SVHK/022.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "NC Empire",
-   "tcgdexPath": "SV/SVHM/022.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "NC Empire",
-   "tcgdexPath": "SV/SVK/039.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "NC Empire",
-   "tcgdexPath": "SV/SVLN/022.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "NC Empire",
-   "tcgdexPath": "SV/SVLS/022.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "NC Empire",
-   "tcgdexPath": "SV/SV4a/181.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "NC Empire",
-   "tcgdexPath": "SV/SV1a/069.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    66,
-    92
-   ]
-  },
-  {
-   "artist": "NC Empire",
    "tcgdexPath": "S/S-P/039.ts",
    "reason": "image-unavailable"
   },
@@ -5631,11 +5577,6 @@
    "catalogNames": []
   },
   {
-   "artist": "NC Empire",
-   "tcgdexPath": "S/S8b/268.ts",
-   "reason": "image-unavailable"
-  },
-  {
    "artist": "kurumitsu",
    "tcgdexPath": "SV/SV-P/053.ts",
    "reason": "image-unavailable"
@@ -5648,11 +5589,6 @@
     938
    ],
    "catalogNames": []
-  },
-  {
-   "artist": "kurumitsu",
-   "tcgdexPath": "SV/SVHM/002.ts",
-   "reason": "image-unavailable"
   },
   {
    "artist": "kurumitsu",
@@ -5677,11 +5613,6 @@
   },
   {
    "artist": "PLANETA Igarashi",
-   "tcgdexPath": "SV/SVHK/010.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "PLANETA Igarashi",
    "tcgdexPath": "S/S-P/033.ts",
    "reason": "name-mismatch",
    "dexIds": [
@@ -5699,7 +5630,7 @@
   {
    "artist": "PLANETA Igarashi",
    "tcgdexPath": "S/S-P/076.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "PLANETA Igarashi",
@@ -5870,21 +5801,6 @@
    "catalogNames": []
   },
   {
-   "artist": "Nagomi Nijo",
-   "tcgdexPath": "S/S9/096.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    97,
-    116,
-    124
-   ]
-  },
-  {
-   "artist": "Nagomi Nijo",
-   "tcgdexPath": "S/S8b/073.ts",
-   "reason": "image-unavailable"
-  },
-  {
    "artist": "Satoshi Shirai",
    "tcgdexPath": "S/S-P/219.ts",
    "reason": "image-unavailable"
@@ -5902,20 +5818,6 @@
    "artist": "Sumiyoshi Kizuki",
    "tcgdexPath": "BW/BW8a/031.ts",
    "reason": "no-korean-catalog-row"
-  },
-  {
-   "artist": "Toshinao Aoki",
-   "tcgdexPath": "SV/SV5a/093.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    63,
-    87
-   ]
-  },
-  {
-   "artist": "Toshinao Aoki",
-   "tcgdexPath": "S/S12a/242.ts",
-   "reason": "image-unavailable"
   },
   {
    "artist": "akagi",
@@ -5955,21 +5857,6 @@
   {
    "artist": "akagi",
    "tcgdexPath": "SV/SV-P/256.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "akagi",
-   "tcgdexPath": "SV/SV10/093.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    93,
-    121,
-    128
-   ]
-  },
-  {
-   "artist": "akagi",
-   "tcgdexPath": "SV/SV10/121.ts",
    "reason": "image-unavailable"
   },
   {
@@ -8277,7 +8164,7 @@
   "REOspikee",
   "Yusuke Kozaki"
  ],
- "conflictCount": 459,
+ "conflictCount": 465,
  "conflicts": [
   {
    "artist": "5ban Graphics",
@@ -12260,6 +12147,72 @@
    ],
    "tcgdexPath": "S/S4a/181.ts",
    "visualDistance": 6.85
+  },
+  {
+   "artist": "NC Empire",
+   "set": "SVHK",
+   "cardNumber": "019/053",
+   "card": "근성의 곡괭이",
+   "alsoCreditedTo": [
+    "Sanosuke Sakuma"
+   ],
+   "tcgdexPath": "SV/SVHK/022.ts",
+   "visualDistance": 6.21
+  },
+  {
+   "artist": "NC Empire",
+   "set": "SVHM",
+   "cardNumber": "019/053",
+   "card": "근성의 곡괭이",
+   "alsoCreditedTo": [
+    "Sanosuke Sakuma"
+   ],
+   "tcgdexPath": "SV/SVHM/022.ts",
+   "visualDistance": 5.99
+  },
+  {
+   "artist": "NC Empire",
+   "set": "SV4a",
+   "cardNumber": "176/190",
+   "card": "보스의 지령",
+   "alsoCreditedTo": [
+    "kirisAki"
+   ],
+   "tcgdexPath": "SV/SV4a/181.ts",
+   "visualDistance": 6.34
+  },
+  {
+   "artist": "NC Empire",
+   "set": "S8b",
+   "cardNumber": "266/184",
+   "card": "보스의 지령(플라드리)",
+   "alsoCreditedTo": [
+    "Yuu Nishida"
+   ],
+   "tcgdexPath": "S/S8b/268.ts",
+   "visualDistance": 3.16
+  },
+  {
+   "artist": "kurumitsu",
+   "set": "SVHM",
+   "cardNumber": "004/053",
+   "card": "멍파치",
+   "alsoCreditedTo": [
+    "Souichirou Gunjima"
+   ],
+   "tcgdexPath": "SV/SVHM/002.ts",
+   "visualDistance": 0.89
+  },
+  {
+   "artist": "Nagomi Nijo",
+   "set": "S8b",
+   "cardNumber": "075/184",
+   "card": "데덴네",
+   "alsoCreditedTo": [
+    "Ryota Murayama"
+   ],
+   "tcgdexPath": "S/S8b/073.ts",
+   "visualDistance": 2.57
   },
   {
    "artist": "akagi",
