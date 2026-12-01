@@ -83,6 +83,83 @@
     return copy;
   }
 
+  // ---- 보유 표시 (읽기 전용) ----
+  // 위시 카드가 담긴 도감의 보유 기록과 카드 이미지를 맞춰 본다. 확실히 맞는 카드만 표시한다.
+  const COLLECTION_BY_FILE = {
+    "series.html": "series",
+    "base-series.html": "series",
+    "pokemon-collections.html": "pokemon",
+    "ar.html": "ar",
+    "artists.html": "artist",
+    "trainer-pokemon.html": "trainerPokemon",
+    "fossil.html": "fossil",
+    "world.html": "world",
+    "art-themes.html": "artThemes",
+  };
+  const ownership = { maps: new Map(), tried: new Set() }; // collectionId -> Map(imageKey -> boolean)
+
+  function collectionOf(item) {
+    const file = String(item.p || "").split(/[?#]/)[0].split("/").pop();
+    return COLLECTION_BY_FILE[file] || "";
+  }
+
+  function imageKeys(url) {
+    const text = String(url || "");
+    const keys = [];
+    const wm = text.match(/\/wmimages\/(.+?)\.(?:avif|gif|jpe?g|png|webp)(?:$|[?#])/i);
+    if (wm) keys.push(`w:${wm[1].toLowerCase()}`);
+    try {
+      const parsed = new URL(text, window.location.href);
+      keys.push(`p:${parsed.hostname}${parsed.pathname}`);
+    } catch { /* 주소가 아니면 건너뜀 */ }
+    return keys;
+  }
+
+  async function loadOwnership(collectionId) {
+    const registry = window.CollectorCollectionRegistry;
+    if (!registry?.ownershipFor || !wishlist.readCollectionDocument) return;
+    const documentId = registry.COLLECTIONS?.[collectionId]?.documentId;
+    const source = await wishlist.readCollectionDocument(documentId);
+    if (!source) return;
+    const result = await registry.ownershipFor(collectionId, source);
+    const ownedKeys = new Set(result.ownedKeys);
+    const cdn = window.DigitalCardBinderImageCdn;
+    const map = new Map();
+    for (const catalogItem of result.catalog.items) {
+      const owned = ownedKeys.has(catalogItem.key);
+      for (const image of catalogItem.images || []) {
+        const urls = [image, cdn?.resolve?.(image)];
+        for (const url of urls) {
+          for (const key of imageKeys(url)) {
+            // 같은 이미지가 여러 묶음에 있으면 하나라도 보유로 표시된 경우를 보유로 본다.
+            map.set(key, Boolean(map.get(key)) || owned);
+          }
+        }
+      }
+    }
+    ownership.maps.set(collectionId, map);
+  }
+
+  function ownedState(item) {
+    const map = ownership.maps.get(collectionOf(item));
+    if (!map) return null;
+    for (const key of imageKeys(item.i)) {
+      if (map.has(key)) return map.get(key) ? "owned" : "missing";
+    }
+    return null;
+  }
+
+  function ensureOwnership(items) {
+    const wanted = new Set(items.map(collectionOf).filter(Boolean));
+    for (const collectionId of wanted) {
+      if (ownership.tried.has(collectionId)) continue;
+      ownership.tried.add(collectionId);
+      loadOwnership(collectionId)
+        .catch((error) => console.warn("보유 표시를 준비하지 못했습니다.", error))
+        .finally(render);
+    }
+  }
+
   function cardElement(item) {
     const article = document.createElement("article");
     article.className = "wish-card";
@@ -113,6 +190,13 @@
     name.className = "wish-card-name";
     name.textContent = item.n;
     body.append(tag, name);
+    const state = ownedState(item);
+    if (state) {
+      const badge = document.createElement("span");
+      badge.className = `wish-own-badge is-${state}`;
+      badge.textContent = state === "owned" ? "보유" : "미보유";
+      imageWrap.append(badge);
+    }
     open.append(imageWrap, body);
 
     const remove = document.createElement("button");
@@ -210,6 +294,7 @@
     stateBox.hidden = true;
     grid.hidden = false;
     grid.replaceChildren(...shown.map(cardElement));
+    ensureOwnership(items);
   }
 
   wishlist.subscribe(render);

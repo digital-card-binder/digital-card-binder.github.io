@@ -335,6 +335,7 @@
           groupKey,
           groupName,
           baselineOwned: Boolean(card.owned),
+          images: [card.originalImage, card.image].filter((value, index, all) => value && all.indexOf(value) === index),
         });
       });
     });

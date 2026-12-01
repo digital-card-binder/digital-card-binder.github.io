@@ -250,6 +250,22 @@
     return state.items.has(keyFor(info));
   }
 
+  // 도감 보유 기록을 읽기만 한다(쓰기 없음). 문서가 없으면 {} , 읽을 수 없으면 null.
+  async function readCollectionDocument(documentId) {
+    await ready();
+    if (state.status !== "ready" || !firebase || !documentId) return null;
+    try {
+      const config = window.POKEMON_DEX_FIREBASE || {};
+      const snapshot = await firebase.firestoreModule.getDoc(
+        firebase.firestoreModule.doc(firebase.db, "users", state.uid, config.userCollection || "collections", documentId),
+      );
+      return snapshot.exists() ? snapshot.data() || {} : {};
+    } catch (error) {
+      console.warn("도감 보유 기록을 읽지 못했습니다.", error);
+      return null;
+    }
+  }
+
   function list() {
     return [...state.items.entries()]
       .map(([key, value]) => ({ key, ...value }))
@@ -269,6 +285,7 @@
     toggle,
     setVisibility,
     has,
+    readCollectionDocument,
     list,
     subscribe,
     signIn: async function signIn() {

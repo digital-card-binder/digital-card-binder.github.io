@@ -93,7 +93,21 @@
   aspect-ratio: 5 / 7;
   background: linear-gradient(145deg, #f8f9fb, #eceef4);
 }
+.wish-card-image { position: relative; }
 .wish-card-image img { width: 100%; height: 100%; object-fit: contain; }
+.wish-own-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 900;
+  line-height: 1.2;
+  box-shadow: 0 2px 8px rgba(20, 40, 70, .22);
+}
+.wish-own-badge.is-owned { background: #1f9d63; color: #fff; }
+.wish-own-badge.is-missing { background: rgba(255, 255, 255, .94); color: #5c7088; border: 1px solid #c9d8e8; }
 .wish-card-image.is-broken::after {
   content: "이미지 준비 중";
   color: #8a97a8;
