@@ -12,8 +12,7 @@ const checkOnly = process.argv.includes("--check");
 const OUTPUT = path.join(root, "data/national-rarity-index.json");
 
 const ORDER = [
-  "MUR", "SAR", "SSR", "UR", "HR", "CSR", "CHR", "SR", "AR", "ACE", "TR",
-  "RRR", "RR", "R", "U", "C", "PROMO",
+  "C", "U", "R", "RR", "RRR", "TR", "ACE", "AR", "SR", "CHR", "CSR", "HR", "UR", "SSR", "SAR", "MUR", "PROMO",
 ];
 const KNOWN = new Set([...ORDER, "S", "K", "PR", "PRSM", "BWR", "FUR", "AMR", "SH", "MA", "TD", "V", "ex", "LV.X"]);
 
