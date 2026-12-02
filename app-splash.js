@@ -4,9 +4,9 @@
    일반 웹 브라우저 방문에는 나타나지 않는다. 화면이 막히지 않도록 짧게(최대 약 3초) 보이고 스스로 사라진다. */
 (function () {
   const SESSION_KEY = "dcb:app-splash:v1";
-  const MIN_VISIBLE_MS = 700;
-  const MAX_VISIBLE_MS = 1500;
-  const FADE_MS = 200;
+  const MIN_VISIBLE_MS = 3000;
+  const MAX_VISIBLE_MS = 3500;
+  const FADE_MS = 280;
 
   function isAppMode() {
     try {
@@ -76,7 +76,7 @@
     const slot = document.createElement("span");
     slot.className = "splash-slot";
     slot.style.setProperty("--slot", color);
-    slot.style.setProperty("--delay", `${(fillOrder.indexOf(index) * (reduceMotion ? 0 : 45))}ms`);
+    slot.style.setProperty("--delay", `${(fillOrder.indexOf(index) * (reduceMotion ? 0 : 110))}ms`);
     grid.append(slot);
     return slot;
   });
