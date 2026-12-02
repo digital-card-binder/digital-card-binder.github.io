@@ -70,6 +70,21 @@
     });
   }
 
+  /* 레어도는 입력받지 않고 세트 코드+카드번호로 data/rarity-map.json에서 찾는다. */
+  let rarityMapPromise = null;
+  async function autoRarity(setCode, cardNumber, fallback = "") {
+    rarityMapPromise ||= originalFetch("./data/rarity-map.json", { credentials: "same-origin" })
+      .then((response) => (response.ok ? response.json() : { sets: {} }))
+      .catch(() => ({ sets: {} }));
+    const payload = await rarityMapPromise;
+    const norm = (value) => String(value ?? "").trim().toLowerCase().replace(/\+/g, "plus").replace(/\s+/g, "");
+    const target = norm(setCode);
+    const digits = String(cardNumber ?? "").match(/\d+/)?.[0];
+    if (!target || !digits) return fallback;
+    const key = Object.keys(payload?.sets || {}).find((code) => norm(code) === target);
+    return (key && payload.sets[key]?.[digits.padStart(3, "0")]) || fallback;
+  }
+
   function setEditorMessage(message, state = "") {
     const element = document.querySelector("#collection-editor-message");
     if (!element) return;
@@ -713,7 +728,6 @@
         <label><span>세트 코드</span><input id="edit-set-code" data-owned-card-field type="text" placeholder="예: sv2a, ADV1" /></label>
         <label><span>카드번호</span><input id="edit-card-number" data-owned-card-field type="text" placeholder="예: 025/165" /></label>
         <label class="collection-editor-wide"><span>카드명</span><input id="edit-card-name" data-owned-card-field type="text" placeholder="예: 피카츄" /></label>
-        <label><span>레어도</span><input id="edit-rarity" data-owned-card-field type="text" placeholder="예: C, AR, SAR" /></label>
         <label><span>수량</span><input id="edit-quantity" data-owned-card-field type="number" min="0" max="999" inputmode="numeric" /></label>
         <details class="manual-image-fallback collection-editor-wide">
           <summary>자동 검색이 안 될 때 이미지 URL 직접 입력</summary>
@@ -781,7 +795,6 @@
       "#edit-card-name",
       item?.cardName || dialog.querySelector("#dialog-name-ko")?.textContent || "",
     );
-    setValue("#edit-rarity", item?.rarity || "");
     setValue("#edit-quantity", item ? item.quantity : owned ? 1 : 0);
     setValue(
       "#edit-image-url",
@@ -889,7 +902,7 @@
       setCode: owned ? setCode : "",
       cardNumber: owned ? cardNumber : "",
       cardName: owned ? cardName : "",
-      rarity: owned ? dialog.querySelector("#edit-rarity").value.trim() : "",
+      rarity: owned ? await autoRarity(setCode, cardNumber) : "",
       quantity,
       imageUrl,
       imageSource,
