@@ -235,7 +235,7 @@
   }
 
   function installAll() {
-    CONFIGS.forEach(install);
+    /* 카드 상세의 '바인더에 넣기' 버튼은 쓰지 않는다(바인더 쪽에서 직접 추가). install()은 필요 시 재사용을 위해 남겨 둔다. */
     observePeopleArchive();
   }
 
