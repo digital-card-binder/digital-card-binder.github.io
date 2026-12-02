@@ -172,7 +172,7 @@
     national: "전국도감",
     pack: "팩도감",
   };
-  const CATEGORY_ORDER = ["시리즈도감", "전국도감", "테마도감", "팩도감"];
+  const CATEGORY_ORDER = ["전국도감", "시리즈도감", "테마도감", "팩도감"];
   const categoryOf = (collectionId) => CATEGORY_OF[collectionId] || "테마도감";
 
   async function auditCoreCollections() {

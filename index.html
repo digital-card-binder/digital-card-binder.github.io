@@ -60,14 +60,14 @@
     <script src="./collector-collection-registry.js?v=97e84366c43f" defer></script>
     <script src="./custom-sharing.js?v=e7ddd1d8a62f" defer></script>
     <script src="./collector-public-sync.js?v=ecbb5d1ba6a1" defer></script>
-    <script src="./collector-nav.js?v=3e4a33ce5ce8" defer></script>
+    <script src="./collector-nav.js?v=a7c1be6000d7" defer></script>
     <script src="./card-scanner.js?v=02ca69772bed" defer data-card-scanner-script="true"></script>
     <script src="./dashboard.js?v=fceaa1a68603" defer></script>
     <script src="./feedback.js?v=a25731573a87" defer></script>
     <script src="./owner-sheets-sync.js?v=25ad1ad1f73f" defer></script>
     <script src="./pwa.js?v=8a4337e69dcb" defer></script>
     <script src="./news.js?v=aa93c9454716" defer></script>
-      <script src="./site-mobile-nav.js?v=fb55323cbc2b" defer></script>
+      <script src="./site-mobile-nav.js?v=21c362374270" defer></script>
       <script src="./core/wish/wishlist.js?v=5d8f4a522360" defer></script>
       <script src="./wish-ui.js?v=317e5949701c" defer></script>
   </head>
@@ -82,8 +82,8 @@
       </a>
       <nav class="home-top-nav" aria-label="주요 메뉴">
         <a href="./pokemon-search.html">카드 검색</a>
-        <a href="./series.html">시리즈도감</a>
         <a href="./national.html">전국도감</a>
+        <a href="./series.html">시리즈도감</a>
         <a href="./theme.html">테마도감</a>
         <a href="./packs.html">팩도감</a>
         <a href="./custom.html">나만의 도감</a>
@@ -102,8 +102,8 @@
           <summary aria-label="메뉴 열기"><span aria-hidden="true"></span>메뉴</summary>
           <nav aria-label="모바일 주요 메뉴">
             <a href="./pokemon-search.html">카드 검색</a>
-            <a href="./series.html">시리즈 도감</a>
             <a href="./national.html">전국도감</a>
+            <a href="./series.html">시리즈 도감</a>
             <a href="./theme.html">테마도감</a>
             <a href="./packs.html">팩도감</a>
             <a href="./custom.html">나만의 도감</a>
@@ -230,21 +230,6 @@
           </div>
 
           <div class="home-feature-grid">
-            <a class="home-feature-card home-feature-card--series" href="./series.html" data-home-metric="series">
-              <span class="home-feature-collage" aria-hidden="true">
-                <img src="https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S12a/S12a_205.webp" alt="" loading="lazy" decoding="async" />
-                <img src="https://dcb-card-images-modern-2026.pages.dev/data/wmimages/SV/SV2a/SV2a_201.webp" alt="" loading="lazy" decoding="async" />
-              </span>
-              <span class="home-feature-shade"></span>
-              <span class="home-feature-content">
-                <small>확장팩별로 한눈에</small>
-                <strong>시리즈 도감</strong>
-                <em>역대 시리즈와 카드 목록을 세트별로 탐색하세요.</em>
-                <span class="home-feature-meta" data-home-metric-copy>불러오는 중</span>
-              </span>
-              <b aria-hidden="true">→</b>
-            </a>
-
             <a class="home-feature-card home-feature-card--national" href="./national.html" data-home-metric="national">
               <span class="home-feature-collage" aria-hidden="true">
                 <img src="https://dcb-card-images-modern-2026.pages.dev/data/wmimages/SV/SV8a/SV8a_224.webp" alt="" loading="lazy" decoding="async" />
@@ -256,6 +241,21 @@
                 <strong>전국도감</strong>
                 <em>도감번호 순서로 포켓몬을 수집하세요.</em>
                 <span class="home-feature-meta" data-home-metric-copy>1,025종 둘러보기</span>
+              </span>
+              <b aria-hidden="true">→</b>
+            </a>
+
+            <a class="home-feature-card home-feature-card--series" href="./series.html" data-home-metric="series">
+              <span class="home-feature-collage" aria-hidden="true">
+                <img src="https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S12a/S12a_205.webp" alt="" loading="lazy" decoding="async" />
+                <img src="https://dcb-card-images-modern-2026.pages.dev/data/wmimages/SV/SV2a/SV2a_201.webp" alt="" loading="lazy" decoding="async" />
+              </span>
+              <span class="home-feature-shade"></span>
+              <span class="home-feature-content">
+                <small>확장팩별로 한눈에</small>
+                <strong>시리즈 도감</strong>
+                <em>역대 시리즈와 카드 목록을 세트별로 탐색하세요.</em>
+                <span class="home-feature-meta" data-home-metric-copy>불러오는 중</span>
               </span>
               <b aria-hidden="true">→</b>
             </a>

@@ -60,7 +60,7 @@
       const groups = [
         // 가장 큰 카테고리 6개. AR·작가·인물 등은 모두 테마도감에 속한다.
         { title: "도감", links: [
-          ["시리즈 도감", "./series.html"], ["전국도감", "./national.html"],
+          ["전국도감", "./national.html"], ["시리즈 도감", "./series.html"],
           ["테마 도감", "./theme.html"], ["팩 도감", "./packs.html"],
           ["나만의 도감", "./custom.html"], ["바인더 스튜디오", "./studio.html"]
         ] },

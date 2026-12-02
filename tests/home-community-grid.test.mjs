@@ -13,7 +13,7 @@ test("community is the seventh home feature, directly after Binder Studio", () =
   const names = [...area.matchAll(/home-feature-card home-feature-card--([a-z-]+)"/g)]
     .map(match => match[1]);
   assert.deepEqual(names, [
-    "series", "national", "theme", "pack", "custom", "studio", "community"
+    "national", "series", "theme", "pack", "custom", "studio", "community"
   ]);
   assert.match(area, /home-feature-card--community" href="\.\/collectors\.html"/);
   assert.match(area, /home-feature-collage--community/);

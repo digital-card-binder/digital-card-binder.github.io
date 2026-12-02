@@ -420,3 +420,22 @@ body.dex-compact .dex-columns-button:focus-visible {
 .rarity-filter-row[hidden] {
   display: none;
 }
+
+/* 모바일 상단 요약: "보유 / 전체종" 숫자가 한 줄 같은 기준선에 놓이도록 정리 */
+body.dex-compact .collector-collection-hero .hero-progress-copy > strong {
+  display: block;
+  line-height: 1.3;
+}
+body.dex-compact .collector-collection-hero .hero-progress-copy > strong b,
+body.dex-compact .collector-collection-hero .hero-progress-copy > strong small {
+  display: inline;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+body.dex-compact .collector-collection-hero .hero-progress-copy > strong small {
+  margin-left: 3px;
+}
+body.dex-compact .collector-collection-hero .hero-progress-copy > strong,
+body.dex-compact .collector-collection-hero .hero-progress-copy > strong small {
+  white-space: nowrap;
+}
