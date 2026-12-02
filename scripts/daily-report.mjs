@@ -3,6 +3,7 @@
 // 환경: GH_TOKEN, GITHUB_REPOSITORY (없으면 Actions 실행 내역 항목은 건너뛴다)
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { findUnknownRarity } from "./lib/rarity-coverage.mjs";
 import { fileURLToPath } from "node:url";
 
 const SITE = "https://digital-card-binder.github.io";
@@ -65,13 +66,20 @@ export function summarizeThemes(coverage) {
 
 export function diffSeries(oldGroups, newGroups) {
   const before = new Map((oldGroups || []).map((g) => [g.code, g.cards.length]));
+  const beforeCodes = new Map((oldGroups || []).map((g) => [g.code, new Set((g.cards || []).map((c) => c.code))]));
   const added = [];
   const grown = [];
+  const newCards = [];
   for (const group of newGroups) {
-    if (!before.has(group.code)) added.push({ code: group.code, cards: group.cards.length });
-    else if (group.cards.length > before.get(group.code)) grown.push({ code: group.code, plus: group.cards.length - before.get(group.code) });
+    if (!before.has(group.code)) {
+      added.push({ code: group.code, cards: group.cards.length });
+      for (const card of group.cards) newCards.push({ set: group.code, code: card.code, name: card.name || "" });
+    } else if (group.cards.length > before.get(group.code)) {
+      grown.push({ code: group.code, plus: group.cards.length - before.get(group.code) });
+      for (const card of group.cards) if (!beforeCodes.get(group.code).has(card.code)) newCards.push({ set: group.code, code: card.code, name: card.name || "" });
+    }
   }
-  return { added, grown };
+  return { added, grown, newCards };
 }
 
 export function renderReport(input) {
@@ -117,7 +125,35 @@ export function renderReport(input) {
   }
   lines.push("");
 
-  lines.push("## 3. 자동화 오류");
+  lines.push("## 3. 판독 대기 (화석 · 트레이너×포켓몬 도감)");
+  if (input.series?.newCards) {
+    const cards = input.series.newCards;
+    if (!cards.length) lines.push("- 오늘 새로 들어온 카드 없음");
+    else {
+      attention.push(`새 카드 ${cards.length}장 — 화석·트레이너 도감 판독 대기`);
+      lines.push(`- 새로 들어온 카드 ${cards.length}장 중 화석·트레이너×포켓몬 해당 여부를 확인해야 합니다. (자동 추가하지 않음, 요청 시에만 반영)`);
+      const bySet = new Map();
+      for (const c of cards) bySet.set(c.set, [...(bySet.get(c.set) || []), c.name || c.code]);
+      for (const [set, names] of bySet) lines.push(`  - ${set}: ${names.slice(0, 12).join(", ")}${names.length > 12 ? ` 외 ${names.length - 12}장` : ""}`);
+    }
+  } else {
+    lines.push("- 비교할 이전 기록이 없어 건너뜀");
+  }
+  lines.push("");
+
+  lines.push("## 4. 레어리티 도감");
+  if (input.rarity) {
+    if (!input.rarity.length) lines.push("- 새 카드의 희귀도 모두 확인됨 (레어리티 도감은 CI가 자동 반영)");
+    for (const r of input.rarity) {
+      attention.push(`${r.code} 희귀도 미확인 ${r.unknown.length}장`);
+      lines.push(`- **희귀도 미확인** ${r.code}: ${r.unknown.length}장${r.noSetData ? " (희귀도 자료 자체가 없음)" : " (시크릿 구간)"} — ${r.unknown.slice(0, 6).join(", ")}`);
+    }
+  } else {
+    lines.push("- 희귀도 확인 대상 없음");
+  }
+  lines.push("");
+
+  lines.push("## 5. 자동화 오류");
   if (input.failures) {
     if (!input.failures.unresolved.length && !input.failures.recovered.length) lines.push("- 최근 24시간 실패한 자동화 없음");
     for (const f of input.failures.unresolved) {
@@ -130,14 +166,14 @@ export function renderReport(input) {
   }
   lines.push("");
 
-  lines.push("## 4. 사이트 접속 확인");
+  lines.push("## 6. 사이트 접속 확인");
   for (const page of input.pages) {
     if (!page.ok) attention.push(`${page.path} 접속 이상 (${page.status})`);
     lines.push(`- ${page.ok ? "정상" : "**이상**"} ${page.path} — ${page.status}${page.ms ? `, ${page.ms}ms` : ""}`);
   }
   lines.push("");
 
-  lines.push("## 5. 최근 24시간 반영 내역");
+  lines.push("## 7. 최근 24시간 반영 내역");
   if (input.commits?.length) for (const commit of input.commits.slice(0, 15)) lines.push(`- ${commit}`);
   else lines.push("- 반영된 변경 없음");
   if (input.commits?.length > 15) lines.push(`- 외 ${input.commits.length - 15}건`);
@@ -198,6 +234,12 @@ async function main() {
     const nowSeries = JSON.parse(readFileSync("data/series.json", "utf8"));
     const oldSeries = gitShowJson(baseSha, "data/series.json");
     input.series = oldSeries ? diffSeries(oldSeries, nowSeries) : null;
+    if (input.series) {
+      const codes = [...input.series.added, ...input.series.grown].map((g) => g.code);
+      try {
+        input.rarity = findUnknownRarity(nowSeries, JSON.parse(readFileSync("data/rarity-map.json", "utf8")), codes);
+      } catch { input.rarity = null; }
+    }
     input.totals = COUNTED.map(([label, file, count]) => {
       const current = count(JSON.parse(readFileSync(file, "utf8")));
       const old = gitShowJson(baseSha, file);

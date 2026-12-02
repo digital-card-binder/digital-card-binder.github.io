@@ -18,7 +18,7 @@ test("new series, unresolved failure and broken page are flagged", () => {
   assert.equal(failures.unresolved.length, 1);
   assert.equal(failures.recovered.length, 1);
   const report = renderReport({ date: "2026-12-02", pages: [{ path: "/series.html", ok: false, status: 503, ms: 9 }], watch: { status: "attention", detectedProducts: ["새 확장팩 「테스트」"] }, series: diffSeries([{ code: "a", cards: [1] }], [{ code: "a", cards: [1, 2] }, { code: "b", cards: [1, 2, 3] }]), totals: [{ label: "시리즈 도감", now: 10, delta: 3 }], failures, commits: ["x"] });
-  assert.match(report.title, /주의 3건/);
+  assert.match(report.title, /주의 4건/);
   assert.match(report.body, /새로 추가된 시리즈: b\(3장\)/);
   assert.match(report.body, /카드가 늘어난 시리즈: a \+1/);
   assert.match(report.body, /\*\*실패 중\*\* Watch official card updates/);
@@ -53,4 +53,16 @@ test("site sync workflow regenerates everything through site:prepare", () => {
   assert.match(yml, /npm run site:prepare/);
   assert.match(yml, /build-art-themes-lite\.mjs/);
   assert.match(yml, /build-catalog-lite\.mjs/);
+});
+
+test("new cards are listed for fossil/trainer review and unknown rarity is flagged", () => {
+  const series = diffSeries([{ code: "a", cards: [{ code: "a_001/010", name: "기존" }] }], [{ code: "a", cards: [{ code: "a_001/010", name: "기존" }, { code: "a_011/010", name: "새 카드" }] }, { code: "b", cards: [{ code: "b_001/001", name: "신규" }] }]);
+  assert.deepEqual(series.newCards.map((c) => c.code), ["a_011/010", "b_001/001"]);
+  const report = renderReport({ date: "2026-12-02", pages, watch: { status: "clear" }, series, totals: [], failures: { unresolved: [], recovered: [] }, commits: [], rarity: [{ code: "a", noSetData: false, unknown: ["a_011/010"] }] });
+  assert.match(report.body, /## 3\. 판독 대기/);
+  assert.match(report.body, /a: 새 카드/);
+  assert.match(report.body, /\*\*희귀도 미확인\*\* a: 1장/);
+  assert.match(report.title, /주의 2건/);
+  const quiet = renderReport({ date: "2026-12-02", pages, watch: { status: "clear" }, series: { added: [], grown: [], newCards: [] }, totals: [], failures: { unresolved: [], recovered: [] }, commits: [], rarity: [] });
+  assert.match(quiet.title, /이상 없음/);
 });
