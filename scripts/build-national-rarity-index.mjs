@@ -74,6 +74,39 @@ async function generate() {
     ]),
   );
 
+  /* 트레이너스·에너지 판별: 이름에 포켓몬 이름이 들어 있어도("이상해꽃 소울링크" 등) 포켓몬 카드가 아니다.
+     - 이름에 "에너지"가 들어가면 제외
+     - 번호가 있는 세트에서 마지막 "순수 포켓몬 이름" 카드보다 뒤, 정규 구간(총 장수) 안의 카드는 트레이너스 구간으로 보고 제외
+     - 카드 데이터에 포켓몬 이름(pokemonName)이 따로 있으면 항상 포켓몬 카드로 본다. */
+  const pureNames = new Set(pokedex.map((entry) => entry.name));
+  function purePokemon(cardName) {
+    let base = clean(cardName);
+    for (let i = 0; i < 3; i += 1) {
+      base = base.replace(/\s*(ex|EX|GX|V|VMAX|VSTAR|BREAK|V-UNION|LV\.X|◇|Δ)$/, "").trim();
+    }
+    base = base.replace(/^(M|메가|원시|알로라의?|가라르의?|히스이의?|팔데아의?)\s*/, "");
+    return pureNames.has(compact(base));
+  }
+  function trainerCodes(cards) {
+    const parsed = cards
+      .map((entry) => {
+        const match = clean(entry[0]).match(/_(\d+)\/(\d+)/);
+        return match ? { code: entry[0], n: Number(match[1]), total: Number(match[2]), name: clean(entry[1]), hasPokemon: Boolean(clean(entry[2])) } : null;
+      })
+      .filter(Boolean);
+    const out = new Set();
+    for (const entry of cards) if (!clean(entry[2]) && clean(entry[1]).includes("에너지")) out.add(entry[0]);
+    if (!parsed.length) return out;
+    const total = parsed[0].total;
+    const last = Math.max(0, ...parsed.filter((card) => card.n <= total && purePokemon(card.name)).map((card) => card.n));
+    if (!last) return out;
+    for (const card of parsed) {
+      if (card.n > last && card.n <= total && !card.hasPokemon) out.add(card.code);
+    }
+    return out;
+  }
+  let excludedTrainerCards = 0;
+
   function pokemonOf(cardName, pokemonName) {
     const explicit = byName.get(compact(pokemonName));
     if (explicit) return [explicit];
@@ -100,6 +133,7 @@ async function generate() {
   const setTableIndex = new Map();
   search.groups.forEach(([setCode, cardSetTitle, , , cards], groupIndex) => {
     const date = release.get(normSet(setCode)) || "";
+    const trainers = trainerCodes(cards);
     for (const entry of cards) {
       const [code, name, pokemonName, searchImage, , , , , , rawRarity] = entry;
       // 시리즈 도감과 같은 검증된 한국 공식 이미지 우선(series-image-overrides.json)
@@ -110,6 +144,10 @@ async function generate() {
         ? own
         : clean(mapIndex.get(normSet(setCode))?.[cardNumber(code)]);
       if (!KNOWN.has(rarity) || !image) continue;
+      if (trainers.has(code)) {
+        excludedTrainerCards += 1;
+        continue;
+      }
       const numbers = pokemonOf(name, pokemonName);
       for (const number of numbers) {
         if (!setTableIndex.has(setCode)) {
