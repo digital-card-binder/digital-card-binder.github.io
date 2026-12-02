@@ -399,3 +399,5 @@ body.is-quick-collect .catalog-card:not(.is-missing){
 .catalog-dialog-image.has-image-error { display: grid; place-items: center; }
 .catalog-dialog-image.has-image-error img { display: none; }
 .catalog-dialog-image.has-image-error::after { content: "카드 이미지를 불러오지 못했습니다"; padding: 28px; color: #7b8495; font-size: .9rem; font-weight: 700; text-align: center; }
+
+.catalog-card.is-linked-card{outline:3px solid #2f7df6;outline-offset:3px;border-radius:14px;transition:outline-color .4s}

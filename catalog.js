@@ -674,6 +674,22 @@ function scrollToSelectedSeries(instant = false) {
   });
 }
 
+// `card=<코드>`로 들어오면 해당 카드를 화면 가운데로 가져오고 잠깐 강조한다.
+function scrollToRequestedCard(cardCode) {
+  if (!cardCode) return false;
+  const element = [...document.querySelectorAll("#catalog-grid [data-card-code]")]
+    .find((node) => node.dataset.cardCode === cardCode);
+  if (!element) return false;
+  const headerBottom =
+    document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+  const rect = element.getBoundingClientRect();
+  const top = window.scrollY + rect.top - headerBottom - Math.max(20, (window.innerHeight - headerBottom - rect.height) / 2);
+  window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+  element.classList.add("is-linked-card");
+  window.setTimeout(() => element.classList.remove("is-linked-card"), 2600);
+  return true;
+}
+
 function renderSeriesDashboard() {
   if (mode !== "series") return;
   const dashboard = $("series-dashboard");
@@ -1891,6 +1907,8 @@ function makeCard(card) {
     card.owned ? "" : " is-missing"
   } has-completion-action`;
 
+  if (card.code) article.dataset.cardCode = String(card.code);
+
   const button = document.createElement("button");
   button.type = "button";
   button.className = "pokemon-card-button";
@@ -2435,11 +2453,19 @@ async function init() {
       requestedGroup &&
       new URLSearchParams(window.location.search).get("focus") === "cards"
     ) {
+      const requestedCard = new URLSearchParams(window.location.search).get("card");
       // 부드러운 스크롤은 레이아웃이 바뀌는 중에 끊길 수 있어 즉시 이동한다.
       scrollToSelectedSeries(true);
-      // 압축 메뉴·이미지 등 레이아웃이 자리를 잡은 뒤 위치를 다시 맞춘다.
-      window.setTimeout(() => scrollToSelectedSeries(true), 500);
-      window.setTimeout(() => scrollToSelectedSeries(true), 1500);
+      if (requestedCard) {
+        // 카드 지정이 있으면 카드 위치로만 맞추고, 이미지가 늦게 자리 잡는 경우를 위해 반복한다.
+        [400, 900, 1800].forEach((delay) =>
+          window.setTimeout(() => scrollToRequestedCard(requestedCard), delay),
+        );
+      } else {
+        // 압축 메뉴·이미지 등 레이아웃이 자리를 잡은 뒤 위치를 다시 맞춘다.
+        window.setTimeout(() => scrollToSelectedSeries(true), 500);
+        window.setTimeout(() => scrollToSelectedSeries(true), 1500);
+      }
     }
     if (mode === "series") {
       window.PokemonDexSeriesScope = {

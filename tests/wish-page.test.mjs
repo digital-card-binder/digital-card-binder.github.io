@@ -185,3 +185,13 @@ test("wish page contract: markup, shared storage and exact-key removal", () => {
     assert.ok(read(file).includes(SHARED), `${file} shares the mobile column choice`);
   }
 });
+
+test("card-level deep link: wish links carry card code and series page scrolls to it", () => {
+  assert.match(read("collector-collection-registry.js"), /cardCode: cleanString\(card\.code/);
+  assert.match(read("wish.js"), /&card=\$\{enc\(entry\.cardCode\)\}/);
+  const catalog = read("catalog.js");
+  assert.match(catalog, /dataset\.cardCode = String\(card\.code\)/);
+  assert.match(catalog, /function scrollToRequestedCard\(/);
+  assert.match(catalog, /get\("card"\)/);
+  assert.match(read("catalog.css"), /\.is-linked-card/);
+});

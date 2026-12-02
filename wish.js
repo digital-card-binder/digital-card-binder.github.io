@@ -138,9 +138,10 @@
             // 위시에 담긴 카드의 이미지 키만 보관한다.
             if (wantedKeys && !wantedKeys.has(key)) continue;
             // 같은 이미지가 여러 묶음에 있으면 하나라도 보유로 표시된 경우를 보유로 본다.
-            const previous = map.get(key) || { owned: false, groups: [], codes: [] };
+            const previous = map.get(key) || { owned: false, groups: [], codes: [], cardCode: "" };
             const known = groupName && !previous.groups.includes(groupName);
             map.set(key, {
+              cardCode: previous.cardCode || String(catalogItem.cardCode || ""),
               owned: previous.owned || owned,
               groups: known ? [...previous.groups, groupName] : previous.groups,
               codes: known ? [...previous.codes, groupCode] : previous.codes,
@@ -173,7 +174,10 @@
     const code = entry?.codes?.[0] || "";
     const name = entry?.groups?.[0] || "";
     const enc = encodeURIComponent;
-    if (collectionId === "series" && code) return `./series.html?group=${enc(code)}&focus=cards`;
+    if (collectionId === "series" && code) {
+      const card = entry?.cardCode ? `&card=${enc(entry.cardCode)}` : "";
+      return `./series.html?group=${enc(code)}&focus=cards${card}`;
+    }
     if (collectionId === "artThemes" && code) return `./art-themes.html?theme=${enc(code)}`;
     if (collectionId === "fossil" && code) return `./fossil.html?set=${enc(code)}`;
     if (collectionId === "artist" && name) return `./artists.html?artist=${enc(name)}`;
