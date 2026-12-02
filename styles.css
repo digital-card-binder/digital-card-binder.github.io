@@ -3172,3 +3172,12 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
 .catalog-card{
 .national-quick-collect{margin:0 0 12px;}
 .card-grid.is-quick-collect .pokemon-card-button{cursor:copy;}
+
+/* 카드 상세·대표카드 선택: 이미지를 더 크게 */
+.dialog-pick-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); max-height: min(56vh, 460px); }
+.dialog-pick-item { font-size: 0.74rem; }
+@media (max-width: 690px) {
+  .card-dialog .dialog-card-image { padding: 10px 24px 12px; }
+  .card-dialog .dialog-card-image img { max-height: 46dvh; }
+  .dialog-pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-height: 62dvh; }
+}

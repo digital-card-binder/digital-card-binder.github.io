@@ -198,7 +198,7 @@ function hasRegisteredCard(record) {
 
 /* 전체 보기의 직접 선택: 보유 등록이 없는 포켓몬의 대표 이미지만 바꾼다. */
 function allViewPick(record) {
-  if (state.rarity !== "all" || (record.owned && hasRegisteredCard(record))) return null;
+  if (state.rarity !== "all") return null;
   const pick = readPicks()[pickId(record)];
   return pick?.i ? pick : null;
 }
@@ -596,7 +596,7 @@ function openCardDialog(record) {
     name: record.nameKo,
   });
   elements.pickPanel.hidden = true;
-  elements.dialog.showModal();
+  if (!elements.dialog.open) elements.dialog.showModal();
 }
 
 /* 대표카드 선택(2단계): 그 포켓몬의 모든 카드를 희귀도 탭으로 보여 주고 하나를 고른다. */
@@ -627,14 +627,12 @@ function renderPickSection(record) {
     elements.pickSection.hidden = false;
     const actions = elements.pickOpen.parentElement;
     actions.hidden = false;
-    const savable = Boolean(account.uid && account.canPick && !(record.owned && hasRegisteredCard(record)));
+    const savable = Boolean(account.uid && account.canPick);
     elements.pickOpen.textContent = savable ? "대표카드 바꾸기" : "다른 희귀도 카드 보기";
     elements.pickReset.hidden = !allViewPick(record);
     const note = !account.uid
       ? "로그인하면 고른 카드를 대표카드로 저장할 수 있습니다."
-      : record.owned && hasRegisteredCard(record)
-        ? "보유로 등록한 카드가 대표로 표시됩니다. 바꾸려면 아래 '내 실제 보유 카드 입력'에서 수정하세요."
-        : "";
+      : "";
     elements.pickNote.textContent = note;
     elements.pickNote.hidden = !note;
     return;
@@ -724,7 +722,7 @@ async function openPickPanel() {
       caption.textContent = `${rarityLabel(rarity)} · ${setTitle}`;
       button.append(thumb, caption);
       button.addEventListener("click", () => {
-        const savable = state.rarity !== "all" || (nationalAccount().canPick && !(record.owned && hasRegisteredCard(record)));
+        const savable = state.rarity !== "all" || nationalAccount().canPick;
         if (!savable) {
           elements.dialogImage.src = pickedImage(image, data.imageBase);
           for (const item of elements.pickGrid.children) item.classList.toggle("is-current", item === button);
@@ -839,6 +837,27 @@ function updateOwnedState(number, owned, imageUrl = "") {
 
   render();
 }
+
+/* 상세 이전/다음: 화면에 그려진 DOM이 아니라 현재 필터된 목록을 기준으로 이동한다(보유 체크로 목록이 다시 그려져도 유지). */
+(window.DetailCardNavigationAdapters ||= {})["#card-dialog"] = {
+  state: () => {
+    if (!activeRecord || !state.data) return null;
+    const list = getFilteredRecords();
+    return { index: list.findIndex((item) => item.number === activeRecord.number), total: list.length };
+  },
+  step: (direction) => {
+    const list = getFilteredRecords();
+    const index = list.findIndex((item) => item.number === activeRecord?.number);
+    const next = list[index + direction];
+    if (index < 0 || !next) return;
+    if (state.visibleCount < index + direction + 2) {
+      state.visibleCount = index + direction + 2;
+      render();
+    }
+    openCardDialog(next);
+    elements.dialog.scrollTop = 0;
+  },
+};
 
 window.PokemonDexNationalView = {
   setOwned: updateOwnedState,
