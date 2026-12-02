@@ -116,6 +116,7 @@
 }
 .wish-card-image.is-broken img { display: none; }
 .wish-card-body { display: grid; gap: 3px; padding: 9px 10px 11px; }
+.wish-card-dex { justify-self: start; max-width: 100%; overflow: hidden; padding: 1px 7px; border-radius: 999px; background: #e8f0fb; color: #2a5287; font-size: .66rem; font-weight: 850; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .wish-card-tag { color: #35597d; font-size: .7rem; font-weight: 850; }
 .wish-card-name { color: #213c58; font-size: .84rem; line-height: 1.25; }
 
@@ -136,6 +137,8 @@
   .wish-grid[data-columns="3"] .wish-card-tag { font-size: .64rem; }
   .wish-grid[data-columns="4"] .wish-card-name { font-size: .64rem; line-height: 1.2; }
   .wish-grid[data-columns="4"] .wish-card-tag { font-size: .58rem; }
+  .wish-grid[data-columns="3"] .wish-card-dex { font-size: .6rem; padding: 0 6px; }
+  .wish-grid[data-columns="4"] .wish-card-dex { font-size: .54rem; padding: 0 4px; }
   .wish-grid[data-columns="3"] .wish-heart { width: 28px; height: 28px; font-size: 16px; top: 5px; left: 5px; }
   .wish-grid[data-columns="4"] .wish-heart { width: 24px; height: 24px; font-size: 14px; top: 3px; left: 3px; }
   .wish-grid[data-columns="3"] .wish-own-badge { font-size: .62rem; padding: 2px 6px; right: 4px; bottom: 4px; }

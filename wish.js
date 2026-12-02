@@ -303,7 +303,10 @@
     const name = document.createElement("strong");
     name.className = "wish-card-name";
     name.textContent = item.n;
-    body.append(tag, name);
+    const dexName = document.createElement("span");
+    dexName.className = "wish-card-dex";
+    dexName.textContent = dexOf(item).replace(/\s*도감$/, "");
+    body.append(dexName, tag, name);
     const state = ownedState(item);
     if (state) {
       const badge = document.createElement("span");
