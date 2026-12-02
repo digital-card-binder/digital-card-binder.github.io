@@ -25,7 +25,9 @@ for code, by_rarity in dogam.items():
 printed_cards = 0
 for code, by_num in printed.items():
     for n, rarity in by_num.items():
-        if n not in merged.setdefault(code, {}):
+        cur = merged.setdefault(code, {}).get(n)
+        # 공식 자료의 "N"(표기 없음)은 광택/일본 R仕様 대조로 분류한 R·C 값으로 세분화한다.
+        if cur is None or (cur == "N" and rarity in ("R", "C")):
             merged[code][n] = rarity
             printed_cards += 1
 
