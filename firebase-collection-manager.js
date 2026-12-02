@@ -112,6 +112,7 @@
 
   function publishNationalPicksStore() {
     const root = (window.DigitalCardBinder = window.DigitalCardBinder || {});
+    root.nationalQuickToggle = quickToggleOwned;
     root.nationalPicksStore = Object.freeze({
       load: loadNationalPicks,
       write: writeNationalPick,
@@ -653,41 +654,44 @@
     updateAccountAccess();
   }
 
+  async function applyOwned(number, nextOwned) {
+    let savedItem = null;
+    await writeAccountOverrides((currentOverrides) => {
+      const current =
+        normalizeOverride(currentOverrides[String(number)]) || {
+          owned: !nextOwned,
+          setCode: "",
+          cardNumber: "",
+          cardName: "",
+          rarity: "",
+          quantity: 0,
+          imageUrl: "",
+          imageSource: "",
+          note: "",
+        };
+      savedItem = {
+        ...current,
+        owned: nextOwned,
+        quantity: nextOwned ? Math.max(1, current.quantity || 0) : 0,
+        updatedAt: new Date().toISOString(),
+        updatedBy: currentUser.email || currentUser.uid,
+      };
+      return { ...currentOverrides, [String(number)]: savedItem };
+    });
+    notifyOwnerSheets(number);
+    window.PokemonDexNationalView?.setOwned?.(number, nextOwned, nextOwned ? savedItem?.imageUrl || "" : "");
+  }
+
   async function saveOwnedFlag(input) {
     if (!currentNumber || !requireAccount()) {
       input.checked = !input.checked;
       return;
     }
-    const number = currentNumber;
     const nextOwned = input.checked;
     input.disabled = true;
     setEditorMessage("저장 중…", "loading");
     try {
-      let savedItem = null;
-      await writeAccountOverrides((currentOverrides) => {
-        const current =
-          normalizeOverride(currentOverrides[String(number)]) || {
-            owned: !nextOwned,
-            setCode: "",
-            cardNumber: "",
-            cardName: "",
-            rarity: "",
-            quantity: 0,
-            imageUrl: "",
-            imageSource: "",
-            note: "",
-          };
-        savedItem = {
-          ...current,
-          owned: nextOwned,
-          quantity: nextOwned ? Math.max(1, current.quantity || 0) : 0,
-          updatedAt: new Date().toISOString(),
-          updatedBy: currentUser.email || currentUser.uid,
-        };
-        return { ...currentOverrides, [String(number)]: savedItem };
-      });
-      notifyOwnerSheets(number);
-      window.PokemonDexNationalView?.setOwned?.(number, nextOwned, nextOwned ? savedItem?.imageUrl || "" : "");
+      await applyOwned(currentNumber, nextOwned);
       setEditorMessage("", "");
     } catch (error) {
       console.error(error);
@@ -696,6 +700,12 @@
     } finally {
       input.disabled = false;
     }
+  }
+
+  /* 빠른 수집: 카드를 한 번 누르면 보유/미보유를 바로 바꾼다. 실패하면 예외를 던진다. */
+  async function quickToggleOwned(number, nextOwned) {
+    if (!requireAccount()) throw new Error("로그인이 필요합니다.");
+    await applyOwned(Number(number), Boolean(nextOwned));
   }
 
   function updateAccountAccess() {

@@ -3090,3 +3090,85 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
 .dialog-pick-item.is-current { border-color: #4f46e5; background: #eef2ff; }
 
 #dialog-rarity-row[hidden], .dialog-pick[hidden], .dialog-pick-panel[hidden], .dialog-pick-actions[hidden], .dialog-pick-button[hidden] { display: none !important; }
+
+/* 전국도감 빠른 수집 스위치(시리즈도감과 같은 모양) */
+.catalog-quick-collect{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-top:12px;
+  border:1px solid #dfe3ec;
+  border-radius:14px;
+  background:#fff;
+  padding:11px 13px;
+}
+.catalog-quick-collect.is-active{
+  border-color:rgba(19,121,91,.34);
+  background:rgba(19,121,91,.055);
+}
+.catalog-quick-collect-copy{
+  display:grid;
+  gap:2px;
+}
+.catalog-quick-collect-copy strong{
+  color:#24324b;
+  font-size:.72rem;
+}
+.catalog-quick-collect-copy span{
+  color:#7b8497;
+  font-size:.6rem;
+  line-height:1.4;
+}
+.catalog-quick-collect-switch{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  flex:0 0 auto;
+  cursor:pointer;
+}
+.catalog-quick-collect-switch input{
+  position:absolute;
+  inline-size:1px;
+  block-size:1px;
+  opacity:0;
+  pointer-events:none;
+}
+.catalog-quick-collect-switch>span{
+  position:relative;
+  width:42px;
+  height:24px;
+  border-radius:999px;
+  background:#c9ced8;
+  box-shadow:inset 0 0 0 1px rgba(23,35,63,.08);
+  transition:background .18s ease;
+}
+.catalog-quick-collect-switch>span::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 2px 5px rgba(23,35,63,.2);
+  transition:transform .18s ease;
+}
+.catalog-quick-collect-switch input:checked+span{
+  background:#13795b;
+}
+.catalog-quick-collect-switch input:checked+span::after{
+  transform:translateX(18px);
+}
+.catalog-quick-collect-switch b{
+  min-width:24px;
+  color:#68718a;
+  font-size:.61rem;
+}
+.catalog-quick-collect.is-active .catalog-quick-collect-switch b{
+  color:#13795b;
+}
+.catalog-card{
+.national-quick-collect{margin:0 0 12px;}
+.card-grid.is-quick-collect .pokemon-card-button{cursor:copy;}

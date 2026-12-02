@@ -4,6 +4,7 @@ const DATA_URL = "./data/pokedex.json";
 const RARITY_INDEX_URL = "./data/national-rarity-index.json";
 const NO_CARD_IMAGE = "/assets/card-image-unavailable.svg";
 const CARDS_URL = "./data/national-cards.json";
+const QUICK_COLLECT_KEY = "pokemonDexQuickCollectV1";
 const PICKS_PREFIX = "dcb:national-picks:v1:";
 const INITIAL_BATCH_SIZE = 48;
 const BATCH_SIZE = 48;
@@ -197,6 +198,70 @@ function allViewPick(record) {
   return pick?.i ? pick : null;
 }
 
+/* 빠른 수집: 시리즈도감과 같은 스위치. 전체 보기에서만 카드를 눌러 바로 보유를 바꾼다. */
+let quickCollectMode = false;
+
+function quickCollectActive() {
+  return quickCollectMode && state.rarity === "all";
+}
+
+function renderQuickCollectControl() {
+  const input = document.querySelector("#national-quick-collect-toggle");
+  const wrap = document.querySelector("#national-quick-collect");
+  if (!input || !wrap) return;
+  input.checked = quickCollectMode;
+  wrap.classList.toggle("is-active", quickCollectMode);
+  const label = wrap.querySelector(".catalog-quick-collect-switch b");
+  if (label) label.textContent = quickCollectMode ? "ON" : "OFF";
+  const hint = document.querySelector("#national-quick-collect-hint");
+  if (hint) {
+    hint.textContent =
+      quickCollectMode && state.rarity !== "all"
+        ? "희귀도 보기에서는 카드 상세가 열립니다. 전체 보기에서 한 번 눌러 바꾸세요."
+        : "카드를 한 번 눌러 보유 · 미보유를 바로 바꿉니다.";
+  }
+  elements.grid?.classList.toggle("is-quick-collect", quickCollectActive());
+}
+
+function bindQuickCollect() {
+  const input = document.querySelector("#national-quick-collect-toggle");
+  if (!input) return;
+  try {
+    quickCollectMode = localStorage.getItem(QUICK_COLLECT_KEY) === "1" && Boolean(nationalAccount().uid);
+  } catch {
+    quickCollectMode = false;
+  }
+  input.addEventListener("change", () => {
+    if (input.checked && !nationalAccount().uid) {
+      input.checked = false;
+      (window.DcbLoginPrompt || window.alert)("Google 로그인 후 빠른 수집 모드를 사용할 수 있습니다.");
+      return;
+    }
+    quickCollectMode = input.checked;
+    try {
+      localStorage.setItem(QUICK_COLLECT_KEY, quickCollectMode ? "1" : "0");
+    } catch {
+      /* 저장 실패는 현재 화면 사용에 영향이 없다. */
+    }
+    renderQuickCollectControl();
+  });
+  renderQuickCollectControl();
+}
+
+async function quickCollect(record, node) {
+  const toggle = window.DigitalCardBinder?.nationalQuickToggle;
+  if (!toggle) return;
+  node.classList.add("is-saving");
+  try {
+    await toggle(record.number, !record.owned);
+  } catch (error) {
+    console.warn("빠른 수집을 저장하지 못했습니다.", error);
+    (window.alert)("저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  } finally {
+    node.classList.remove("is-saving");
+  }
+}
+
 function isOwnedInView(record) {
   if (state.rarity === "all") return Boolean(record.owned);
   return rarityRepresentative(record)?.ownedHere === true;
@@ -242,6 +307,7 @@ function setRarity(key) {
     button.setAttribute("aria-pressed", String(active));
   }
   elements.grid.classList.toggle("is-rarity-view", key !== "all");
+  renderQuickCollectControl();
   render();
 }
 
@@ -392,7 +458,13 @@ function createCard(record) {
       rarityView?.none ? `${rarityLabel(state.rarity)} 카드 없음` : owned ? "✓ 보유" : "○ 미보유"
     }, 상세 보기`,
   );
-  button.addEventListener("click", () => openCardDialog(record));
+  button.addEventListener("click", () => {
+    if (quickCollectActive()) {
+      void quickCollect(record, node);
+      return;
+    }
+    openCardDialog(record);
+  });
 
   return node;
 }
@@ -798,6 +870,8 @@ function bindEvents() {
   });
   window.addEventListener("pokemon-dex:national-account", () => {
     hydratePicks();
+    if (quickCollectMode && !nationalAccount().uid) quickCollectMode = false;
+    renderQuickCollectControl();
     if (state.rarity !== "all" && state.data) render();
   });
 
@@ -881,6 +955,7 @@ async function init() {
     createRarityFilters();
     createGenerationFilters(state.data.generations);
     bindEvents();
+    bindQuickCollect();
     render();
 
     const requestedNumber = Number(
