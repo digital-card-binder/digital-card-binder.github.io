@@ -40,6 +40,19 @@ for code, by_num in ruled.items():
             merged[code][n] = rarity
             ruled_cards += 1
 
+# 최종 정리: 맵에 남은 "N"은 카드 자체 희귀도가 있으면 그 값으로, 프로모 세트(SV-P/S-P)는 PROMO로 맞춘다.
+PROMO_SETS = {"SV-P", "S-P"}
+own = {}
+for g in series:
+    for c in g["cards"]:
+        m = re.match(r".+_(\d+)/", c["code"])
+        if m and c.get("rarity") not in (None, "", "N", "—"):
+            own[(g["code"], m.group(1).zfill(3))] = c["rarity"]
+for code, by_num in merged.items():
+    for n, v in by_num.items():
+        if v == "N":
+            by_num[n] = own.get((code, n)) or ("PROMO" if code in PROMO_SETS else "N")
+
 cover, secret_blank = {}, Counter()
 for g in series:
     if g.get("era") not in ("S", "SM", "SV", "M"):
