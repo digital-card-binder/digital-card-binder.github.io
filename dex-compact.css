@@ -439,3 +439,31 @@ body.dex-compact .collector-collection-hero .hero-progress-copy > strong,
 body.dex-compact .collector-collection-hero .hero-progress-copy > strong small {
   white-space: nowrap;
 }
+
+/* 모바일 카드: 하트·보유 배지를 같은 높이/크기로 맞추고 카드 그림 가림을 줄인다. */
+@media (max-width: 690px) {
+  body.dex-compact .card-grid .wish-heart,
+  body.dex-compact .card-grid .collection-complete-button {
+    top: 5px;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+  }
+  body.dex-compact .card-grid .wish-heart {
+    left: 5px;
+    right: auto;
+    font-size: 15px;
+  }
+  body.dex-compact .card-grid .collection-complete-button {
+    right: 5px;
+    left: auto;
+  }
+  body.dex-compact .card-grid .collection-complete-button::before { font-size: .95rem; }
+  /* 결과 줄: 카드 위에 떠 보이는 흰 띠 제거 */
+  body.dex-compact.collector-collection-page .catalog-panel .results-bar:not(.promo-results-bar) {
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+  }
+}

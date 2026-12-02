@@ -691,3 +691,16 @@
 body[data-page="dashboard"] .card-scan-fab {
   display: none !important;
 }
+
+/* 모바일: 위로 올리기 버튼을 스캔 버튼 바로 위에 쌓아 겹침을 막는다. */
+@media (max-width: 690px) {
+  body.dcb-has-mobile-nav:has(.card-scan-fab) .dex-scroll-top,
+  body:has(.card-scan-fab) .dex-scroll-top {
+    right: calc(32px + env(safe-area-inset-right, 0px));
+    bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+  }
+  body[data-page="dashboard"].dcb-has-mobile-nav .dex-scroll-top {
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+}
