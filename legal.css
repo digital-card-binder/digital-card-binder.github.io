@@ -292,6 +292,7 @@
 }
 
 .legal-section {
+  min-width: 0; /* 넓은 표가 있어도 카드가 화면 폭을 넘지 않게 하고 표는 안에서 가로 스크롤 */
   scroll-margin-top: 100px;
   border: 1px solid var(--line);
   border-radius: 18px;

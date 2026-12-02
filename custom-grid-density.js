@@ -7,7 +7,8 @@
   const valid = new Set(["2", "4"]);
   let columns = "2";
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const shared = localStorage.getItem("pokemonDexSharedMobileColumnsV2");
+    const stored = valid.has(shared) ? shared : localStorage.getItem(STORAGE_KEY);
     if (valid.has(stored)) columns = stored;
   } catch (_) {
     // Private browsing or disabled storage: use the 2-column mobile default.
@@ -32,7 +33,7 @@
       const next = button.dataset.columns;
       if (!valid.has(next)) return;
       applyColumns(next);
-      try { localStorage.setItem(STORAGE_KEY, next); } catch (_) { /* Layout still changes. */ }
+      try { localStorage.setItem(STORAGE_KEY, next); localStorage.setItem("pokemonDexSharedMobileColumnsV2", next); } catch (_) { /* Layout still changes. */ }
     });
   }
 

@@ -432,10 +432,12 @@
   // 모바일 열 수 전환: 2 → 3 → 4열. 이 기기에만 저장한다.
   const columnsButton = document.querySelector("#wish-columns");
   const COLUMNS_KEY = "wishCardColumns";
+  const SHARED_COLUMNS_KEY = "pokemonDexSharedMobileColumnsV2"; // 다른 도감과 함께 쓰는 모바일 열 수
   const COLUMN_CHOICES = ["2", "3", "4"];
   let columns = "2";
   try {
-    const stored = window.localStorage.getItem(COLUMNS_KEY);
+    const shared = window.localStorage.getItem(SHARED_COLUMNS_KEY);
+    const stored = COLUMN_CHOICES.includes(shared) ? shared : window.localStorage.getItem(COLUMNS_KEY);
     if (COLUMN_CHOICES.includes(stored)) columns = stored;
   } catch (error) {}
   function applyColumns() {
@@ -447,7 +449,10 @@
   }
   columnsButton?.addEventListener("click", () => {
     columns = COLUMN_CHOICES[(COLUMN_CHOICES.indexOf(columns) + 1) % COLUMN_CHOICES.length];
-    try { window.localStorage.setItem(COLUMNS_KEY, columns); } catch (error) {}
+    try {
+      window.localStorage.setItem(COLUMNS_KEY, columns);
+      window.localStorage.setItem(SHARED_COLUMNS_KEY, columns);
+    } catch (error) {}
     applyColumns();
   });
   applyColumns();

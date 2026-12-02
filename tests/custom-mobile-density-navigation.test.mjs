@@ -35,8 +35,9 @@ function runFixture(stored=null,storageThrows=false) {
   };
   const localStorage={
     getItem(key){
-      assert.equal(key,"dcb-custom-dex-mobile-columns");
       if(storageThrows)throw Error("blocked storage");
+      if(key==="pokemonDexSharedMobileColumnsV2")return null;
+      assert.equal(key,"dcb-custom-dex-mobile-columns");
       return stored;
     },
     setItem(key,value){
@@ -69,7 +70,10 @@ test("existing four-column preference survives without reset",()=>{
   assert.equal(f.writes.length,0);
   f.press("2");
   assert.equal(f.document.body.dataset.customGridColumns,"2");
-  assert.deepEqual(f.writes,[{key:"dcb-custom-dex-mobile-columns",value:"2"}]);
+  assert.deepEqual(f.writes,[
+    {key:"dcb-custom-dex-mobile-columns",value:"2"},
+    {key:"pokemonDexSharedMobileColumnsV2",value:"2"},
+  ]);
   f.press("4");
   assert.equal(f.document.body.dataset.customGridColumns,"4");
   assert.equal(f.writes.at(-1).value,"4");

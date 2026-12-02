@@ -7,9 +7,11 @@
   const CARD_COLUMNS_STORAGE_KEY = "pokemonDexCardColumnsV1";
   const COMPACT_CARD_COLUMNS_STORAGE_KEY = "pokemonDexCompactCardColumnsV1";
   const MOBILE_CARD_COLUMNS_STORAGE_KEY = "pokemonDexMobileCardColumnsV1";
+  // 모바일 열 수는 도감·시리즈·나만의 도감·위시가 함께 쓰는 한 가지 선택이다.
+  const SHARED_MOBILE_COLUMNS_STORAGE_KEY = "pokemonDexSharedMobileColumnsV2";
   const COMPACT_CARD_LAYOUT_QUERY = "(max-width: 920px)";
   const MOBILE_CARD_LAYOUT_QUERY = "(max-width: 690px)";
-  const SITE_BUILD_VERSION = "b-52c0969c041e";
+  const SITE_BUILD_VERSION = "b-2b497735dff1";
   const CARD_SCANNER_JS_VERSION = "03f62e451e5f";
   const CARD_SCANNER_CSS_VERSION = "1f4470ec220e";
   const NAV_ACCORDION_STORAGE_KEY = "digitalCardBinderNavAccordionV1";
@@ -136,6 +138,7 @@
       defaultColumns: "2",
       alternateColumns: "4",
       storageKey: MOBILE_CARD_COLUMNS_STORAGE_KEY,
+      sharedStorageKey: SHARED_MOBILE_COLUMNS_STORAGE_KEY,
     },
   };
 
@@ -550,8 +553,11 @@
 
   function storedCardColumns(mode) {
     try {
+      const allowed = [mode.defaultColumns, mode.alternateColumns];
+      const shared = mode.sharedStorageKey ? window.localStorage.getItem(mode.sharedStorageKey) : null;
+      if (allowed.includes(shared)) return shared;
       const stored = window.localStorage.getItem(mode.storageKey);
-      return [mode.defaultColumns, mode.alternateColumns].includes(stored)
+      return allowed.includes(stored)
         ? stored
         : mode.defaultColumns;
     } catch (error) {
@@ -562,6 +568,7 @@
   function saveCardColumns(columns, mode) {
     try {
       window.localStorage.setItem(mode.storageKey, columns);
+      if (mode.sharedStorageKey) window.localStorage.setItem(mode.sharedStorageKey, columns);
     } catch (error) {
       // 저장소 접근이 제한되어도 현재 화면의 열 전환은 계속 제공합니다.
     }

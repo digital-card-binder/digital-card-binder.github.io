@@ -182,6 +182,10 @@
   function readStoredColumns(modeName) {
     const config = MODE_CONFIG[modeName];
     try {
+      if (modeName === "mobile") {
+        const shared = window.localStorage.getItem("pokemonDexSharedMobileColumnsV2");
+        if (config.columns.includes(shared)) return shared;
+      }
       const stored = window.localStorage.getItem(config.storageKey);
       if (config.columns.includes(stored)) return stored;
 
@@ -196,6 +200,7 @@
   function saveColumns(modeName, columns) {
     try {
       window.localStorage.setItem(MODE_CONFIG[modeName].storageKey, columns);
+      if (modeName === "mobile") window.localStorage.setItem("pokemonDexSharedMobileColumnsV2", columns);
     } catch {
       // 저장소 접근이 제한되어도 현재 화면의 배열 변경은 유지합니다.
     }
