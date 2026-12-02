@@ -77,12 +77,60 @@ const report = JSON.parse(reportRaw);
 const local = localNames([...JSON.parse(seriesRaw), ...JSON.parse(legacyRaw)]);
 for (const value of report.knownOfficialProducts || []) local.add(normalize(value));
 
-const response = await fetch(report.officialUrl, {
-  headers: {
-    "User-Agent": "digital-card-binder-update-watch/1.0",
-    "Accept": "text/html,application/xhtml+xml",
-  },
-});
+// 공식 사이트가 쿠키를 심고 리다이렉트하는 경우 Node fetch 기본 동작은 쿠키 없이
+// 같은 주소로 되돌아가 "redirect count exceeded"로 실패한다. 리다이렉트를 직접 따라가며
+// 쿠키를 유지하고, 일시 오류는 재시도한다.
+const MAX_REDIRECTS = 10;
+const ATTEMPTS = 3;
+const REQUEST_HEADERS = {
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 digital-card-binder-update-watch/1.1",
+  "Accept": "text/html,application/xhtml+xml",
+  "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.5",
+};
+
+function storeCookies(jar, response) {
+  const lines = typeof response.headers.getSetCookie === "function" ? response.headers.getSetCookie() : [];
+  for (const line of lines) {
+    const pair = line.split(";")[0];
+    const index = pair.indexOf("=");
+    if (index > 0) jar.set(pair.slice(0, index).trim(), pair.slice(index + 1).trim());
+  }
+}
+
+async function fetchWithCookies(startUrl) {
+  const jar = new Map();
+  const chain = [];
+  let url = startUrl;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    const headers = { ...REQUEST_HEADERS };
+    if (jar.size) headers.Cookie = [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
+    const response = await fetch(url, { headers, redirect: "manual" });
+    storeCookies(jar, response);
+    chain.push(`${response.status} ${url}`);
+    const location = response.headers.get("location");
+    if (response.status >= 300 && response.status < 400 && location) {
+      url = new URL(location, url).href;
+      continue;
+    }
+    return response;
+  }
+  throw new Error(`리다이렉트가 ${MAX_REDIRECTS}회를 넘었습니다: ${chain.join(" -> ")}`);
+}
+
+let response;
+for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
+  try {
+    response = await fetchWithCookies(report.officialUrl);
+    if (response.ok) break;
+    console.warn(`시도 ${attempt}/${ATTEMPTS}: Pokemon Korea HTTP ${response.status}`);
+  } catch (error) {
+    console.warn(`시도 ${attempt}/${ATTEMPTS}: ${error?.cause?.message || error.message}`);
+    response = undefined;
+  }
+  if (attempt < ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, attempt * 5000));
+}
+if (!response) throw new Error("공식 제품 페이지에 연결하지 못했습니다.");
 if (!response.ok) throw new Error(`Pokemon Korea HTTP ${response.status}`);
 
 const products = extractProductNames(await response.text());
