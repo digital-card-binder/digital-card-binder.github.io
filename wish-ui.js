@@ -59,6 +59,7 @@
 
   window.DigitalCardBinder = window.DigitalCardBinder || {};
   window.DigitalCardBinder.wishToggleWithToast = toggleWithToast;
+  window.DigitalCardBinder.wishToast = showToast;
 
   function pageRef() {
     const file = window.location.pathname.split("/").pop() || "index.html";

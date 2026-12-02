@@ -54,7 +54,12 @@
   color: #4e6680;
   text-align: center;
 }
-.wish-state[hidden], .wish-grid[hidden] { display: none; }
+.wish-state[hidden], .wish-grid[hidden], .wish-clean[hidden] { display: none; }
+.wish-clean { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid #cfe3d8; border-radius: 14px; background: #f1faf5; color: #1f5a40; font-size: .86rem; font-weight: 800; }
+.wish-clean span { flex: 1 1 200px; }
+.wish-clean button { min-height: 40px; padding: 0 14px; border: 1px solid #9ccdb4; border-radius: 11px; background: #fff; color: #1f5a40; font: inherit; font-weight: 850; cursor: pointer; }
+.wish-clean .wish-clean-yes { border-color: #d1456b; background: #d1456b; color: #fff; }
+.wish-clean button:disabled { opacity: .55; cursor: default; }
 .wish-state strong { color: #213c58; font-size: 1.02rem; }
 .wish-state p { margin: 0; font-size: .86rem; }
 .wish-action {
@@ -183,5 +188,7 @@
 .wish-detail-info > span.wish-detail-series { color: #213c58; font-size: .9rem; font-weight: 850; }
 .wish-detail-info .wish-own-badge { position: static; }
 .wish-detail-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; color: #6b7a90; font-size: .82rem; font-weight: 800; }
-.wish-detail-foot .wish-action { text-decoration: none; }
+.wish-detail-foot .wish-action { margin-top: 0; text-decoration: none; }
+.wish-detail-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.wish-detail-actions .wish-detail-remove { border-color: #e6b3c2; background: #fff0f4; color: #b03459; }
 .wish-detail-close:focus-visible, .wish-detail-arrow:focus-visible { outline: 3px solid #2479b1; outline-offset: 2px; }

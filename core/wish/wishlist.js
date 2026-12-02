@@ -246,6 +246,27 @@
     }
   }
 
+  // 저장된 키로 바로 빼기. 결과: "removed" | "missing" | "signed-out" | "error"
+  // 담기 때와 키 계산이 달라도(카드 고유값 등) 목록에 있는 항목 그대로 정확히 뺀다. 없는 키는 새로 담지 않는다.
+  async function removeKey(key) {
+    await ready();
+    if (state.status === "signed-out") return "signed-out";
+    if (state.status !== "ready") return "error";
+    if (!state.items.has(key)) return "missing";
+    const previous = state.items.get(key);
+    state.items.delete(key);
+    notify();
+    try {
+      await write(key, null);
+      return "removed";
+    } catch (error) {
+      console.warn("위시카드 저장 실패", error);
+      state.items.set(key, previous);
+      notify();
+      return "error";
+    }
+  }
+
   function has(info) {
     return state.items.has(keyFor(info));
   }
@@ -283,6 +304,7 @@
     keyFor,
     ready,
     toggle,
+    removeKey,
     setVisibility,
     has,
     readCollectionDocument,

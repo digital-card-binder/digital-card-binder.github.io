@@ -177,6 +177,67 @@
     }
   }
 
+  // ---- 보유한 카드 위시에서 정리 ----
+  const cleanBox = document.querySelector("#wish-clean");
+  let cleanConfirm = false;
+  let cleanBusy = false;
+
+  function renderClean(items) {
+    if (!cleanBox) return;
+    const owned = (items || wishlist.list()).filter((item) => ownedState(item) === "owned");
+    if (!owned.length) {
+      cleanConfirm = false;
+      cleanBox.hidden = true;
+      cleanBox.replaceChildren();
+      return;
+    }
+    cleanBox.hidden = false;
+    const message = document.createElement("span");
+    message.textContent = cleanConfirm
+      ? `보유한 카드 ${owned.length}장을 위시에서 뺄까요? 도감의 보유 기록은 그대로예요.`
+      : `이미 보유한 카드가 ${owned.length}장 있어요.`;
+    const buttons = [];
+    if (cleanConfirm) {
+      const yes = document.createElement("button");
+      yes.type = "button";
+      yes.className = "wish-clean-yes";
+      yes.textContent = `${owned.length}장 빼기`;
+      yes.disabled = cleanBusy;
+      yes.addEventListener("click", () => cleanOwned());
+      const no = document.createElement("button");
+      no.type = "button";
+      no.textContent = "취소";
+      no.disabled = cleanBusy;
+      no.addEventListener("click", () => { cleanConfirm = false; renderClean(); });
+      buttons.push(yes, no);
+    } else {
+      const ask = document.createElement("button");
+      ask.type = "button";
+      ask.textContent = "보유한 카드 위시에서 빼기";
+      ask.addEventListener("click", () => { cleanConfirm = true; renderClean(); });
+      buttons.push(ask);
+    }
+    cleanBox.replaceChildren(message, ...buttons);
+  }
+
+  async function cleanOwned() {
+    if (cleanBusy) return;
+    cleanBusy = true;
+    const targets = wishlist.list().filter((item) => ownedState(item) === "owned");
+    let removed = 0;
+    let failed = 0;
+    for (const item of targets) {
+      const result = await wishlist.removeKey(item.key);
+      if (result === "removed") removed += 1;
+      else failed += 1;
+    }
+    cleanBusy = false;
+    cleanConfirm = false;
+    const toast = window.DigitalCardBinder?.wishToast;
+    toast?.(failed ? `${removed}장을 뺐고 ${failed}장은 빼지 못했어요.` : `보유한 카드 ${removed}장을 위시에서 뺐어요.`);
+    renderClean();
+  }
+
   // ---- 카드 상세 (좌우 이동) ----
   let shownList = [];
   let detailIndex = -1;
@@ -258,7 +319,24 @@
     link.className = "wish-action";
     link.href = item.p || "./";
     link.textContent = "도감에서 보기";
-    foot.append(count, link);
+    const drop = document.createElement("button");
+    drop.type = "button";
+    drop.className = "wish-action wish-detail-remove";
+    drop.textContent = "위시에서 빼기";
+    drop.addEventListener("click", async () => {
+      drop.disabled = true;
+      const result = await wishlist.removeKey(item.key);
+      if (result !== "removed") {
+        drop.disabled = false;
+        window.DigitalCardBinder?.wishToast?.("위시에서 빼지 못했어요. 잠시 후 다시 시도해 주세요.");
+        return;
+      }
+      window.DigitalCardBinder?.wishToast?.("위시에서 뺐어요.", () => wishlist.toggle({ name: item.n, tag: item.t, image: item.i, page: item.p }));
+    });
+    const actions = document.createElement("div");
+    actions.className = "wish-detail-actions";
+    actions.append(drop, link);
+    foot.append(count, actions);
 
     detail.replaceChildren(close, stage, info, foot);
   }
@@ -363,7 +441,10 @@
       remove.disabled = true;
       const info = { name: item.n, tag: item.t, image: item.i, page: item.p };
       const toggle = window.DigitalCardBinder?.wishToggleWithToast;
-      const result = toggle ? await toggle(info) : await wishlist.toggle(info);
+      // 목록에 있는 항목 그대로 정확히 빼야 하므로, 키가 달라질 수 있는 항목은 저장된 키로 뺀다.
+      const result = wishlist.has(info)
+        ? (toggle ? await toggle(info) : await wishlist.toggle(info))
+        : await wishlist.removeKey(item.key);
       if (result === "error") remove.disabled = false;
     });
 
@@ -460,6 +541,7 @@
     grid.hidden = false;
     grid.replaceChildren(...shown.map(cardElement));
     ensureOwnership(items);
+    renderClean(items);
     if (detail?.open) renderDetail();
   }
 
