@@ -4250,3 +4250,14 @@ body[data-page="binder-studio"] {
     display: none;
   }
 }
+
+/* 어두운 인쇄 요약 카드 안의 버튼은 밝은 색으로 대비 확보 */
+.studio-print-summary-card .studio-primary-button {
+  border-color: transparent;
+  background: linear-gradient(135deg, #5de0e9, #73a0ff);
+  color: #06233b;
+}
+
+.studio-print-summary-card .studio-primary-button:not(:disabled):hover {
+  background: linear-gradient(135deg, #7ae8ef, #8bb2ff);
+}
