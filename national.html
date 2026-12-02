@@ -24,7 +24,7 @@
     <link rel="canonical" href="https://digital-card-binder.github.io/national.html" />
     <link rel="icon" href="./assets/brand/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png" sizes="180x180" />
-    <link rel="stylesheet" href="./styles.css?v=a27d7c3cf613" />
+    <link rel="stylesheet" href="./styles.css?v=90a2b4dbbe47" />
     <link rel="stylesheet" href="./legal.css?v=03094f5ceaea" />
     <link rel="stylesheet" href="./print.css?v=f74be068586c" />
     <link rel="stylesheet" href="./collection-manager.css?v=332f22b3a57d" />
@@ -42,20 +42,20 @@
     <script src="./core/catalog/card-identity.js?v=271774faf2fa" defer></script>
     <script src="./core/account/firebase-account.js?v=1cc883381a3e" defer></script>
     <script src="./core/catalog/card-lookup.js?v=b8ba7b76ec63" defer></script>
-    <script src="./collector-collection-registry.js?v=165d96cb1cb2" defer></script>
+    <script src="./collector-collection-registry.js?v=97e84366c43f" defer></script>
     <script src="./collector-public-view.js?v=fbcabd853c6b" defer></script>
     <script src="./collector-public-sync.js?v=ecbb5d1ba6a1" defer></script>
-    <script src="./collector-nav.js?v=3e65a1a66956" defer></script>
+    <script src="./collector-nav.js?v=3a68c2a70143" defer></script>
     <script src="./card-scanner.js?v=02ca69772bed" defer data-card-scanner-script="true"></script>
     <script src="./collection-preview.js?v=3c032388ba5a" defer></script>
     <script src="./firebase-collection-manager.js?v=5229085170de" defer></script>
-    <script src="./owner-sheets-sync.js?v=b19862e7f63a" defer></script>
+    <script src="./owner-sheets-sync.js?v=25ad1ad1f73f" defer></script>
     <script src="./guest-empty-dex.js?v=b77609ec483b" defer></script>
-    <script src="./app.js?v=1f3db76a47ae" defer></script>
+    <script src="./app.js?v=c4e6c47500fc" defer></script>
       <script src="./print.js?v=22bba70948dc" defer></script>
       <script src="./detail-card-navigation.js?v=2afbeb8b4d8c"></script>
-  <script src="./binder-bridge.js?v=3770a58cf146" defer></script>
-      <script src="./site-mobile-nav.js?v=8833945375ac" defer></script>
+  <script src="./binder-bridge.js?v=104a2c9ec076" defer></script>
+      <script src="./site-mobile-nav.js?v=fb55323cbc2b" defer></script>
       <script src="./core/wish/wishlist.js?v=5d8f4a522360" defer></script>
       <script src="./wish-ui.js?v=317e5949701c" defer></script>
     <link rel="stylesheet" href="./dex-compact.css?v=1b5f994dba7c" />
@@ -101,7 +101,7 @@
           <a class="collection-link" href="./custom.html"><span class="collection-icon ui-icon ui-icon--binder" aria-hidden="true"></span><span><strong>나만의 도감</strong><small>직접 만드는 도감</small></span></a>
           <a class="collection-link" href="./theme.html"><span><strong>테마 도감</strong><small>레어리티·작가·인물·무드·스토리 테마</small></span></a>
           <div class="sidebar-label collection-nav-section">테마도감 바로가기</div>
-          <a class="collection-link" href="./ar.html"><span><strong>레어리티도감</strong><small>100세트 · 2,664장</small></span></a>
+          <a class="collection-link" href="./ar.html"><span><strong>고레어 도감</strong><small>100세트 · 2,664장</small></span></a>
           <a class="collection-link" href="./pokemon-collections.html"><span><strong>포켓몬 컬렉션</strong><small>1,025종 · 15,212장</small></span></a>
           <a class="collection-link" href="./artists.html"><span><strong>작가 도감</strong><small>304명 · 18,759장</small></span></a>
           <a class="collection-link" href="./people.html"><span><strong>인물도감</strong><small>179명</small></span></a>
@@ -155,6 +155,7 @@
             </label>
             <div class="filter-row">
               <div class="filter-group"><span class="filter-label">세대</span><div id="generation-filters" class="pill-group generation-pills" role="group" aria-label="세대 선택"></div></div>
+              <div class="filter-group filter-group--rarity" id="rarity-filter-group" hidden><span class="filter-label">희귀도</span><div id="rarity-filters" class="pill-group rarity-pills" role="group" aria-label="희귀도 선택"></div></div>
               <div class="filter-group filter-group--status">
                 <span class="filter-label">보유 상태</span>
                 <div id="status-filters" class="segmented-control" role="group" aria-label="보유 상태 선택">
@@ -202,7 +203,7 @@
       <div class="dialog-card-copy">
         <div class="dialog-badges"><span id="dialog-number" class="number-badge"></span><span id="dialog-status" class="status-badge"></span></div>
         <h2 id="dialog-name-ko"></h2><p id="dialog-name-en" class="dialog-name-en"></p>
-        <dl class="dialog-details"><div><dt>세대</dt><dd id="dialog-generation"></dd></div></dl>
+        <dl class="dialog-details"><div><dt>세대</dt><dd id="dialog-generation"></dd></div><div id="dialog-rarity-row" hidden><dt>희귀도 대표카드</dt><dd id="dialog-rarity-card"></dd></div></dl>
       </div>
     </dialog>
 

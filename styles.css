@@ -3039,3 +3039,26 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
     font-size: 0.76rem;
   }
 }
+
+/* 전국도감 희귀도 보기: 희귀도 칩, 해당 카드가 없는 포켓몬 표시 */
+.rarity-pills { flex-wrap: wrap; }
+.filter-group--rarity[hidden] { display: none; }
+.pokemon-card.is-no-rarity-card .card-image,
+.pokemon-card.is-no-rarity-card .image-fallback { display: none; }
+.pokemon-card.is-no-rarity-card .card-image-wrap { position: relative; }
+.pokemon-card.is-no-rarity-card .card-image-wrap::after {
+  content: attr(data-note);
+  white-space: pre-line;
+  position: absolute;
+  inset: 8% 10%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 2px dashed rgba(100, 116, 139, 0.45);
+  border-radius: 12px;
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.card-grid.is-rarity-view .collection-complete-button { display: none !important; }

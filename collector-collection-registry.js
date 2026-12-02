@@ -103,7 +103,7 @@
     },
     ar: {
       number: "03",
-      title: "레어리티도감",
+      title: "고레어 도감",
       description: "SV · M 시리즈 AR",
       href: "./ar.html",
       documentId: "arDex",

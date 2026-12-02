@@ -1,6 +1,8 @@
 "use strict";
 
 const DATA_URL = "./data/pokedex.json";
+const RARITY_INDEX_URL = "./data/national-rarity-index.json";
+const NO_CARD_IMAGE = "/assets/card-image-unavailable.svg";
 const INITIAL_BATCH_SIZE = 48;
 const BATCH_SIZE = 48;
 
@@ -10,6 +12,8 @@ const state = {
   generation: "all",
   status: "all",
   sort: "number",
+  rarity: "all",
+  rarityIndex: null,
   visibleCount: INITIAL_BATCH_SIZE,
 };
 
@@ -26,6 +30,10 @@ const elements = {
   statRate: document.querySelector("#stat-rate"),
   searchInput: document.querySelector("#search-input"),
   generationFilters: document.querySelector("#generation-filters"),
+  rarityGroup: document.querySelector("#rarity-filter-group"),
+  rarityFilters: document.querySelector("#rarity-filters"),
+  dialogRarityRow: document.querySelector("#dialog-rarity-row"),
+  dialogRarityCard: document.querySelector("#dialog-rarity-card"),
   statusFilters: document.querySelector("#status-filters"),
   sortSelect: document.querySelector("#sort-select"),
   resultCount: document.querySelector("#result-count"),
@@ -61,8 +69,89 @@ function isDefaultFilterState() {
     !state.query &&
     state.generation === "all" &&
     state.status === "all" &&
+    state.rarity === "all" &&
     state.sort === "number"
   );
+}
+
+/* 희귀도별 대표카드: data/national-rarity-index.json(포켓몬 → 희귀도 → 대표카드)을 읽기 전용으로 쓴다.
+   내가 등록한 카드가 그 희귀도면 그 카드를, 아니면 최근 발매 카드를 보여주고, 카드가 없으면 '카드 없음'으로 표시한다. */
+const RARITY_LABELS = { PROMO: "프로모" };
+
+function rarityKey(value) {
+  return String(value ?? "").trim().toUpperCase();
+}
+
+function decodeRarityImage(source) {
+  const value = String(source || "");
+  return value.startsWith("@/")
+    ? `${state.rarityIndex?.imageBase || ""}${value.slice(1)}`
+    : value;
+}
+
+function rarityRepresentative(record) {
+  if (state.rarity === "all" || !state.rarityIndex) return null;
+  const row = state.rarityIndex.pokemon?.[String(record.number)]?.[state.rarity];
+  const ownedHere =
+    Boolean(record.owned) && rarityKey(record.actualRarity) === rarityKey(state.rarity);
+  if (!row && !ownedHere) return { ownedHere: false, count: 0, none: true };
+  const [count, setCode, , image, cardName] = row || [0, "", "", "", ""];
+  return {
+    ownedHere,
+    count,
+    none: false,
+    setCode,
+    cardName: ownedHere && record.actualCardName ? record.actualCardName : cardName,
+    imageUrl: ownedHere ? record.imageUrl : decodeRarityImage(image),
+  };
+}
+
+function isOwnedInView(record) {
+  if (state.rarity === "all") return Boolean(record.owned);
+  return rarityRepresentative(record)?.ownedHere === true;
+}
+
+function rarityLabel(key) {
+  return RARITY_LABELS[key] || key;
+}
+
+function createRarityFilters() {
+  const index = state.rarityIndex;
+  if (!index?.pokemon) return;
+  const counts = new Map();
+  for (const row of Object.values(index.pokemon)) {
+    for (const key of Object.keys(row)) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const order = index.rarities || [];
+  const rank = (key) => (order.indexOf(key) === -1 ? order.length : order.indexOf(key));
+  const keys = [...counts.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  const fragment = document.createDocumentFragment();
+  for (const [key, label] of [
+    ["all", "전체"],
+    ...keys.map((item) => [item, `${rarityLabel(item)} ${formatNumber(counts.get(item))}`]),
+  ]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.rarity = key;
+    button.textContent = label;
+    button.className = key === "all" ? "is-active" : "";
+    button.setAttribute("aria-pressed", String(key === "all"));
+    fragment.append(button);
+  }
+  elements.rarityFilters.replaceChildren(fragment);
+  elements.rarityGroup.hidden = false;
+}
+
+function setRarity(key) {
+  state.rarity = key;
+  state.visibleCount = INITIAL_BATCH_SIZE;
+  for (const button of elements.rarityFilters.querySelectorAll("button")) {
+    const active = button.dataset.rarity === key;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+  elements.grid.classList.toggle("is-rarity-view", key !== "all");
+  render();
 }
 
 function setText(element, value) {
@@ -116,11 +205,11 @@ function getFilteredRecords() {
       return false;
     }
 
-    if (state.status === "owned" && !record.owned) {
+    if (state.status === "owned" && !isOwnedInView(record)) {
       return false;
     }
 
-    if (state.status === "missing" && record.owned) {
+    if (state.status === "missing" && isOwnedInView(record)) {
       return false;
     }
 
@@ -149,7 +238,7 @@ function getFilteredRecords() {
     }
 
     if (state.sort === "missingFirst") {
-      return Number(a.owned) - Number(b.owned) || a.number - b.number;
+      return Number(isOwnedInView(a)) - Number(isOwnedInView(b)) || a.number - b.number;
     }
 
     return a.number - b.number;
@@ -176,9 +265,16 @@ function createCard(record) {
   const nameEn = node.querySelector(".card-name-en");
   const generation = node.querySelector(".card-generation");
 
-  node.classList.toggle("is-missing", !record.owned);
-  image.src = record.imageUrl;
+  const rarityView = rarityRepresentative(record);
+  const owned = rarityView ? rarityView.ownedHere : Boolean(record.owned);
+  node.classList.toggle("is-missing", !owned);
+  image.src = rarityView ? (rarityView.none ? NO_CARD_IMAGE : rarityView.imageUrl) : record.imageUrl;
   image.alt = `${record.nameKo} 포켓몬 카드`;
+  if (rarityView?.none) {
+    node.classList.add("is-no-rarity-card");
+    node.querySelector(".missing-overlay").textContent = "카드 없음";
+    node.querySelector(".card-image-wrap").dataset.note = `${rarityLabel(state.rarity)}\n카드 없음`;
+  }
   image.addEventListener(
     "error",
     () => {
@@ -188,13 +284,19 @@ function createCard(record) {
   );
 
   number.textContent = record.numberLabel;
-  applyStatusBadge(badge, record.owned);
+  applyStatusBadge(badge, owned);
+  if (rarityView?.none) badge.textContent = "– 카드 없음";
   nameKo.textContent = record.nameKo;
   nameEn.textContent = record.nameEn;
-  generation.textContent = `${record.generation}세대`;
+  generation.textContent =
+    rarityView && !rarityView.none && rarityView.count
+      ? `${record.generation}세대 · ${rarityLabel(state.rarity)} ${rarityView.count}장`
+      : `${record.generation}세대`;
   button.setAttribute(
     "aria-label",
-    `${record.numberLabel} ${record.nameKo}, ${statusLabel(record)}, 상세 보기`,
+    `${record.numberLabel} ${record.nameKo}, ${
+      rarityView?.none ? `${rarityLabel(state.rarity)} 카드 없음` : owned ? "✓ 보유" : "○ 미보유"
+    }, 상세 보기`,
   );
   button.addEventListener("click", () => openCardDialog(record));
 
@@ -206,6 +308,15 @@ function getActiveFilterLabel() {
 
   if (state.generation !== "all") {
     labels.push(`${state.generation}세대`);
+  }
+
+  if (state.rarity !== "all") {
+    const records = state.data.records;
+    const withCard = records.filter((record) => !rarityRepresentative(record)?.none).length;
+    const ownedHere = records.filter(isOwnedInView).length;
+    labels.push(
+      `${rarityLabel(state.rarity)} (카드 있는 포켓몬 ${formatNumber(withCard)}종 중 보유 ${formatNumber(ownedHere)}종)`,
+    );
   }
 
   if (state.status === "owned") {
@@ -251,7 +362,14 @@ function resetFilters() {
   state.generation = "all";
   state.status = "all";
   state.sort = "number";
+  state.rarity = "all";
   state.visibleCount = INITIAL_BATCH_SIZE;
+  elements.grid.classList.remove("is-rarity-view");
+  for (const button of elements.rarityFilters.querySelectorAll("button")) {
+    const active = button.dataset.rarity === "all";
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
 
   elements.searchInput.value = "";
   elements.sortSelect.value = "number";
@@ -274,9 +392,17 @@ function openCardDialog(record) {
   elements.dialogImageWrap.classList.remove("has-image-error");
   elements.dialogImage.onload = () => elements.dialogImageWrap.classList.remove("has-image-error");
   elements.dialogImage.onerror = () => elements.dialogImageWrap.classList.add("has-image-error");
-  elements.dialogImage.src = record.imageUrl || "/assets/card-image-unavailable.svg";
+  const rarityView = rarityRepresentative(record);
+  const shownImage = rarityView && !rarityView.none ? rarityView.imageUrl : record.imageUrl;
+  elements.dialogImage.src = shownImage || NO_CARD_IMAGE;
   elements.dialogImage.alt = `${record.nameKo} 포켓몬 카드 크게 보기`;
   elements.dialogImageWrap.classList.toggle("is-missing", !record.owned);
+  elements.dialogRarityRow.hidden = !rarityView;
+  if (rarityView) {
+    elements.dialogRarityCard.textContent = rarityView.none
+      ? `${rarityLabel(state.rarity)} 카드 없음`
+      : `${rarityLabel(state.rarity)} · ${rarityView.cardName || ""}${rarityView.count ? ` (${rarityView.count}장 중 대표)` : ""}`;
+  }
   elements.dialogNumber.textContent = record.numberLabel;
   applyStatusBadge(elements.dialogStatus, record.owned);
   elements.dialogNameKo.textContent = record.nameKo;
@@ -377,6 +503,12 @@ function bindEvents() {
     render();
   });
 
+  elements.rarityFilters.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-rarity]");
+    if (!button || button.dataset.rarity === state.rarity) return;
+    setRarity(button.dataset.rarity);
+  });
+
   elements.statusFilters.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-status]");
     if (!button) {
@@ -440,7 +572,14 @@ async function init() {
     }
 
     state.data = await response.json();
+    try {
+      const rarityResponse = await fetch(RARITY_INDEX_URL);
+      if (rarityResponse.ok) state.rarityIndex = await rarityResponse.json();
+    } catch (rarityError) {
+      console.warn("희귀도 대표카드 인덱스를 불러오지 못했습니다.", rarityError);
+    }
     setSummary(state.data.meta);
+    createRarityFilters();
     createGenerationFilters(state.data.generations);
     bindEvents();
     render();

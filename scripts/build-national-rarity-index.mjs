@@ -1,0 +1,167 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+/* 전국도감 희귀도 대표카드 인덱스.
+   포켓몬(도감번호) → 희귀도 → {카드 수, 대표카드 1장} 을 미리 계산해 data/national-rarity-index.json 으로 만든다.
+   입력은 읽기 전용(pokemon-search-index, rarity-map, series*.json)이고 기존 데이터는 바꾸지 않는다.
+   대표카드 기본 규칙: 해당 희귀도 카드 중 가장 최근 발매 세트의 카드(같은 세트면 번호가 빠른 카드). */
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const checkOnly = process.argv.includes("--check");
+const OUTPUT = path.join(root, "data/national-rarity-index.json");
+
+const ORDER = [
+  "MUR", "SAR", "SSR", "UR", "HR", "CSR", "CHR", "SR", "AR", "ACE", "TR",
+  "RRR", "RR", "R", "U", "C", "PROMO",
+];
+const KNOWN = new Set([...ORDER, "S", "K", "PR", "PRSM", "BWR", "FUR", "AMR", "SH", "MA", "TD", "V", "ex", "LV.X"]);
+
+const clean = (value) => String(value ?? "").trim();
+const compact = (value) =>
+  clean(value).toLocaleLowerCase("ko-KR").replace(/[\s·._()#\-]+/g, "");
+const normSet = (value) => clean(value).toLowerCase().replace(/\+/g, "plus").replace(/\s+/g, "");
+
+async function readJson(file) {
+  return JSON.parse(await readFile(path.join(root, file), "utf8"));
+}
+
+function cardNumber(code) {
+  const text = clean(code);
+  const match = text.match(/_(\d+)\//) || text.match(/^(\d+)\//) || text.match(/_(\d+)$/);
+  return match ? match[1].padStart(3, "0") : "";
+}
+
+function occurrences(haystack, needle) {
+  const indexes = [];
+  let start = 0;
+  while (needle && start <= haystack.length - needle.length) {
+    const index = haystack.indexOf(needle, start);
+    if (index < 0) break;
+    indexes.push(index);
+    start = index + 1;
+  }
+  return indexes;
+}
+
+async function generate() {
+  const [search, rarityMap, series, legacy] = await Promise.all([
+    readJson("data/pokemon-search-index.json"),
+    readJson("data/rarity-map.json"),
+    readJson("data/series.json"),
+    readJson("data/series-legacy.json").catch(() => []),
+  ]);
+
+  const release = new Map();
+  for (const group of [...series, ...(Array.isArray(legacy) ? legacy : [])]) {
+    release.set(normSet(group?.code), clean(group?.release));
+  }
+  const mapIndex = new Map(
+    Object.entries(rarityMap.sets || {}).map(([code, cards]) => [normSet(code), cards]),
+  );
+
+  // 포켓몬 이름(긴 이름이 짧은 이름을 포함하는 경우를 구분하기 위해 길이순 사용)
+  const pokedex = search.pokedex.map(([number, nameKo]) => ({
+    number,
+    name: compact(nameKo),
+  }));
+  const byName = new Map(pokedex.map((entry) => [entry.name, entry.number]));
+  const longerThan = new Map(
+    pokedex.map((entry) => [
+      entry.number,
+      pokedex.filter((other) => other.name.length > entry.name.length && other.name.includes(entry.name)).map((other) => other.name),
+    ]),
+  );
+
+  function pokemonOf(cardName, pokemonName) {
+    const explicit = byName.get(compact(pokemonName));
+    if (explicit) return [explicit];
+    const haystack = compact(cardName);
+    if (!haystack) return [];
+    const hits = [];
+    for (const entry of pokedex) {
+      if (!entry.name || !haystack.includes(entry.name)) continue;
+      const longer = longerThan.get(entry.number);
+      const free = occurrences(haystack, entry.name).some((start) => {
+        const end = start + entry.name.length;
+        return !longer.some((name) =>
+          occurrences(haystack, name).some((s) => s <= start && s + name.length >= end),
+        );
+      });
+      if (free) hits.push(entry.number);
+    }
+    return hits;
+  }
+
+  const best = new Map(); // number → rarity → {count, rank, card}
+  search.groups.forEach(([setCode, , , , cards], groupIndex) => {
+    const date = release.get(normSet(setCode)) || "";
+    for (const entry of cards) {
+      const [code, name, pokemonName, image, , , , , , rawRarity] = entry;
+      const own = clean(rawRarity);
+      const rarity = KNOWN.has(own)
+        ? own
+        : clean(mapIndex.get(normSet(setCode))?.[cardNumber(code)]);
+      if (!KNOWN.has(rarity) || !image) continue;
+      const numbers = pokemonOf(name, pokemonName);
+      for (const number of numbers) {
+        const perPokemon = best.get(number) || new Map();
+        best.set(number, perPokemon);
+        const slot = perPokemon.get(rarity) || { count: 0, rank: null, card: null };
+        perPokemon.set(rarity, slot);
+        slot.count += 1;
+        // 최근 발매일 우선, 같은 발매일이면 나중 그룹 우선, 같은 그룹이면 번호가 빠른 카드 우선
+        const rank = [date, groupIndex];
+        const better =
+          !slot.rank ||
+          rank[0] > slot.rank[0] ||
+          (rank[0] === slot.rank[0] && rank[1] > slot.rank[1]);
+        if (better) {
+          slot.rank = rank;
+          slot.card = [clean(setCode), code, image, clean(name)];
+        }
+      }
+    }
+  });
+
+  const pokemon = {};
+  for (const { number } of pokedex) {
+    const perPokemon = best.get(number);
+    if (!perPokemon) continue;
+    const row = {};
+    for (const rarity of [...perPokemon.keys()].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))) {
+      const slot = perPokemon.get(rarity);
+      row[rarity] = [slot.count, ...slot.card];
+    }
+    pokemon[number] = row;
+  }
+
+  return `${JSON.stringify({
+    version: 1,
+    imageBase: search.imageBase,
+    note: "포켓몬 도감번호 → 희귀도 → [카드 수, 세트코드, 카드코드, 이미지, 카드명]. 대표카드는 최근 발매 세트 우선.",
+    rarities: ORDER,
+    pokemon,
+  })}\n`;
+}
+
+const expected = await generate();
+let current = "";
+try {
+  current = await readFile(OUTPUT, "utf8");
+} catch {}
+
+if (checkOnly) {
+  if (current !== expected) {
+    console.error("National rarity index is out of sync.");
+    console.error("Run: npm run national-rarity:sync");
+    process.exit(1);
+  }
+  const payload = JSON.parse(expected);
+  console.log(`National rarity index is synchronized (${Object.keys(payload.pokemon).length} Pokémon).`);
+} else if (current === expected) {
+  console.log("National rarity index already synchronized.");
+} else {
+  await writeFile(OUTPUT, expected);
+  console.log("National rarity index synchronized.");
+}
