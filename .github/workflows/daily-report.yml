@@ -1,0 +1,35 @@
+name: Daily report
+
+# 매일 밤 10시(한국 시간)에 사이트 상태·새 시리즈·자동화 오류를 정리해 이슈로 올린다.
+# 이슈에 계정을 멘션하므로 GitHub 알림 이메일로 도착한다. 전날 리포트는 자동으로 닫는다.
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build report
+        run: node scripts/daily-report.mjs --out report.md --title-out title.txt
+      - name: Publish report issue and close older ones
+        run: |
+          gh label create daily-report --color 0e8a16 --description "일일 리포트" 2>/dev/null || true
+          old=$(gh issue list --label daily-report --state open --json number --jq '.[].number')
+          gh issue create --label daily-report --title "$(cat title.txt)" --body-file report.md
+          for n in $old; do gh issue close "$n" --comment "새 리포트가 올라와 닫습니다."; done

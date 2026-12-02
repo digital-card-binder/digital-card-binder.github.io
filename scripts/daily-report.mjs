@@ -1,0 +1,187 @@
+// 하루 한 번(밤 10시 KST) 사이트 상태·변동·오류를 정리한 리포트 본문을 만든다.
+// 사용: node scripts/daily-report.mjs [--out report.md] [--title-out title.txt]
+// 환경: GH_TOKEN, GITHUB_REPOSITORY (없으면 Actions 실행 내역 항목은 건너뛴다)
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const SITE = "https://digital-card-binder.github.io";
+const OWNER_MENTION = "@Youngdeukseo";
+const IGNORED_WORKFLOWS = new Set(["Daily report", "Alert on scheduled workflow failures", "pages build and deployment"]);
+const COUNTED = [
+  ["시리즈 도감", "data/series.json", (d) => d.reduce((n, g) => n + g.cards.length, 0)],
+  ["작가 도감", "data/artists.json", (d) => d.artists.reduce((n, a) => n + a.cards.length, 0)],
+  ["아트 테마 도감", "data/art-themes.json", (d) => d.groups.reduce((n, g) => n + g.cards.length, 0)],
+  ["AR 도감", "data/ar.json", (d) => d.reduce((n, g) => n + g.cards.length, 0)],
+  ["화석 도감", "data/fossil.json", (d) => d.groups.reduce((n, g) => n + g.cards.length, 0)],
+  ["트레이너 포켓몬 도감", "data/trainer-pokemon.json", (d) => d.groups.reduce((n, g) => n + g.cards.length, 0)],
+];
+const PAGES = ["/", "/series.html", "/wish.html", "/data/series-lite.json", "/data/art-themes-lite.json"];
+
+const run = (cmd, args, options = {}) =>
+  execFileSync(cmd, args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"], ...options });
+
+export function kstDate(date = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(date);
+}
+
+export function latestRunPerWorkflow(runs) {
+  const byName = new Map();
+  for (const item of runs) {
+    if (IGNORED_WORKFLOWS.has(item.name) || item.status !== "completed") continue;
+    const previous = byName.get(item.name);
+    if (!previous || item.created_at > previous.created_at) byName.set(item.name, item);
+  }
+  return [...byName.values()];
+}
+
+export function summarizeFailures(runs) {
+  const latest = latestRunPerWorkflow(runs);
+  const failedNames = new Set(runs.filter((r) => r.conclusion === "failure" && !IGNORED_WORKFLOWS.has(r.name)).map((r) => r.name));
+  const unresolved = [];
+  const recovered = [];
+  for (const name of failedNames) {
+    const last = latest.find((r) => r.name === name);
+    const failures = runs.filter((r) => r.name === name && r.conclusion === "failure");
+    const entry = { name, count: failures.length, url: (last?.conclusion === "failure" ? last : failures[0]).html_url };
+    if (last && last.conclusion === "failure") unresolved.push(entry);
+    else recovered.push(entry);
+  }
+  return { unresolved, recovered };
+}
+
+export function diffSeries(oldGroups, newGroups) {
+  const before = new Map((oldGroups || []).map((g) => [g.code, g.cards.length]));
+  const added = [];
+  const grown = [];
+  for (const group of newGroups) {
+    if (!before.has(group.code)) added.push({ code: group.code, cards: group.cards.length });
+    else if (group.cards.length > before.get(group.code)) grown.push({ code: group.code, plus: group.cards.length - before.get(group.code) });
+  }
+  return { added, grown };
+}
+
+export function renderReport(input) {
+  const attention = [];
+  const lines = [`${OWNER_MENTION} 디지털 카드 바인더 일일 리포트입니다. (${input.date}, 한국 시간 22:00 기준)`, ""];
+
+  lines.push("## 1. 새 시리즈·카드 변동");
+  if (input.watch?.status === "attention") {
+    attention.push("공식 사이트에서 아직 반영되지 않은 새 제품이 감지됨");
+    lines.push("**공식 사이트에서 새 제품이 감지되었지만 아직 도감에 반영되지 않았습니다.**");
+    for (const name of input.watch.detectedProducts || []) lines.push(`- ${typeof name === "string" ? name : name.name || JSON.stringify(name)}`);
+  } else {
+    lines.push("- 공식 사이트 감시: 새 제품 없음");
+  }
+  if (input.series) {
+    const { added, grown } = input.series;
+    if (added.length) lines.push(`- 새로 추가된 시리즈: ${added.map((g) => `${g.code}(${g.cards}장)`).join(", ")}`);
+    if (grown.length) lines.push(`- 카드가 늘어난 시리즈: ${grown.map((g) => `${g.code} +${g.plus}`).join(", ")}`);
+    if (!added.length && !grown.length) lines.push("- 최근 24시간 시리즈 도감 변동 없음");
+  } else {
+    lines.push("- 시리즈 도감 변동: 비교할 이전 기록이 없어 건너뜀");
+  }
+  if (input.totals?.length) {
+    lines.push("", "| 도감 | 카드 수 | 24시간 변화 |", "| --- | ---: | ---: |");
+    for (const row of input.totals) lines.push(`| ${row.label} | ${row.now.toLocaleString("ko-KR")} | ${row.delta === null ? "-" : row.delta === 0 ? "변동 없음" : (row.delta > 0 ? "+" : "") + row.delta} |`);
+  }
+  lines.push("");
+
+  lines.push("## 2. 자동화 오류");
+  if (input.failures) {
+    if (!input.failures.unresolved.length && !input.failures.recovered.length) lines.push("- 최근 24시간 실패한 자동화 없음");
+    for (const f of input.failures.unresolved) {
+      attention.push(`${f.name} 실패 중`);
+      lines.push(`- **실패 중** ${f.name} (${f.count}회) — ${f.url}`);
+    }
+    for (const f of input.failures.recovered) lines.push(`- 복구됨 ${f.name} (실패 ${f.count}회 후 정상) — ${f.url}`);
+  } else {
+    lines.push("- 실행 내역을 읽지 못해 건너뜀");
+  }
+  lines.push("");
+
+  lines.push("## 3. 사이트 접속 확인");
+  for (const page of input.pages) {
+    if (!page.ok) attention.push(`${page.path} 접속 이상 (${page.status})`);
+    lines.push(`- ${page.ok ? "정상" : "**이상**"} ${page.path} — ${page.status}${page.ms ? `, ${page.ms}ms` : ""}`);
+  }
+  lines.push("");
+
+  lines.push("## 4. 최근 24시간 반영 내역");
+  if (input.commits?.length) for (const commit of input.commits.slice(0, 15)) lines.push(`- ${commit}`);
+  else lines.push("- 반영된 변경 없음");
+  if (input.commits?.length > 15) lines.push(`- 외 ${input.commits.length - 15}건`);
+  lines.push("");
+  lines.push("_이 메일은 GitHub 자동화(Daily report)가 매일 밤 10시에 보냅니다. 공개 저장소라 비밀 정보는 담지 않습니다._");
+
+  const title = `[일일 리포트] ${input.date} · ${attention.length ? `주의 ${attention.length}건` : "이상 없음"}`;
+  return { title, body: lines.join("\n"), attention };
+}
+
+async function checkPages() {
+  const out = [];
+  for (const path of PAGES) {
+    const started = Date.now();
+    try {
+      const response = await fetch(SITE + path, { signal: AbortSignal.timeout(20000) });
+      await response.arrayBuffer();
+      out.push({ path, ok: response.ok, status: response.status, ms: Date.now() - started });
+    } catch (error) {
+      out.push({ path, ok: false, status: String(error?.name || "error"), ms: 0 });
+    }
+  }
+  return out;
+}
+
+function gitShowJson(sha, file) {
+  try {
+    return JSON.parse(run("git", ["show", `${sha}:${file}`]));
+  } catch {
+    return null;
+  }
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const arg = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : "");
+  const now = new Date();
+  const sinceIso = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
+  const input = { date: kstDate(now), pages: await checkPages() };
+
+  try {
+    input.watch = JSON.parse(readFileSync("data/update-watch.json", "utf8"));
+  } catch {
+    input.watch = null;
+  }
+
+  let baseSha = "";
+  try {
+    baseSha = run("git", ["rev-list", "-1", `--before=${sinceIso}`, "HEAD"]).trim();
+  } catch { /* 이력이 얕으면 비교를 건너뛴다 */ }
+  if (baseSha) {
+    const nowSeries = JSON.parse(readFileSync("data/series.json", "utf8"));
+    const oldSeries = gitShowJson(baseSha, "data/series.json");
+    input.series = oldSeries ? diffSeries(oldSeries, nowSeries) : null;
+    input.totals = COUNTED.map(([label, file, count]) => {
+      const current = count(JSON.parse(readFileSync(file, "utf8")));
+      const old = gitShowJson(baseSha, file);
+      return { label, now: current, delta: old ? current - count(old) : null };
+    });
+    input.commits = run("git", ["log", `--since=${sinceIso}`, "--pretty=%s"]).split("\n").filter(Boolean);
+  }
+
+  const repo = process.env.GITHUB_REPOSITORY;
+  if (repo) {
+    try {
+      const raw = run("gh", ["api", `repos/${repo}/actions/runs?created=>=${sinceIso}&per_page=100`, "--jq", ".workflow_runs"]);
+      input.failures = summarizeFailures(JSON.parse(raw));
+    } catch { /* 권한·네트워크 문제면 항목만 건너뛴다 */ }
+  }
+
+  const report = renderReport(input);
+  if (arg("--out")) writeFileSync(arg("--out"), report.body);
+  if (arg("--title-out")) writeFileSync(arg("--title-out"), report.title);
+  if (!arg("--out")) console.log(`${report.title}\n\n${report.body}`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
