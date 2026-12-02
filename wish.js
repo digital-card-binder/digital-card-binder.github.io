@@ -171,7 +171,7 @@
     const code = entry?.codes?.[0] || "";
     const name = entry?.groups?.[0] || "";
     const enc = encodeURIComponent;
-    if (collectionId === "series" && code) return `./series.html?group=${enc(code)}`;
+    if (collectionId === "series" && code) return `./series.html?group=${enc(code)}&focus=cards`;
     if (collectionId === "artThemes" && code) return `./art-themes.html?theme=${enc(code)}`;
     if (collectionId === "fossil" && code) return `./fossil.html?set=${enc(code)}`;
     if (collectionId === "artist" && name) return `./artists.html?artist=${enc(name)}`;

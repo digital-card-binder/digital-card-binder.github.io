@@ -645,7 +645,10 @@ function selectSeriesGroup(group) {
   const select = $("catalog-select");
   if (select) select.value = value;
   loadGroup(value);
+  scrollToSelectedSeries();
+}
 
+function scrollToSelectedSeries() {
   // Scroll to the selected-set heading and its quick filters, not the
   // first card. The sticky quick-filter bar otherwise overlaps card art.
   window.requestAnimationFrame(() => {
@@ -2425,6 +2428,16 @@ async function init() {
           groups[0].code ||
           groups[0].name,
       );
+    }
+    // 위시카드 등에서 `focus=cards`로 들어오면 세트 현황이 아니라 카드 목록 위치로 바로 간다.
+    if (
+      mode === "series" &&
+      requestedGroup &&
+      new URLSearchParams(window.location.search).get("focus") === "cards"
+    ) {
+      scrollToSelectedSeries();
+      // 레이아웃(압축 메뉴·이미지)이 자리를 잡은 뒤 한 번 더 맞춘다.
+      window.setTimeout(scrollToSelectedSeries, 600);
     }
     if (mode === "series") {
       window.PokemonDexSeriesScope = {

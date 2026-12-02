@@ -104,7 +104,7 @@ test("wish page: owned/missing badges and series names come from the dex catalog
 test("wish page: card links go to the exact series, falling back to the saved page", async () => {
   const page = await boot();
   const hrefs = page.cards().map((card) => card.byClass("wish-card-link")[0].href);
-  assert.deepEqual(hrefs, ["./series.html?group=sv1", "./series.html?group=sv1", "./series.html?group=sv2", "./national.html"]);
+  assert.deepEqual(hrefs, ["./series.html?group=sv1&focus=cards", "./series.html?group=sv1&focus=cards", "./series.html?group=sv2&focus=cards", "./national.html"]);
 });
 
 test("wish page: ownership filter keeps only confirmed cards", async () => {
