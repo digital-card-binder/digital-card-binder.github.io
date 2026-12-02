@@ -648,7 +648,7 @@ function selectSeriesGroup(group) {
   scrollToSelectedSeries();
 }
 
-function scrollToSelectedSeries() {
+function scrollToSelectedSeries(instant = false) {
   // Scroll to the selected-set heading and its quick filters, not the
   // first card. The sticky quick-filter bar otherwise overlaps card art.
   window.requestAnimationFrame(() => {
@@ -668,7 +668,7 @@ function scrollToSelectedSeries() {
 
       window.scrollTo({
         top: Math.max(0, targetTop - headerBottom - 20),
-        behavior: reducedMotion ? "auto" : "smooth",
+        behavior: instant || reducedMotion ? "auto" : "smooth",
       });
     });
   });
@@ -2435,9 +2435,11 @@ async function init() {
       requestedGroup &&
       new URLSearchParams(window.location.search).get("focus") === "cards"
     ) {
-      scrollToSelectedSeries();
-      // 레이아웃(압축 메뉴·이미지)이 자리를 잡은 뒤 한 번 더 맞춘다.
-      window.setTimeout(scrollToSelectedSeries, 600);
+      // 부드러운 스크롤은 레이아웃이 바뀌는 중에 끊길 수 있어 즉시 이동한다.
+      scrollToSelectedSeries(true);
+      // 압축 메뉴·이미지 등 레이아웃이 자리를 잡은 뒤 위치를 다시 맞춘다.
+      window.setTimeout(() => scrollToSelectedSeries(true), 500);
+      window.setTimeout(() => scrollToSelectedSeries(true), 1500);
     }
     if (mode === "series") {
       window.PokemonDexSeriesScope = {
