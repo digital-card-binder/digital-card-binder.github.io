@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const checkOnly = process.argv.includes("--check");
 const OUTPUT = path.join(root, "data/national-rarity-index.json");
+const CARDS_OUTPUT = path.join(root, "data/national-cards.json");
 
 const ORDER = [
   "C", "U", "R", "RR", "RRR", "TR", "ACE", "AR", "SR", "CHR", "CSR", "HR", "UR", "SSR", "SAR", "MUR", "PROMO",
@@ -93,7 +94,10 @@ async function generate() {
   }
 
   const best = new Map(); // number → rarity → {count, rank, card}
-  search.groups.forEach(([setCode, , , , cards], groupIndex) => {
+  const allCards = new Map(); // number → [[rarity, setIdx, cardCode, image, name, rank]]
+  const setTable = [];
+  const setTableIndex = new Map();
+  search.groups.forEach(([setCode, cardSetTitle, , , cards], groupIndex) => {
     const date = release.get(normSet(setCode)) || "";
     for (const entry of cards) {
       const [code, name, pokemonName, image, , , , , , rawRarity] = entry;
@@ -104,6 +108,13 @@ async function generate() {
       if (!KNOWN.has(rarity) || !image) continue;
       const numbers = pokemonOf(name, pokemonName);
       for (const number of numbers) {
+        if (!setTableIndex.has(setCode)) {
+          setTableIndex.set(setCode, setTable.length);
+          setTable.push([clean(setCode), clean(cardSetTitle)]);
+        }
+        const list = allCards.get(number) || [];
+        allCards.set(number, list);
+        list.push([rarity, setTableIndex.get(setCode), code, image, clean(name), date, groupIndex]);
         const perPokemon = best.get(number) || new Map();
         best.set(number, perPokemon);
         const slot = perPokemon.get(rarity) || { count: 0, rank: null, card: null };
@@ -135,32 +146,60 @@ async function generate() {
     pokemon[number] = row;
   }
 
-  return `${JSON.stringify({
+  const cardsPayload = {};
+  for (const { number } of pokedex) {
+    const list = allCards.get(number);
+    if (!list) continue;
+    // 최근 발매 세트 → 희귀도 높은 순 → 카드 번호 순
+    list.sort(
+      (a, b) =>
+        b[5].localeCompare(a[5]) ||
+        b[6] - a[6] ||
+        ORDER.indexOf(b[0]) - ORDER.indexOf(a[0]) ||
+        String(a[2]).localeCompare(String(b[2])),
+    );
+    cardsPayload[number] = list.map(([rarity, setIdx, code, image, name]) => [rarity, setIdx, code, image, name]);
+  }
+  const cardsText = `${JSON.stringify({
+    version: 1,
+    imageBase: search.imageBase,
+    note: "포켓몬 도감번호 → 전체 카드 [희귀도, 세트번호(sets), 카드코드, 이미지, 카드명]. 대표카드 직접 선택 화면에서만 불러온다.",
+    sets: setTable,
+    pokemon: cardsPayload,
+  })}\n`;
+
+  const indexText = `${JSON.stringify({
     version: 1,
     imageBase: search.imageBase,
     note: "포켓몬 도감번호 → 희귀도 → [카드 수, 세트코드, 카드코드, 이미지, 카드명]. 대표카드는 최근 발매 세트 우선.",
     rarities: ORDER,
     pokemon,
   })}\n`;
+  return { indexText, cardsText };
 }
 
-const expected = await generate();
+const { indexText: expected, cardsText: expectedCards } = await generate();
 let current = "";
+let currentCards = "";
 try {
   current = await readFile(OUTPUT, "utf8");
 } catch {}
+try {
+  currentCards = await readFile(CARDS_OUTPUT, "utf8");
+} catch {}
 
 if (checkOnly) {
-  if (current !== expected) {
+  if (current !== expected || currentCards !== expectedCards) {
     console.error("National rarity index is out of sync.");
     console.error("Run: npm run national-rarity:sync");
     process.exit(1);
   }
   const payload = JSON.parse(expected);
   console.log(`National rarity index is synchronized (${Object.keys(payload.pokemon).length} Pokémon).`);
-} else if (current === expected) {
+} else if (current === expected && currentCards === expectedCards) {
   console.log("National rarity index already synchronized.");
 } else {
   await writeFile(OUTPUT, expected);
+  await writeFile(CARDS_OUTPUT, expectedCards);
   console.log("National rarity index synchronized.");
 }

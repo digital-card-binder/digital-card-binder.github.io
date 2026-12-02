@@ -3,6 +3,8 @@
 const DATA_URL = "./data/pokedex.json";
 const RARITY_INDEX_URL = "./data/national-rarity-index.json";
 const NO_CARD_IMAGE = "/assets/card-image-unavailable.svg";
+const CARDS_URL = "./data/national-cards.json";
+const PICKS_PREFIX = "dcb:national-picks:v1:";
 const INITIAL_BATCH_SIZE = 48;
 const BATCH_SIZE = 48;
 
@@ -34,6 +36,13 @@ const elements = {
   rarityFilters: document.querySelector("#rarity-filters"),
   dialogRarityRow: document.querySelector("#dialog-rarity-row"),
   dialogRarityCard: document.querySelector("#dialog-rarity-card"),
+  pickSection: document.querySelector("#dialog-pick"),
+  pickNote: document.querySelector("#dialog-pick-note"),
+  pickOpen: document.querySelector("#dialog-pick-open"),
+  pickReset: document.querySelector("#dialog-pick-reset"),
+  pickPanel: document.querySelector("#dialog-pick-panel"),
+  pickTabs: document.querySelector("#dialog-pick-tabs"),
+  pickGrid: document.querySelector("#dialog-pick-grid"),
   statusFilters: document.querySelector("#status-filters"),
   sortSelect: document.querySelector("#sort-select"),
   resultCount: document.querySelector("#result-count"),
@@ -89,11 +98,67 @@ function decodeRarityImage(source) {
     : value;
 }
 
+/* 대표카드 직접 선택: 로그인 계정별로 이 브라우저에만 저장한다(수집 데이터와는 완전히 분리). */
+let picksCache = null;
+let picksCacheKey = "";
+
+function nationalAccount() {
+  return window.DigitalCardBinder?.nationalAccount || { uid: "", canPick: false };
+}
+
+function picksStorageKey() {
+  const { uid, canPick } = nationalAccount();
+  return uid && canPick ? `${PICKS_PREFIX}${uid}` : "";
+}
+
+function readPicks() {
+  const key = picksStorageKey();
+  if (!key) return {};
+  if (picksCache && picksCacheKey === key) return picksCache;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "{}");
+    picksCache = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    picksCache = {};
+  }
+  picksCacheKey = key;
+  return picksCache;
+}
+
+function writePicks(picks) {
+  const key = picksStorageKey();
+  if (!key) return false;
+  try {
+    localStorage.setItem(key, JSON.stringify(picks));
+    picksCache = picks;
+    picksCacheKey = key;
+    return true;
+  } catch (error) {
+    console.warn("대표카드 선택을 저장하지 못했습니다.", error);
+    return false;
+  }
+}
+
+const pickId = (record) => `${record.number}|${rarityKey(state.rarity)}`;
+
 function rarityRepresentative(record) {
   if (state.rarity === "all" || !state.rarityIndex) return null;
   const row = state.rarityIndex.pokemon?.[String(record.number)]?.[state.rarity];
   const ownedHere =
     Boolean(record.owned) && rarityKey(record.actualRarity) === rarityKey(state.rarity);
+  const pick = !ownedHere ? readPicks()[pickId(record)] : null;
+  if (pick?.i) {
+    return {
+      ownedHere: false,
+      picked: true,
+      count: row?.[0] || 0,
+      none: false,
+      setCode: pick.s || "",
+      cardName: pick.n || "",
+      cardCode: pick.c || "",
+      imageUrl: pick.i,
+    };
+  }
   if (!row && !ownedHere) return { ownedHere: false, count: 0, none: true };
   const [count, setCode, , image, cardName] = row || [0, "", "", "", ""];
   return {
@@ -289,9 +354,11 @@ function createCard(record) {
   nameKo.textContent = record.nameKo;
   nameEn.textContent = record.nameEn;
   generation.textContent =
-    rarityView && !rarityView.none && rarityView.count
-      ? `${record.generation}세대 · ${rarityLabel(state.rarity)} ${rarityView.count}장`
-      : `${record.generation}세대`;
+    rarityView?.picked
+      ? `${record.generation}세대 · 직접 선택`
+      : rarityView && !rarityView.none && rarityView.count
+        ? `${record.generation}세대 · ${rarityLabel(state.rarity)} ${rarityView.count}장`
+        : `${record.generation}세대`;
   button.setAttribute(
     "aria-label",
     `${record.numberLabel} ${record.nameKo}, ${
@@ -401,8 +468,11 @@ function openCardDialog(record) {
   if (rarityView) {
     elements.dialogRarityCard.textContent = rarityView.none
       ? `${rarityLabel(state.rarity)} 카드 없음`
-      : `${rarityLabel(state.rarity)} · ${rarityView.cardName || ""}${rarityView.count ? ` (${rarityView.count}장 중 대표)` : ""}`;
+      : rarityView.picked
+        ? `직접 선택 · ${rarityView.cardName || ""}`
+        : `${rarityLabel(state.rarity)} · ${rarityView.cardName || ""}${rarityView.count ? ` (${rarityView.count}장 중 대표)` : ""}`;
   }
+  renderPickSection(record);
   elements.dialogNumber.textContent = record.numberLabel;
   applyStatusBadge(elements.dialogStatus, record.owned);
   elements.dialogNameKo.textContent = record.nameKo;
@@ -414,7 +484,157 @@ function openCardDialog(record) {
     image: record.imageUrl,
     name: record.nameKo,
   });
+  elements.pickPanel.hidden = true;
   elements.dialog.showModal();
+}
+
+/* 대표카드 선택(2단계): 그 포켓몬의 모든 카드를 희귀도 탭으로 보여 주고 하나를 고른다. */
+let nationalCardsPromise = null;
+
+function loadNationalCards() {
+  nationalCardsPromise ||= fetch(CARDS_URL)
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .catch((error) => {
+      nationalCardsPromise = null;
+      throw error;
+    });
+  return nationalCardsPromise;
+}
+
+function renderPickSection(record) {
+  const view = rarityRepresentative(record);
+  const account = nationalAccount();
+  const inRarityView = state.rarity !== "all" && Boolean(view || state.rarityIndex);
+  elements.pickSection.hidden = true;
+  elements.pickNote.hidden = true;
+  if (!inRarityView || (account.uid && !account.canPick)) return;
+  elements.pickSection.hidden = false;
+  const ownedHere =
+    Boolean(record.owned) && rarityKey(record.actualRarity) === rarityKey(state.rarity);
+  const actions = elements.pickOpen.parentElement;
+  if (!account.uid) {
+    elements.pickNote.textContent = "로그인하면 이 희귀도의 대표카드를 직접 바꿀 수 있습니다.";
+    elements.pickNote.hidden = false;
+    actions.hidden = true;
+    return;
+  }
+  if (ownedHere) {
+    elements.pickNote.textContent = `${rarityLabel(state.rarity)} 카드를 보유 중이라 등록한 카드가 대표로 표시됩니다.`;
+    elements.pickNote.hidden = false;
+    actions.hidden = true;
+    return;
+  }
+  actions.hidden = false;
+  elements.pickReset.hidden = !view?.picked;
+}
+
+function pickedImage(source, base) {
+  const value = String(source || "");
+  return value.startsWith("@/") ? `${base || ""}${value.slice(1)}` : value;
+}
+
+async function openPickPanel() {
+  const record = activeRecord;
+  if (!record) return;
+  elements.pickPanel.hidden = false;
+  elements.pickGrid.textContent = "카드를 불러오는 중…";
+  let data;
+  try {
+    data = await loadNationalCards();
+  } catch {
+    elements.pickGrid.textContent = "카드 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    return;
+  }
+  const cards = data.pokemon?.[String(record.number)] || [];
+  if (!cards.length) {
+    elements.pickTabs.replaceChildren();
+    elements.pickGrid.textContent = "연결된 한국어판 카드가 없습니다.";
+    return;
+  }
+  const counts = new Map();
+  for (const card of cards) counts.set(card[0], (counts.get(card[0]) || 0) + 1);
+  const order = state.rarityIndex?.rarities || [];
+  const rank = (key) => (order.indexOf(key) === -1 ? order.length : order.indexOf(key));
+  const keys = [...counts.keys()].sort((a, b) => rank(a) - rank(b));
+  const tabs = [state.rarity, "all", ...keys.filter((key) => key !== state.rarity)].filter(
+    (key, index, list) => (key === "all" || counts.has(key)) && list.indexOf(key) === index,
+  );
+  const current = readPicks()[pickId(record)]?.c || rarityRepresentative(record)?.cardCode || "";
+  const paint = (tab) => {
+    elements.pickTabs.replaceChildren(
+      ...tabs.map((key) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.pickTab = key;
+        button.textContent =
+          key === "all" ? `전체 ${cards.length}` : `${rarityLabel(key)} ${counts.get(key)}`;
+        button.classList.toggle("is-active", key === tab);
+        button.setAttribute("aria-pressed", String(key === tab));
+        return button;
+      }),
+    );
+    const fragment = document.createDocumentFragment();
+    for (const card of cards.filter((item) => tab === "all" || item[0] === tab)) {
+      const [rarity, setIndex, code, image, name] = card;
+      const setTitle = data.sets?.[setIndex]?.[1] || data.sets?.[setIndex]?.[0] || "";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "dialog-pick-item";
+      button.dataset.cardCode = code;
+      button.classList.toggle("is-current", code === current);
+      const thumb = document.createElement("img");
+      thumb.loading = "lazy";
+      thumb.alt = name;
+      thumb.src = pickedImage(image, data.imageBase);
+      const caption = document.createElement("span");
+      caption.textContent = `${rarityLabel(rarity)} · ${setTitle}`;
+      button.append(thumb, caption);
+      button.addEventListener("click", () =>
+        savePick(record, { c: code, i: pickedImage(image, data.imageBase), n: name, r: rarity, s: setTitle }),
+      );
+      fragment.append(button);
+    }
+    elements.pickGrid.replaceChildren(fragment);
+  };
+  elements.pickTabs.onclick = (event) => {
+    const button = event.target.closest("button[data-pick-tab]");
+    if (button) paint(button.dataset.pickTab);
+  };
+  paint(counts.has(state.rarity) ? state.rarity : "all");
+}
+
+function savePick(record, pick) {
+  const picks = { ...readPicks(), [pickId(record)]: pick };
+  if (!writePicks(picks)) return;
+  elements.pickPanel.hidden = true;
+  refreshAfterPick(record);
+}
+
+function resetPick(record) {
+  const picks = { ...readPicks() };
+  delete picks[pickId(record)];
+  if (!writePicks(picks)) return;
+  refreshAfterPick(record);
+}
+
+function refreshAfterPick(record) {
+  render();
+  if (activeRecord === record && elements.dialog.open) {
+    const view = rarityRepresentative(record);
+    if (view && !view.none) elements.dialogImage.src = view.imageUrl;
+    else elements.dialogImage.src = NO_CARD_IMAGE;
+    elements.dialogRarityCard.textContent = !view
+      ? ""
+      : view.none
+        ? `${rarityLabel(state.rarity)} 카드 없음`
+        : view.picked
+          ? `직접 선택 · ${view.cardName || ""}`
+          : `${rarityLabel(state.rarity)} · ${view.cardName || ""}${view.count ? ` (${view.count}장 중 대표)` : ""}`;
+    renderPickSection(record);
+  }
 }
 
 function updateOwnedState(number, owned, imageUrl = "") {
@@ -501,6 +721,18 @@ function bindEvents() {
     }
 
     render();
+  });
+
+  elements.pickOpen.addEventListener("click", () => {
+    if (elements.pickPanel.hidden) void openPickPanel();
+    else elements.pickPanel.hidden = true;
+  });
+  elements.pickReset.addEventListener("click", () => {
+    if (activeRecord) resetPick(activeRecord);
+  });
+  window.addEventListener("pokemon-dex:national-account", () => {
+    picksCache = null;
+    if (state.rarity !== "all" && state.data) render();
   });
 
   elements.rarityFilters.addEventListener("click", (event) => {

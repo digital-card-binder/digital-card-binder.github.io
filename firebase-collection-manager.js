@@ -98,6 +98,16 @@
     );
   }
 
+  /* 전국도감 화면(app.js)이 대표카드 선택 가능 여부를 알 수 있도록 로그인 계정 정보를 알려 준다. */
+  function publishNationalAccount() {
+    const root = (window.DigitalCardBinder = window.DigitalCardBinder || {});
+    root.nationalAccount = Object.freeze({
+      uid: currentUser?.uid || "",
+      canPick: Boolean(currentUser?.uid) && !sharedViewActive,
+    });
+    window.dispatchEvent(new CustomEvent("pokemon-dex:national-account"));
+  }
+
   function canEdit() {
     return Boolean(
       currentUser &&
@@ -402,6 +412,7 @@
       updateAuthUi();
       updateAccountAccess();
       updateNotice();
+      publishNationalAccount();
     } catch (error) {
       console.error("Firebase 초기화에 실패했습니다.", error);
       document.documentElement.classList.add("firebase-error");
@@ -449,6 +460,7 @@
     const shared = window.PokemonDexSharedReadonly;
     sharedViewActive = collectorPublicViewActive
       || Boolean(shared?.updateControl?.(currentUser));
+    publishNationalAccount();
     panel.classList.toggle("is-account", Boolean(currentUser));
     panel.classList.toggle("is-owner", isOwnerAccount(currentUser));
     if (headerChip) {

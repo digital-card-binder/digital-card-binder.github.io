@@ -38,3 +38,22 @@ test("전국도감 UI는 1025종을 모두 유지하고 카드 없음 표시와 
   assert.match(app, /카드 없음/);
   assert.match(css, /is-rarity-view[^{]*collection-complete-button/);
 });
+
+test("대표카드 직접 선택(2단계): 전체 카드 목록·계정별 분리 저장·수집 데이터 무영향", () => {
+  const cards = JSON.parse(read("data/national-cards.json"));
+  const total = Object.values(cards.pokemon).reduce((sum, list) => sum + list.length, 0);
+  assert.ok(total > 10000);
+  for (const [number, list] of Object.entries(cards.pokemon)) {
+    assert.ok(index.pokemon[number] || list.length === 0, `${number}: index mismatch`);
+    for (const [rarity, setIndex, code, image] of list) {
+      assert.ok(rarity && cards.sets[setIndex] && code && image, `${number}: incomplete card`);
+    }
+  }
+  const app = read("app.js");
+  assert.match(app, /dcb:national-picks:v1:/);
+  assert.match(app, /nationalAccount/);
+  // 선택값은 localStorage에만 저장하고 Firestore 수집 문서에는 쓰지 않는다.
+  const pickCode = app.slice(app.indexOf("function writePicks"), app.indexOf("const pickId"));
+  assert.doesNotMatch(pickCode, /setDoc|updateDoc|overrides/);
+  assert.match(read("firebase-collection-manager.js"), /publishNationalAccount/);
+});

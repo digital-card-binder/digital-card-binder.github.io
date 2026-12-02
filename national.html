@@ -24,7 +24,7 @@
     <link rel="canonical" href="https://digital-card-binder.github.io/national.html" />
     <link rel="icon" href="./assets/brand/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png" sizes="180x180" />
-    <link rel="stylesheet" href="./styles.css?v=90a2b4dbbe47" />
+    <link rel="stylesheet" href="./styles.css?v=0ccdb3b6a1e3" />
     <link rel="stylesheet" href="./legal.css?v=03094f5ceaea" />
     <link rel="stylesheet" href="./print.css?v=f74be068586c" />
     <link rel="stylesheet" href="./collection-manager.css?v=332f22b3a57d" />
@@ -45,13 +45,13 @@
     <script src="./collector-collection-registry.js?v=97e84366c43f" defer></script>
     <script src="./collector-public-view.js?v=fbcabd853c6b" defer></script>
     <script src="./collector-public-sync.js?v=ecbb5d1ba6a1" defer></script>
-    <script src="./collector-nav.js?v=7ec2d79b0814" defer></script>
+    <script src="./collector-nav.js?v=e0dd2a6b4679" defer></script>
     <script src="./card-scanner.js?v=02ca69772bed" defer data-card-scanner-script="true"></script>
     <script src="./collection-preview.js?v=3c032388ba5a" defer></script>
-    <script src="./firebase-collection-manager.js?v=5229085170de" defer></script>
+    <script src="./firebase-collection-manager.js?v=a70fc8076577" defer></script>
     <script src="./owner-sheets-sync.js?v=25ad1ad1f73f" defer></script>
     <script src="./guest-empty-dex.js?v=b77609ec483b" defer></script>
-    <script src="./app.js?v=c4e6c47500fc" defer></script>
+    <script src="./app.js?v=3a65c05d95b3" defer></script>
       <script src="./print.js?v=22bba70948dc" defer></script>
       <script src="./detail-card-navigation.js?v=2afbeb8b4d8c"></script>
   <script src="./binder-bridge.js?v=104a2c9ec076" defer></script>
@@ -204,6 +204,17 @@
         <div class="dialog-badges"><span id="dialog-number" class="number-badge"></span><span id="dialog-status" class="status-badge"></span></div>
         <h2 id="dialog-name-ko"></h2><p id="dialog-name-en" class="dialog-name-en"></p>
         <dl class="dialog-details"><div><dt>세대</dt><dd id="dialog-generation"></dd></div><div id="dialog-rarity-row" hidden><dt>희귀도 대표카드</dt><dd id="dialog-rarity-card"></dd></div></dl>
+        <section id="dialog-pick" class="dialog-pick" aria-label="대표카드 선택" hidden>
+        <p id="dialog-pick-note" class="dialog-pick-note" hidden></p>
+        <div id="dialog-pick-actions" class="dialog-pick-actions">
+          <button id="dialog-pick-open" type="button" class="dialog-pick-button">대표카드 바꾸기</button>
+          <button id="dialog-pick-reset" type="button" class="dialog-pick-button is-ghost" hidden>자동 대표카드로 되돌리기</button>
+        </div>
+        <div id="dialog-pick-panel" class="dialog-pick-panel" hidden>
+          <div id="dialog-pick-tabs" class="pill-group dialog-pick-tabs" role="group" aria-label="희귀도 선택"></div>
+          <div id="dialog-pick-grid" class="dialog-pick-grid"></div>
+        </div>
+      </section>
       </div>
     </dialog>
 
