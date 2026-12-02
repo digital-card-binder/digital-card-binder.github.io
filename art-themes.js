@@ -410,7 +410,7 @@
       }
       applyStoryReview();
       if (EEVEE_MODE) {
-        document.title = "이브이 도감 | 디지털 카드 바인더";
+        document.title = "이브이 카드 도감 | 디지털 카드 바인더";
         el("page-title").textContent = "이브이 도감";
         const hero = document.querySelector(".art-theme-hero .hero-description");
         if (hero) hero.textContent = "이브이와 8종 진화체 · 6개 하위도감, 73개 보유 항목을 체크합니다.";
