@@ -95,5 +95,5 @@ test("포켓몬 전용 스위치는 두 범위 모두에 보이며 URL 뒤로 �
   assert.match(controls, /popstate/);
   assert.match(catalog, /account\.applyGroups\(groups\);[\s\S]*?allSeriesGroups = groups;[\s\S]*?applySeriesScope\(\);/);
   assert.match(catalog, /if \(seriesPokemonOnly\) params\.set\("pokemon", "1"\)/);
-  assert.match(catalog, /seriesPokemonOnly\].join\("\|"\)/);
+  assert.match(catalog, /seriesPokemonOnly, rarityControl\?\.selected\]\.join\("\|"\)/);
 });

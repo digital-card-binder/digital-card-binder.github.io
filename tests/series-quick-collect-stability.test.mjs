@@ -64,6 +64,7 @@ function harness() {
     quickCollectPinnedCards: new WeakSet(),
     quickCollectPendingCards: new WeakSet(),
     quickCollectViewKey: "",
+    rarityControl: null,
     window: { scrollY: 2000, scrollTo() { calls.scroll += 1; } },
     $: (name) => name === "catalog-grid" ? grid : name === "catalog-empty" ? empty : null,
     groupName: () => "닌자스피너",

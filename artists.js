@@ -142,7 +142,17 @@ function populateArtists(){
   $("artist-next")?.addEventListener("click",()=>stepArtist(1));
 }
 
+let rarityCtl = null;
+function ensureRarityFilter() {
+  if (rarityCtl) return rarityCtl;
+  const host = document.querySelector(".artist-filter-row");
+  const factory = window.DigitalCardBinder?.rarityFilter;
+  if (host && factory) rarityCtl = factory.create({ host, onChange: () => render() });
+  return rarityCtl;
+}
+
 function cardMatches(card){
+  if(rarityCtl&&!rarityCtl.matches(card))return false;
   const statusOk=statusFilter==="all"||(statusFilter==="owned")===card.owned;
   const q=searchQuery.trim().toLowerCase();
   const haystack=`${card.name} ${card.set} ${card.rarity} ${card.cardNumber}`.toLowerCase();
@@ -324,6 +334,7 @@ function createCard(card){
 
 function render(){
   const cards=selectedArtist.cards;
+  ensureRarityFilter()?.update(cards);
   const owned=cards.filter(card=>card.owned).length;
   const completion=rate(owned,cards.length);
   $("selected-artist-name").textContent=selectedArtist.name;

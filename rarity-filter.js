@@ -1,0 +1,163 @@
+"use strict";
+
+/* 모든 도감이 같이 쓰는 레어리티 필터.
+   카드 원본 데이터는 읽기만 하고 바꾸지 않는다. 카드에 희귀도가 없으면
+   data/rarity-map.json(세트코드→카드번호→희귀도)으로 보충해서 판별한다. */
+(function () {
+  const root = (window.DigitalCardBinder = window.DigitalCardBinder || {});
+  if (root.rarityFilter) return;
+
+  const ORDER = [
+    "MUR", "SAR", "SSR", "UR", "HR", "CSR", "CHR", "SR", "AR", "ACE", "TR",
+    "RRR", "RR", "R", "U", "C", "PROMO", "N",
+  ];
+  const KNOWN = new Set([
+    ...ORDER, "S", "K", "PR", "PRSM", "BWR", "FUR", "AMR", "SH", "MA", "TD",
+    "RGB", "V", "ex", "LV.X",
+  ]);
+  const LABELS = { N: "표기 없음", PROMO: "프로모", "": "미확인" };
+  const SEGMENT = "희귀도";
+
+  const clean = (value) => String(value ?? "").trim();
+  const normSet = (value) => clean(value).toLowerCase().replace(/\+/g, "plus").replace(/\s+/g, "");
+
+  let index = null;
+  let loading = null;
+
+  function load() {
+    if (index) return Promise.resolve(index);
+    if (!loading) {
+      loading = fetch("./data/rarity-map.json", { credentials: "same-origin" })
+        .then((response) => (response.ok ? response.json() : { sets: {} }))
+        .catch(() => ({ sets: {} }))
+        .then((payload) => {
+          index = new Map();
+          for (const [code, cards] of Object.entries(payload?.sets || {})) index.set(normSet(code), cards);
+          return index;
+        });
+    }
+    return loading;
+  }
+
+  function cardSet(card, hint) {
+    const direct = clean(card?.actualSetCode || card?.set || card?.setCode);
+    if (direct) return direct;
+    const code = clean(card?.code || card?.meta);
+    const match = code.match(/^([^_\s]+)_/);
+    return match ? match[1] : clean(hint);
+  }
+
+  function cardNumber(card) {
+    const code = clean(card?.actualCardNumber || card?.code || card?.cardNumber || card?.meta);
+    const match = code.match(/_(\d+)\//) || code.match(/^(\d+)\//) || code.match(/_(\d+)$/);
+    if (match) return match[1].padStart(3, "0");
+    if (Number.isFinite(Number(card?.number))) return String(Number(card.number)).padStart(3, "0");
+    return "";
+  }
+
+  function resolve(card, hint) {
+    const own = clean(card?.rarity);
+    if (own) return own === own.toLowerCase() && own !== "ex" ? own.toUpperCase() : own;
+    for (const part of clean(card?.meta).split("·").map((token) => token.trim())) {
+      if (KNOWN.has(part)) return part;
+    }
+    const tail = clean(card?.cardNumber).split(/\s+/)[1];
+    if (tail && KNOWN.has(tail)) return tail;
+    if (!index) return "";
+    const set = cardSet(card, hint);
+    const number = cardNumber(card);
+    if (!set || !number) return "";
+    return index.get(normSet(set))?.[number] || "";
+  }
+
+  const rank = (key) => {
+    if (key === "") return ORDER.length + 1;
+    const position = ORDER.indexOf(key);
+    return position === -1 ? ORDER.length : position;
+  };
+
+  function create(options = {}) {
+    const host = options.host;
+    let selected = "all";
+    let signature = "";
+    let lastCards = [];
+    let lastHint = "";
+    const bar = document.createElement("div");
+    bar.className = "rarity-filter-row pill-group";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", `${SEGMENT} 선택`);
+    bar.hidden = true;
+    if (host) host.append(bar);
+
+    function matches(card, hint) {
+      return selected === "all" || resolve(card, hint) === selected;
+    }
+
+    function draw(counts) {
+      const keys = [...counts.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      const nextSignature = keys.map((key) => `${key}:${counts.get(key)}`).join("|") + `#${selected}`;
+      if (nextSignature === signature) return;
+      signature = nextSignature;
+      const buttons = [["all", "전체"], ...keys.map((key) => [key, `${LABELS[key] ?? key} ${counts.get(key).toLocaleString("ko-KR")}`])];
+      bar.replaceChildren(
+        ...buttons.map(([key, label]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.rarity = key;
+          button.textContent = label;
+          const active = key === selected;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+          return button;
+        }),
+      );
+    }
+
+    function update(cards, hint) {
+      lastCards = cards || [];
+      lastHint = hint || "";
+      const counts = new Map();
+      for (const card of lastCards) {
+        const key = resolve(card, lastHint);
+        counts.set(key, (counts.get(key) || 0) + 1);
+      }
+      if (selected !== "all" && !counts.has(selected)) selected = "all";
+      // 희귀도 종류가 하나뿐이면 고를 이유가 없으므로 숨긴다.
+      bar.hidden = counts.size < 2;
+      draw(counts);
+    }
+
+    bar.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-rarity]");
+      if (!button || selected === button.dataset.rarity) return;
+      selected = button.dataset.rarity;
+      signature = "";
+      update(lastCards, lastHint);
+      options.onChange?.(selected);
+      bar.querySelector(`button[data-rarity="${CSS.escape(selected)}"]`)?.focus({ preventScroll: true });
+    });
+
+    // 희귀도 지도가 늦게 도착하면 한 번 다시 계산한다.
+    load().then(() => {
+      signature = "";
+      update(lastCards, lastHint);
+      options.onChange?.(selected);
+    });
+
+    return {
+      element: bar,
+      matches,
+      update,
+      get selected() {
+        return selected;
+      },
+      reset() {
+        selected = "all";
+        signature = "";
+        update(lastCards, lastHint);
+      },
+    };
+  }
+
+  root.rarityFilter = { create, resolve, load };
+})();

@@ -1994,18 +1994,35 @@ function makeCard(card) {
   return article;
 }
 
+let rarityControl = null;
+
+function mountRarityFilter() {
+  const host = document.querySelector(".catalog-filter-row");
+  const factory = window.DigitalCardBinder?.rarityFilter;
+  if (!host || !factory || rarityControl) return;
+  rarityControl = factory.create({
+    host,
+    onChange: () => {
+      if (mode === "pokemon") pokemonVisibleLimit = 96;
+      render();
+    },
+  });
+}
+
 function render() {
   // Switching filters/searches/sets ends the previous quick-collect view.
   // Only cards changed while this exact view is active remain temporarily visible.
   const viewKey = [mode, activeEra, selected?.code || selected?.name || "ALL",
-    status, query, seriesBaseOnly, seriesPokemonOnly].join("|");
+    status, query, seriesBaseOnly, seriesPokemonOnly, rarityControl?.selected].join("|");
   if (quickCollectViewKey !== viewKey) {
     quickCollectViewKey = viewKey;
     quickCollectPinnedCards = new WeakSet();
   }
   const normalizedQuery = query.trim().toLowerCase();
   const selectedGroupName = groupName(selected).toLowerCase();
+  rarityControl?.update(cards, selected?.code);
   const shown = cards.filter((card) => {
+    if (rarityControl && !rarityControl.matches(card, selected?.code)) return false;
     const matchesStatus = status === "all" ||
       (status === "owned") === card.owned ||
       (quickCollectMode && quickCollectPinnedCards.has(card));
@@ -2383,6 +2400,7 @@ async function init() {
     ) {
       select.value = initialGroupValue;
     }
+    mountRarityFilter();
     $("catalog-status")
       ?.querySelectorAll("button[data-status]")
       .forEach((button) => {

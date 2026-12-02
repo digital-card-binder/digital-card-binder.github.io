@@ -266,7 +266,17 @@ function selectedCards() {
   return allCards().filter((card) => personLabel(card) === tpSelected);
 }
 
+let rarityCtl = null;
+function ensureRarityFilter() {
+  if (rarityCtl) return rarityCtl;
+  const host = document.querySelector(".tp-filter-row");
+  const factory = window.DigitalCardBinder?.rarityFilter;
+  if (host && factory) rarityCtl = factory.create({ host, onChange: () => render() });
+  return rarityCtl;
+}
+
 function matches(card) {
+  if (rarityCtl && !rarityCtl.matches(card)) return false;
   const statusOk = tpStatus === "all" || (tpStatus === "owned") === card.owned;
   const query = tpQuery.trim().toLowerCase();
   const haystack = `${card.name} ${card.pokemonName} ${personLabel(card)} ${card.set} ${card.setName} ${card.rarity} ${card.cardNumber} ${card.illustrator}`.toLowerCase();
@@ -438,6 +448,7 @@ function createCard(card) {
 
 function render() {
   const cards = selectedCards();
+  ensureRarityFilter()?.update(cards);
   const owned = cards.filter((card) => card.owned).length;
   const completion = tpRate(owned, cards.length);
   if (tpSelected === TP_ALL_VALUE) {

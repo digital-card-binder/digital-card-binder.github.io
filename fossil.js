@@ -89,7 +89,17 @@ function selectedCards() {
   return cards.filter((card) => card.category === selectedCategory);
 }
 
+let rarityCtl = null;
+function ensureRarityFilter() {
+  if (rarityCtl) return rarityCtl;
+  const host = document.querySelector(".fossil-filter-panel");
+  const factory = window.DigitalCardBinder?.rarityFilter;
+  if (host && factory) rarityCtl = factory.create({ host, onChange: () => render() });
+  return rarityCtl;
+}
+
 function matches(card) {
+  if (rarityCtl && !rarityCtl.matches(card)) return false;
   const statusOk = statusFilter === "all" || (statusFilter === "owned") === Boolean(card.owned);
   const query = searchQuery.trim().toLowerCase();
   if (!statusOk) return false;
@@ -325,6 +335,7 @@ function closeDialog() {
 
 function render() {
   const cards = selectedCards();
+  ensureRarityFilter()?.update(cards);
   const owned = cards.filter((card) => card.owned).length;
   const completion = rate(owned, cards.length);
   const group = fossilDataset.groups.find((item) => item.code === selectedSet);

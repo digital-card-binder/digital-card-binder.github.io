@@ -406,3 +406,13 @@ body.dex-compact .dex-columns-button:focus-visible {
 @media print {
   .dex-tools, .dex-progress { display: none !important; }
 }
+
+/* 레어리티 필터: 희귀도가 많은 세트에서도 줄바꿈으로 모두 보이게 한다. */
+.rarity-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rarity-filter-row[hidden] {
+  display: none;
+}

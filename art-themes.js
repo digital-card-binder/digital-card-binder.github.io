@@ -105,7 +105,17 @@
     el("art-theme-catalog-title").textContent = `${group?.name || "테마"} · ${selectedCards.length}장`;
   }
 
+  let rarityCtl = null;
+  function ensureRarityFilter() {
+    if (rarityCtl) return rarityCtl;
+    const host = document.querySelector(".art-theme-filter-panel");
+    const factory = window.DigitalCardBinder?.rarityFilter;
+    if (host && factory) rarityCtl = factory.create({ host, onChange: () => renderCards() });
+    return rarityCtl;
+  }
+
   function matches(card) {
+    if (rarityCtl && !rarityCtl.matches(card)) return false;
     const versions = variantsOf(card);
     if (statusFilter === "owned" && !versions.some((version) => version.owned)) return false;
     if (statusFilter === "missing" && !versions.some((version) => !version.owned)) return false;
@@ -219,6 +229,7 @@
     const group = currentGroup();
     const isStory = isStoryGroup(group);
     const all = reviewedCards(group);
+    ensureRarityFilter()?.update(all);
     // Search and ownership filters select complete story sets, never individual
     // cards within them. This preserves adjacent images and evolution order.
     const storySets = new Map();
