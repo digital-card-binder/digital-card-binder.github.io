@@ -40,6 +40,29 @@ for code, by_num in ruled.items():
             merged[code][n] = rarity
             ruled_cards += 1
 
+# 트레이너스(서포트·아이템·도구·스타디움)와 특수 에너지는 규칙 기반 기본값 C가 아니라 U로 둔다.
+# 포켓몬 이름이 들어 있지 않고 "기본 ○ 에너지"가 아닌 카드만 대상이며, 공식·인쇄 표기로 확정된 값은 건드리지 않는다.
+_dex = json.load(open("data/pokedex.json", encoding="utf-8"))
+_dex = _dex if isinstance(_dex, list) else (_dex.get("pokemon") or _dex.get("records") or [])
+POKEMON_NAMES = sorted({r["nameKo"] for r in _dex if isinstance(r, dict) and r.get("nameKo")}, key=len, reverse=True)
+trainer_to_u = 0
+for g in series:
+    rule_set = ruled.get(g["code"], {})
+    for c in g["cards"]:
+        m = re.match(r".+_(\d+)", c["code"])
+        if not m:
+            continue
+        n = m.group(1).zfill(3)
+        name = c.get("name", "")
+        if rule_set.get(n) != "C" or merged.get(g["code"], {}).get(n) != "C":
+            continue
+        if "기본" in name and "에너지" in name:
+            continue
+        if "에너지" in name or not any(p in name for p in POKEMON_NAMES):
+            merged[g["code"]][n] = "U"
+            trainer_to_u += 1
+print("트레이너스·특수 에너지 C→U:", trainer_to_u)
+
 # 최종 정리: 맵에 남은 "N"은 카드 자체 희귀도가 있으면 그 값으로, 프로모 세트(SV-P/S-P)는 PROMO로 맞춘다.
 PROMO_SETS = {"SV-P", "S-P"}
 own = {}
