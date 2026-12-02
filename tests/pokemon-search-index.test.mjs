@@ -250,7 +250,7 @@ test("SM2L 062 shows its Korean printed Basic Fighting Energy label without rewr
   const original = sm2l.cards.find(card => String(card.code).toUpperCase() === "SM2L_062/050");
   assert.equal(original.name, "격투 에너지");
   const payloads = {
-    "./data/series.json": originals,
+    "./data/series-lite.json": originals,
     "./data/series-legacy.json": parse("data/series-legacy.json"),
     "./data/pokemon-search-index.json": parse("data/pokemon-search-index.json"),
     "./data/series-image-overrides.json": parse("data/series-image-overrides.json"),

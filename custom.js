@@ -3,7 +3,7 @@
 (function () {
   const SDK_VERSION = "12.16.0";
   const CONFIG = window.POKEMON_DEX_FIREBASE || {};
-  const SERIES_URL = "./data/series.json";
+  const SERIES_URL = "./data/series-lite.json";
   const STORAGE_DOCUMENT = "pokemonCollectionsDex";
   const MAX_DEXES = 30;
   const MAX_CARDS_PER_DEX = 1500;

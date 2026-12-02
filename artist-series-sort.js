@@ -1,7 +1,7 @@
 "use strict";
 
 (function () {
-  const SERIES_DATA_URL = "./data/series.json";
+  const SERIES_DATA_URL = "./data/series-lite.json";
   const SORT_STORAGE_KEY = "pokemonDexArtistSortV1";
   const ERA_ORDER = Object.freeze({ SM: 0, S: 1, SV: 2, M: 3 });
   const VALID_SORTS = new Set(["order", "name", "series"]);

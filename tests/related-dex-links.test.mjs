@@ -37,7 +37,7 @@ test("related dex index covers card-based standalone dex destinations", () => {
   }
 
   for (const path of [
-    "./data/artists.json",
+    "./data/artists-lite.json",
     "./data/people.json",
     "./data/trainer-pokemon.json",
     "./data/fossil.json",

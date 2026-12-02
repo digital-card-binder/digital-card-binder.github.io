@@ -270,7 +270,7 @@
 
   async function series() {
     const [base, legacy, imageOverrides, exceptions] = await Promise.all([
-      json("./data/series.json"),
+      json("./data/series-lite.json"),
       json("./data/series-legacy.json").catch(() => []),
       json("./data/series-image-overrides.json").catch(() => ({ sets: {} })),
       json("./data/series-collection-exclusions.json"),

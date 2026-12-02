@@ -283,7 +283,7 @@
     } else if (collectionId === "ar") {
       groups = await catalogService.ar();
     } else if (collectionId === "artist") {
-      const payload = await catalogService.json("./data/artists.json");
+      const payload = await catalogService.json("./data/artists-lite.json");
       groups = payload.artists || [];
     } else if (collectionId === "trainerPokemon") {
       const payload = await catalogService.json("./data/trainer-pokemon.json");

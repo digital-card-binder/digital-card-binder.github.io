@@ -78,7 +78,7 @@
     const key = includeLegacy ? "with-legacy" : "modern-only";
     if (!seriesCatalogPromises.has(key)) {
       const promise = Promise.all([
-        fetchJson(fetcher, "./data/series.json"),
+        fetchJson(fetcher, "./data/series-lite.json"),
         includeLegacy
           ? fetchJson(fetcher, "./data/series-legacy.json").catch(() => [])
           : Promise.resolve([]),

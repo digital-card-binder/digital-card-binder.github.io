@@ -118,7 +118,7 @@
       return [...source.matchAll(/\["[^"]+","[^"]+","[^"]+",[01]\]/g)].length;
     }
     if (collectionId === "artist") {
-      const payload = await fetchJson("./data/artists.json");
+      const payload = await fetchJson("./data/artists-lite.json");
       return sumGroupCards(payload?.artists || []);
     }
     if (collectionId === "artThemes") {
@@ -230,7 +230,7 @@
     const [pokedex, artists, people, trainer, fossil, world, series, ar, pokemon] =
       await Promise.all([
         fetchJson("./data/pokedex.json"),
-        fetchJson("./data/artists.json"),
+        fetchJson("./data/artists-lite.json"),
         fetchJson("./data/people.json"),
         fetchJson("./data/trainer-pokemon.json"),
         fetchJson("./data/fossil.json"),

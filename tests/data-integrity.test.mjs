@@ -115,3 +115,14 @@ test("art-themes-lite is the source minus evidence only (group/card counts and f
   assert.deepEqual(lite.groups[0].cards[0], rest);
   assert.ok(lite.groups.every((g) => g.cards.every((c) => !("evidence" in c))));
 });
+
+test("series-lite / artists-lite equal their sources minus source-memo fields", () => {
+  const drop = ["source", "sourceImage", "imageReferenceNote"];
+  const strip = (card) => Object.fromEntries(Object.entries(card).filter(([key]) => !drop.includes(key)));
+  const series = load("series");
+  const seriesLite = load("series-lite");
+  assert.deepEqual(seriesLite, series.map((g) => ({ ...g, cards: g.cards.map(strip) })));
+  const artists = load("artists");
+  const artistsLite = load("artists-lite");
+  assert.deepEqual(artistsLite, { ...artists, artists: artists.artists.map((a) => ({ ...a, cards: a.cards.map(strip) })) });
+});

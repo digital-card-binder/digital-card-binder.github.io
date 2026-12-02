@@ -621,7 +621,7 @@
     if (!catalogPromise) {
       catalogPromise = Promise.all([
         catalogService.json("./data/pokedex.json"),
-        catalogService.json("./data/artists.json"),
+        catalogService.json("./data/artists-lite.json"),
         catalogService.series(),
         catalogService.pokemonCollections(),
         catalogService.ar(),

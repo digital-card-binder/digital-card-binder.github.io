@@ -276,8 +276,8 @@
     }
 
     const pathByCollection = {
-      artist: "./data/artists.json",
-      series: "./data/series.json",
+      artist: "./data/artists-lite.json",
+      series: "./data/series-lite.json",
       pokemon: "./data/pokemon-collections.json",
       ar: "./data/ar.json",
       trainerPokemon: "./data/trainer-pokemon.json",

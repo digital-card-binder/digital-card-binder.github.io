@@ -1984,7 +1984,7 @@
     } else if (collectionId === "pokemon") {
       groups = await catalogService.pokemonCollections();
     } else if (collectionId === "artist") {
-      groups = (await catalogService.json("./data/artists.json"))?.artists || [];
+      groups = (await catalogService.json("./data/artists-lite.json"))?.artists || [];
     } else if (collectionId === "trainerPokemon") {
       groups = (await catalogService.json("./data/trainer-pokemon.json"))?.groups || [];
     } else if (collectionId === "fossil") {

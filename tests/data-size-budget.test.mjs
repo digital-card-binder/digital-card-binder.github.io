@@ -7,6 +7,8 @@ import { gzipSync } from "node:zlib";
 const BUDGET_KB = {
   "art-themes.json": 1730,
   "art-themes-lite.json": 800,
+  "series-lite.json": 520,
+  "artists-lite.json": 620,
   "artists.json": 700,
   "series.json": 720,
   "dashboard-catalog-summary.json": 810,

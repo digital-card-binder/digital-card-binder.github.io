@@ -7,7 +7,7 @@ let seriesBaseOnly = mode === "series" &&
 let seriesPokemonOnly = mode === "series" &&
   new URLSearchParams(window.location.search).get("pokemon") === "1";
 let seriesPokemonNames = new Set();
-const SERIES_DATA_URL = "./data/series.json";
+const SERIES_DATA_URL = "./data/series-lite.json";
 const LEGACY_SERIES_DATA_URL = "./data/series-legacy.json";
 const SERIES_PRINT_VARIANTS_URL = "./data/series-print-variants.json";
 const SERIES_IMAGE_OVERRIDES_URL = "./data/series-image-overrides.json";

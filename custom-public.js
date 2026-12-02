@@ -3,7 +3,7 @@
 (function () {
   const SDK_VERSION = "12.16.0";
   const CONFIG = window.POKEMON_DEX_FIREBASE || {};
-  const SERIES_URL = "./data/series.json";
+  const SERIES_URL = "./data/series-lite.json";
   const params = new URLSearchParams(window.location.search);
   const publicId = params.get("collector") || "";
   const requestedDexId = params.get("dex") || "";
