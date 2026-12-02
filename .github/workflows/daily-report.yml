@@ -4,7 +4,11 @@ name: Daily report
 # 이슈에 계정을 멘션하므로 GitHub 알림 이메일로 도착한다. 전날 리포트는 자동으로 닫는다.
 on:
   schedule:
-    - cron: "0 13 * * *"
+    # GitHub 예약 실행은 정시(:00)에 몰려 몇 시간씩 밀리거나 건너뛰는 일이 있어, 정시를 피해 여러 번 시도한다.
+    # 같은 날 리포트가 이미 있으면 아래 단계에서 건너뛰므로 중복으로 올라가지 않는다.
+    - cron: "47 12 * * *"
+    - cron: "17 13 * * *"
+    - cron: "43 13 * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +31,16 @@ jobs:
           node-version: "22"
       - name: Build report
         run: node scripts/daily-report.mjs --out report.md --title-out title.txt
+      - name: Skip if today's report already exists
+        id: dedupe
+        if: github.event_name == 'schedule'
+        run: |
+          title="$(cat title.txt)"
+          day="$(echo "$title" | grep -o '20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]' | head -1)"
+          found=$(gh issue list --label daily-report --state all --limit 10 --json title --jq "[.[]|select(.title|contains(\"$day\"))]|length")
+          echo "found=$found" >> "$GITHUB_OUTPUT"
       - name: Publish report issue and close older ones
+        if: steps.dedupe.outputs.found == '' || steps.dedupe.outputs.found == '0'
         run: |
           gh label create daily-report --color 0e8a16 --description "일일 리포트" 2>/dev/null || true
           old=$(gh issue list --label daily-report --state open --json number --jq '.[].number')
