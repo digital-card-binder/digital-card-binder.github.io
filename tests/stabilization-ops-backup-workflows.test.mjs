@@ -83,7 +83,7 @@ test("backup validation rejects mismatched owner, unsupported collections and ma
 });
 test("workflow inventory preserves critical production jobs and exposes legacy manual review candidates",async()=>{
  const inv=await inspectWorkflows(new URL("../.github/workflows/",import.meta.url).pathname);
- assert.ok(inv.aggregate.total>=500,"existing audit history should be inventoried, not erased");
+ assert.ok(inv.aggregate.total>=100,"live workflows stay inventoried; finished history lives in docs/workflow-archive");
  for(const item of ["verify.yml","watch-official-card-updates.yml","deploy-card-images.yml"])
    assert.ok(inv.aggregate.protectedCore.includes(item),item);
  const watch=inv.workflows.find(x=>x.file==="watch-official-card-updates.yml");

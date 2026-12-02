@@ -17,11 +17,11 @@ test("4 completed staging workflows are archived with byte-for-byte YAML and no 
 });
 test("core site, official-card watch, image deploy, Firestore and Android workflows remain",async()=>{
  const inventory=await inspectWorkflows(new URL(".github/workflows",root).pathname);
- assert.equal(inventory.aggregate.total,596); // +1: alert-scheduled-failures.yml (예약 실행 실패 알림)
+ assert.equal(inventory.aggregate.total,113); // 483 finished apply/audit/probe/complete/checkpoint workflows moved to docs/workflow-archive/20261202
  assert.equal(inventory.aggregate.protectedCore.length,7);
  for(const required of ["verify.yml","watch-official-card-updates.yml","deploy-card-images.yml","deploy-firestore-rules.yml","build-android-apk.yml"])
    assert.ok(inventory.aggregate.protectedCore.includes(required),required);
- assert.equal(inventory.aggregate.notAutomaticallyDeactivated,596);
+ assert.equal(inventory.aggregate.notAutomaticallyDeactivated,113);
 });
 
 test("2 already-applied one-time apply workflows are archived and no longer run on main pushes",()=>{
@@ -31,4 +31,15 @@ test("2 already-applied one-time apply workflows are archived and no longer run 
    assert.match(source,/workflow_dispatch:/);
    assert.doesNotMatch(source,/branches:\s*\[main\]/);
  }
+});
+
+test("483 finished one-off workflows are archived byte-for-byte and none keeps a schedule", async () => {
+  const {readdirSync} = await import("node:fs");
+  const archived = readdirSync(new URL("docs/workflow-archive/20261202/", root)).filter((f) => f.endsWith(".yml"));
+  assert.equal(archived.length, 483);
+  for (const file of archived) {
+    assert.match(file, /^(apply|audit|probe|complete|checkpoint)-/);
+    assert.equal(existsSync(new URL(".github/workflows/" + file, root)), false, file);
+    assert.doesNotMatch(readFileSync(new URL("docs/workflow-archive/20261202/" + file, root), "utf8"), /^\s*schedule:/m, file);
+  }
 });
