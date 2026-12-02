@@ -195,3 +195,11 @@
     display: none;
   }
 }
+
+/* 고레어 도감: 카드 위 + 버튼은 쓰지 않는다(빠른 수집·카드 상세의 보유 체크로 충분). 희귀도 배지를 가리지 않게 숨긴다. */
+body[data-catalog="ar"] .ar-card .collection-complete-button {
+  display: none !important;
+}
+body[data-catalog="ar"] .ar-card.has-completion-action .card-body {
+  padding-bottom: 12px;
+}
