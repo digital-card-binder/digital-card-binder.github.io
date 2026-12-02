@@ -61,6 +61,39 @@ for g in series:
         if "에너지" in name or not any(p in name for p in POKEMON_NAMES):
             merged[g["code"]][n] = "U"
             trainer_to_u += 1
+# 이름에 포켓몬 이름이 들어간 트레이너스("로토무자전거", "파이어메모리" 등)는 번호 위치로 보충한다:
+# 정규 번호 구간에서 마지막 "순수 포켓몬 이름" 카드보다 뒤에 있는 카드는 트레이너스·에너지 구간이다.
+POKEMON_SET = set(POKEMON_NAMES)
+def _pure_pokemon(name):
+    base = name.strip()
+    for _ in range(3):
+        base = re.sub(r"\s*(ex|EX|GX|V|VMAX|VSTAR|BREAK|V-UNION|LV\.X|◇|Δ)$", "", base).strip()
+    base = re.sub(r"^(M|메가|원시|알로라의?|가라르의?|히스이의?|팔데아의?)\s*", "", base)
+    return base in POKEMON_SET
+for g in series:
+    rule_set = ruled.get(g["code"], {})
+    parsed = []
+    for c in g["cards"]:
+        m = re.match(r".+_(\d+)/(\d+)", c["code"])
+        if m:
+            parsed.append((int(m.group(1)), int(m.group(2)), c))
+    if not parsed:
+        continue
+    total = parsed[0][1]
+    last = max([n for n, _, c in parsed if n <= total and _pure_pokemon(c["name"])] or [0])
+    if not last:
+        continue
+    for n, _, c in parsed:
+        key = str(n).zfill(3)
+        name = c.get("name", "")
+        if not (last < n <= total) or rule_set.get(key) != "C" or merged.get(g["code"], {}).get(key) != "C":
+            continue
+        if "기본" in name and "에너지" in name:
+            continue
+        if any(name.startswith(p + " ") for p in POKEMON_NAMES):
+            continue
+        merged[g["code"]][key] = "U"
+        trainer_to_u += 1
 print("트레이너스·특수 에너지 C→U:", trainer_to_u)
 
 # 최종 정리: 맵에 남은 "N"은 카드 자체 희귀도가 있으면 그 값으로, 프로모 세트(SV-P/S-P)는 PROMO로 맞춘다.
