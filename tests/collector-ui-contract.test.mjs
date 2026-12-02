@@ -1023,11 +1023,8 @@ test("detached image probes retry the original source after a CDN miss", async (
     lookup,
     /DigitalCardBinderImageCdn[?][.]restoreOriginal[?][.][(]/,
   );
-  for (const file of [
-    "firebase-collection-manager.js",
-    "firebase-people-manager.js",
-    "world.js",
-  ]) {
+  // 전국도감은 "보유" 체크만 쓰므로 카드 검색 코어를 쓰지 않는다.
+  for (const file of ["firebase-people-manager.js", "world.js"]) {
     const client = await source(file);
     assert.match(
       client,

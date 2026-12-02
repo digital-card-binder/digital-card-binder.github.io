@@ -39,78 +39,11 @@
     return accountCore.configured(CONFIG, { requireOwnerEmail: true });
   }
 
-  function normalizeSetCode(value) {
-    return cardLookup.normalizeSetCode(value);
-  }
-
-  function normalizedCardNumber(value) {
-    return cardLookup.normalizedCardNumber(value);
-  }
-
-  async function lookupSeriesCard(setCode, cardNumber, cardName) {
-    return cardLookup.lookupSeriesCard(setCode, cardNumber, cardName, {
-      includeLegacy: true,
-      fetcher: originalFetch,
-    });
-  }
-
-  function officialImageCandidates(setCode, cardNumber) {
-    return cardLookup.officialImageCandidates(setCode, cardNumber);
-  }
-
-  function imageLoads(url, timeout = 5000) {
-    return cardLookup.imageLoads(url, { timeout });
-  }
-
-  async function findOwnedCardImage(setCode, cardNumber, cardName) {
-    return cardLookup.findRepresentativeCard(setCode, cardNumber, cardName, {
-      includeLegacy: true,
-      fetcher: originalFetch,
-      timeout: 5000,
-    });
-  }
-
-  /* 레어도는 입력받지 않고 세트 코드+카드번호로 data/rarity-map.json에서 찾는다. */
-  let rarityMapPromise = null;
-  async function autoRarity(setCode, cardNumber, fallback = "") {
-    rarityMapPromise ||= originalFetch("./data/rarity-map.json", { credentials: "same-origin" })
-      .then((response) => (response.ok ? response.json() : { sets: {} }))
-      .catch(() => ({ sets: {} }));
-    const payload = await rarityMapPromise;
-    const norm = (value) => String(value ?? "").trim().toLowerCase().replace(/\+/g, "plus").replace(/\s+/g, "");
-    const target = norm(setCode);
-    const digits = String(cardNumber ?? "").match(/\d+/)?.[0];
-    if (!target || !digits) return fallback;
-    const key = Object.keys(payload?.sets || {}).find((code) => norm(code) === target);
-    return (key && payload.sets[key]?.[digits.padStart(3, "0")]) || fallback;
-  }
-
   function setEditorMessage(message, state = "") {
     const element = document.querySelector("#collection-editor-message");
     if (!element) return;
     element.textContent = message;
     element.dataset.state = state;
-  }
-
-  function updateOwnedCardFields() {
-    const editor = document.querySelector("#collection-editor");
-    if (!editor) return;
-
-    const owned = Boolean(editor.querySelector("#edit-owned")?.checked);
-    editor.querySelectorAll("[data-owned-card-field]").forEach((field) => {
-      field.disabled = !owned;
-    });
-
-    const save = editor.querySelector("#collection-save-card");
-    if (save && !save.disabled) {
-      save.textContent = owned ? "이미지 찾아 저장" : "미보유로 저장";
-    }
-
-    setEditorMessage(
-      owned
-        ? "세트 코드와 카드번호로 이미지를 자동 검색합니다."
-        : "미보유로 저장하면 전국도감의 기본 대표 이미지로 돌아갑니다.",
-    );
   }
 
   /* 전국도감 화면(app.js)이 대표카드 선택 가능 여부를 알 수 있도록 로그인 계정 정보를 알려 준다. */
@@ -701,59 +634,68 @@
     const details = dialog?.querySelector(".dialog-details");
     if (!dialog || !details || dialog.querySelector("#collection-editor")) return;
 
-    const rows = [
-      ["실제 세트", "dialog-actual-set"],
-      ["실제 카드번호", "dialog-actual-number"],
-      ["실제 카드명", "dialog-actual-name"],
-      ["수량", "dialog-actual-quantity"],
-    ];
-
-    for (const [label, id] of rows) {
-      const row = document.createElement("div");
-      row.className = "collection-detail-row collector-private-detail";
-      row.innerHTML = `<dt>${label}</dt><dd id="${id}">—</dd>`;
-      details.append(row);
-    }
-
+    /* 도감은 도감별로 독립 운영하므로 상세에서도 "보유" 체크 하나만 둔다(세트·번호·수량 입력 없음). */
     const editor = document.createElement("section");
     editor.id = "collection-editor";
     editor.className = "collection-editor account-only-control";
     editor.innerHTML = `
       <div class="collection-editor-heading">
-        <div><span>MY CARD RECORD</span><strong>내 실제 보유 카드 입력</strong></div>
+        <div><span>MY DEX</span><strong>내 도감 보유 체크</strong></div>
         <label class="owned-switch"><input id="edit-owned" type="checkbox" /><span>보유</span></label>
       </div>
-      <div class="collection-editor-grid">
-        <label><span>세트 코드</span><input id="edit-set-code" data-owned-card-field type="text" placeholder="예: sv2a, ADV1" /></label>
-        <label><span>카드번호</span><input id="edit-card-number" data-owned-card-field type="text" placeholder="예: 025/165" /></label>
-        <label class="collection-editor-wide"><span>카드명</span><input id="edit-card-name" data-owned-card-field type="text" placeholder="예: 피카츄" /></label>
-        <label><span>수량</span><input id="edit-quantity" data-owned-card-field type="number" min="0" max="999" inputmode="numeric" /></label>
-        <details class="manual-image-fallback collection-editor-wide">
-          <summary>자동 검색이 안 될 때 이미지 URL 직접 입력</summary>
-          <label><span>실제 카드 이미지 URL</span><input id="edit-image-url" data-owned-card-field type="url" inputmode="url" placeholder="https://..." /></label>
-          <p>자동 검색을 먼저 시도하며, 카드를 찾지 못했을 때만 이 주소를 사용합니다.</p>
-        </details>
-        <label class="collection-editor-wide"><span>메모</span><textarea id="edit-note" rows="2" placeholder="구매처, 카드 상태, 보관 위치 등"></textarea></label>
-      </div>
       <p id="collection-editor-message" class="collection-editor-message"></p>
-      <div class="collection-editor-actions">
-        <button id="collection-reset-card" class="manager-button manager-button--danger" type="button">이 카드 입력 초기화</button>
-        <button id="collection-save-card" class="primary-button" type="button">이미지 찾아 저장</button>
-      </div>
-      <p class="collection-save-hint">자동으로 찾은 이미지와 입력 내용은 로그인한 Google 계정에만 저장됩니다.</p>
     `;
 
     details.after(editor);
-    editor.querySelector("#collection-save-card")?.addEventListener("click", saveCurrent);
-    editor.querySelector("#collection-reset-card")?.addEventListener("click", resetCurrent);
     editor.querySelector("#edit-owned")?.addEventListener("change", (event) => {
-      const quantity = editor.querySelector("#edit-quantity");
-      if (event.currentTarget.checked && Number(quantity.value) < 1) quantity.value = "1";
-      if (!event.currentTarget.checked) quantity.value = "0";
-      updateOwnedCardFields();
+      void saveOwnedFlag(event.currentTarget);
     });
-    updateOwnedCardFields();
     updateAccountAccess();
+  }
+
+  async function saveOwnedFlag(input) {
+    if (!currentNumber || !requireAccount()) {
+      input.checked = !input.checked;
+      return;
+    }
+    const number = currentNumber;
+    const nextOwned = input.checked;
+    input.disabled = true;
+    setEditorMessage("저장 중…", "loading");
+    try {
+      let savedItem = null;
+      await writeAccountOverrides((currentOverrides) => {
+        const current =
+          normalizeOverride(currentOverrides[String(number)]) || {
+            owned: !nextOwned,
+            setCode: "",
+            cardNumber: "",
+            cardName: "",
+            rarity: "",
+            quantity: 0,
+            imageUrl: "",
+            imageSource: "",
+            note: "",
+          };
+        savedItem = {
+          ...current,
+          owned: nextOwned,
+          quantity: nextOwned ? Math.max(1, current.quantity || 0) : 0,
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentUser.email || currentUser.uid,
+        };
+        return { ...currentOverrides, [String(number)]: savedItem };
+      });
+      notifyOwnerSheets(number);
+      window.PokemonDexNationalView?.setOwned?.(number, nextOwned, nextOwned ? savedItem?.imageUrl || "" : "");
+      setEditorMessage("", "");
+    } catch (error) {
+      console.error(error);
+      input.checked = !nextOwned;
+      setEditorMessage(error.message || "저장하지 못했습니다.", "error");
+    } finally {
+      input.disabled = false;
+    }
   }
 
   function updateAccountAccess() {
@@ -777,40 +719,9 @@
     if (!dialog) return;
 
     const owned = item?.owned ?? dialog.querySelector("#dialog-status")?.classList.contains("is-owned");
-    const setValue = (selector, value) => {
-      const element = dialog.querySelector(selector);
-      if (element) element.value = value;
-    };
-    const setText = (selector, value) => {
-      const element = dialog.querySelector(selector);
-      if (element) element.textContent = value || "—";
-    };
-
     const ownedInput = dialog.querySelector("#edit-owned");
     if (ownedInput) ownedInput.checked = Boolean(owned);
-    setValue("#edit-set-code", item?.setCode || "");
-    setValue("#edit-card-number", item?.cardNumber || "");
-    setValue(
-      "#edit-card-name",
-      item?.cardName || dialog.querySelector("#dialog-name-ko")?.textContent || "",
-    );
-    setValue("#edit-quantity", item ? item.quantity : owned ? 1 : 0);
-    setValue(
-      "#edit-image-url",
-      item?.imageSource === "manual" ? item.imageUrl : "",
-    );
-    setValue("#edit-note", item?.note || "");
-    setText("#dialog-actual-set", item?.setCode);
-    setText("#dialog-actual-number", item?.cardNumber);
-    setText("#dialog-actual-name", item?.cardName);
-    setText("#dialog-actual-quantity", item ? `${item.quantity}장` : owned ? "1장" : "0장");
-    const manualDetails = dialog.querySelector(".manual-image-fallback");
-    if (manualDetails) {
-      manualDetails.open = Boolean(
-        item?.imageSource === "manual" && item.imageUrl,
-      );
-    }
-    updateOwnedCardFields();
+    setEditorMessage("", "");
   }
 
   function requireAccount() {
@@ -863,121 +774,6 @@
     const queued = saveQueue.then(operation, operation);
     saveQueue = queued.catch(() => undefined);
     return queued;
-  }
-
-  async function saveCurrent() {
-    if (!currentNumber || !requireAccount()) return;
-
-    const saveNumber = currentNumber;
-    const dialog = document.querySelector("#card-dialog");
-    const saveButton = dialog.querySelector("#collection-save-card");
-    const owned = dialog.querySelector("#edit-owned").checked;
-    const setCode = dialog.querySelector("#edit-set-code").value.trim();
-    const cardNumber = dialog.querySelector("#edit-card-number").value.trim();
-    const cardName = dialog.querySelector("#edit-card-name").value.trim();
-    const manualImageUrl = dialog.querySelector("#edit-image-url").value.trim();
-    let quantity = Math.max(0, Number(dialog.querySelector("#edit-quantity").value) || 0);
-    if (owned && quantity < 1) quantity = 1;
-    if (!owned) quantity = 0;
-
-    if (
-      owned &&
-      (!normalizeSetCode(setCode) ||
-        !normalizedCardNumber(cardNumber) ||
-        !cardName)
-    ) {
-      setEditorMessage(
-        "보유 카드의 세트 코드, 카드번호, 카드명을 모두 입력해주세요.",
-        "error",
-      );
-      return;
-    }
-
-    let imageUrl = "";
-    let imageSource = "";
-    const item = {
-      owned,
-      setCode: owned ? setCode : "",
-      cardNumber: owned ? cardNumber : "",
-      cardName: owned ? cardName : "",
-      rarity: owned ? await autoRarity(setCode, cardNumber) : "",
-      quantity,
-      imageUrl,
-      imageSource,
-      note: dialog.querySelector("#edit-note").value.trim(),
-      updatedAt: new Date().toISOString(),
-      updatedBy: currentUser.email || currentUser.uid,
-    };
-
-    saveButton.disabled = true;
-    saveButton.textContent = owned ? "카드 찾는 중…" : "저장 중…";
-
-    try {
-      if (owned) {
-        setEditorMessage(
-          "세트 코드와 카드번호로 카드 이미지를 자동 검색하고 있습니다.",
-          "loading",
-        );
-        const found = await findOwnedCardImage(setCode, cardNumber, cardName);
-
-        if (found) {
-          imageUrl = found.imageUrl;
-          imageSource = "auto";
-        } else if (manualImageUrl) {
-          setEditorMessage(
-            "자동 검색 결과가 없어 입력한 이미지 URL을 확인하고 있습니다.",
-            "loading",
-          );
-          if (!(await imageLoads(manualImageUrl))) {
-            throw new Error(
-              "자동 검색과 직접 입력한 URL 모두에서 이미지를 불러오지 못했습니다.",
-            );
-          }
-          imageUrl = manualImageUrl;
-          imageSource = "manual";
-        } else {
-          const manualDetails = dialog.querySelector(".manual-image-fallback");
-          if (manualDetails) manualDetails.open = true;
-          throw new Error(
-            "카드를 자동으로 찾지 못했습니다. 세트 코드와 카드번호를 확인하거나 이미지 URL을 직접 입력해주세요.",
-          );
-        }
-      }
-
-      item.imageUrl = imageUrl;
-      item.imageSource = imageSource;
-      await writeAccountOverrides((currentOverrides) => ({
-        ...currentOverrides,
-        [String(saveNumber)]: item,
-      }));
-      notifyOwnerSheets(saveNumber);
-      window.location.reload();
-    } catch (error) {
-      console.error(error);
-      setEditorMessage(error.message || "저장하지 못했습니다.", "error");
-      saveButton.disabled = false;
-      saveButton.textContent = owned ? "이미지 찾아 저장" : "미보유로 저장";
-    }
-  }
-
-  async function resetCurrent() {
-    if (!currentNumber || !requireAccount()) return;
-    if (!remoteOverrides[String(currentNumber)]) return;
-    if (!confirm("이 포켓몬에 입력한 내 카드 정보를 초기화할까요?")) return;
-
-    const resetNumber = currentNumber;
-
-    try {
-      await writeAccountOverrides((currentOverrides) => {
-        const next = { ...currentOverrides };
-        delete next[String(resetNumber)];
-        return next;
-      });
-      notifyOwnerSheets(resetNumber);
-      window.location.reload();
-    } catch (error) {
-      alert(`초기화하지 못했습니다.\n${error.message}`);
-    }
   }
 
   function showMissing() {
