@@ -117,7 +117,7 @@
     return keys;
   }
 
-  async function loadOwnership(collectionId) {
+  async function loadOwnership(collectionId, wantedKeys) {
     const registry = window.CollectorCollectionRegistry;
     if (!registry?.ownershipFor || !wishlist.readCollectionDocument) return;
     const documentId = registry.COLLECTIONS?.[collectionId]?.documentId;
@@ -135,6 +135,8 @@
         const urls = [image, cdn?.resolve?.(image)];
         for (const url of urls) {
           for (const key of imageKeys(url)) {
+            // 위시에 담긴 카드의 이미지 키만 보관한다.
+            if (wantedKeys && !wantedKeys.has(key)) continue;
             // 같은 이미지가 여러 묶음에 있으면 하나라도 보유로 표시된 경우를 보유로 본다.
             const previous = map.get(key) || { owned: false, groups: [], codes: [] };
             const known = groupName && !previous.groups.includes(groupName);
@@ -188,7 +190,11 @@
     for (const collectionId of wanted) {
       if (ownership.tried.has(collectionId)) continue;
       ownership.tried.add(collectionId);
-      loadOwnership(collectionId)
+      const wantedKeys = new Set();
+      for (const item of items) {
+        if (collectionOf(item) === collectionId) imageKeys(item.i).forEach((key) => wantedKeys.add(key));
+      }
+      loadOwnership(collectionId, wantedKeys)
         .catch((error) => console.warn("보유 표시를 준비하지 못했습니다.", error))
         .finally(render);
     }

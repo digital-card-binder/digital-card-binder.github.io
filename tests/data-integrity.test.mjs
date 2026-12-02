@@ -1,0 +1,103 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
+const dupes = (values) => {
+  const seen = new Set();
+  const out = new Set();
+  for (const value of values) {
+    if (seen.has(value)) out.add(value);
+    seen.add(value);
+  }
+  return [...out];
+};
+const imageOk = (url) => typeof url === "string" && /^https:\/\/[^/\s]+\/\S+/.test(url);
+
+// Known gaps are ratcheted: they may shrink, never grow.
+const BASELINE = {
+  seriesNamelessCards: 533,
+  seriesImagelessCards: 15,
+  artThemeImagelessCards: 109
+};
+
+test("series: group codes are unique and every group has cards", () => {
+  const groups = load("series");
+  assert.ok(groups.length >= 180);
+  assert.deepEqual(dupes(groups.map((g) => g.code)), []);
+  for (const group of groups) {
+    assert.ok(Array.isArray(group.cards) && group.cards.length > 0, `${group.code} has no cards`);
+  }
+});
+
+test("series: card codes are unique within each group and cards have valid images", () => {
+  const groups = load("series");
+  let nameless = 0;
+  let imageless = 0;
+  for (const group of groups) {
+    assert.deepEqual(dupes(group.cards.map((c) => c.code)), [], `duplicate card code in ${group.code}`);
+    for (const card of group.cards) {
+      assert.ok(card.code, `card without code in ${group.code}`);
+      if (!card.name) nameless += 1;
+      if (!imageOk(card.image)) imageless += 1;
+    }
+  }
+  assert.ok(nameless <= BASELINE.seriesNamelessCards, `nameless cards grew: ${nameless}`);
+  assert.ok(imageless <= BASELINE.seriesImagelessCards, `imageless cards grew: ${imageless}`);
+});
+
+test("ar: group codes unique, cards have code and valid image", () => {
+  const groups = load("ar");
+  assert.deepEqual(dupes(groups.map((g) => g.code)), []);
+  for (const group of groups) {
+    assert.deepEqual(dupes(group.cards.map((c) => c.code)), [], `duplicate card code in ${group.code}`);
+    for (const card of group.cards) {
+      assert.ok(card.code && card.name, `incomplete AR card in ${group.code}`);
+      assert.ok(imageOk(card.image), `bad AR image ${group.code}/${card.code}`);
+    }
+  }
+});
+
+test("fossil: declared total matches cards and codes are unique", () => {
+  const data = load("fossil");
+  assert.equal(data.total, data.groups.reduce((n, g) => n + g.cards.length, 0));
+  assert.deepEqual(dupes(data.groups.map((g) => g.code)), []);
+  for (const group of data.groups) {
+    for (const card of group.cards) {
+      assert.ok(card.name && imageOk(card.image), `bad fossil card in ${group.code}`);
+    }
+  }
+});
+
+test("artists: declared counts match and names are unique", () => {
+  const data = load("artists");
+  assert.equal(data.artistCount, data.artists.length);
+  assert.equal(data.cardCount, data.artists.reduce((n, a) => n + a.cards.length, 0));
+  assert.deepEqual(dupes(data.artists.map((a) => a.name)), []);
+});
+
+test("trainer-pokemon: declared catalog count matches cards", () => {
+  const data = load("trainer-pokemon");
+  assert.equal(data.catalogCount, data.groups.reduce((n, g) => n + g.cards.length, 0));
+});
+
+test("art-themes: group codes unique and every card has name; imageless ratcheted", () => {
+  const data = load("art-themes");
+  assert.deepEqual(dupes(data.groups.map((g) => g.code)), []);
+  let imageless = 0;
+  for (const group of data.groups) {
+    for (const card of group.cards) {
+      assert.ok(card.code && card.name, `incomplete art-theme card in ${group.code}`);
+      if (!imageOk(card.image)) imageless += 1;
+    }
+  }
+  assert.ok(imageless <= BASELINE.artThemeImagelessCards, `imageless art-theme cards grew: ${imageless}`);
+});
+
+test("pokemon-collections: every collection has a name and cards", () => {
+  const list = load("pokemon-collections");
+  assert.ok(list.length > 0);
+  for (const item of list) {
+    assert.ok(item.name && Array.isArray(item.cards) && item.cards.length > 0, `bad collection ${item.name}`);
+  }
+});
