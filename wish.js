@@ -334,7 +334,16 @@
     const dexName = document.createElement("span");
     dexName.className = "wish-card-dex";
     dexName.textContent = dexOf(item).replace(/\s*도감$/, "");
-    body.append(dexName, tag, name);
+    body.append(dexName);
+    const seriesNames = groupNames(item);
+    if (seriesNames.length) {
+      const series = document.createElement("span");
+      series.className = "wish-card-series";
+      series.textContent = seriesNames[0] + (seriesNames.length > 1 ? ` 외 ${seriesNames.length - 1}` : "");
+      series.title = seriesNames.join(" / ");
+      body.append(series);
+    }
+    body.append(tag, name);
     const state = ownedState(item);
     if (state) {
       const badge = document.createElement("span");
