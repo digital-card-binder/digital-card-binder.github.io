@@ -133,6 +133,10 @@
       const payload = await fetchJson("./data/fossil.json");
       return sumGroupCards(payload?.groups || []);
     }
+    if (collectionId === "promo") {
+      const payload = await fetchJson("./data/promo.json");
+      return sumGroupCards(payload?.groups || []);
+    }
     if (collectionId === "world") {
       const payload = await fetchJson("./data/world-exploration.json");
       return (payload?.generations || []).reduce(
@@ -227,13 +231,14 @@
   }
 
   async function cardImageRecords() {
-    const [pokedex, artists, people, trainer, fossil, world, series, ar, pokemon] =
+    const [pokedex, artists, people, trainer, fossil, promoDex, world, series, ar, pokemon] =
       await Promise.all([
         fetchJson("./data/pokedex.json"),
         fetchJson("./data/artists-lite.json"),
         fetchJson("./data/people.json"),
         fetchJson("./data/trainer-pokemon.json"),
         fetchJson("./data/fossil.json"),
+        fetchJson("./data/promo.json"),
         fetchJson("./data/world-exploration.json"),
         catalogService.series(),
         catalogService.ar(),
@@ -264,6 +269,7 @@
     addCards("작가 도감", artists?.artists || []);
     addCards("트레이너 × 포켓몬", trainer?.groups || []);
     addCards("화석 도감", fossil?.groups || []);
+    addCards("프로모 도감", promoDex?.groups || []);
 
     (people?.people || []).filter((person) => person.cardExists === true).forEach((person) => {
       records.push({
@@ -547,6 +553,7 @@
     const sharedPokemonKeys = new Set([
       ...pokemonCatalog.items.map((item) => item.key),
       ...trainerCatalog.items.map((item) => item.key),
+      ...(catalogByCollection.get("promo")?.items || []).map((item) => item.key),
       ...fossilAccountKeys(fossil),
     ]);
     pushOverrideResult(

@@ -42,6 +42,7 @@ body.theme-detail-page .pokemon-selection-summary,
 body.theme-detail-page .artist-selection-summary,
 body.theme-detail-page .tp-selection-summary,
 body.theme-detail-page .fossil-selection-summary,
+body.theme-detail-page .promodex-selection-summary,
 body.theme-detail-page .people-generation-overview {
   border: 1px solid var(--theme-detail-line);
   border-radius: 16px;
@@ -50,17 +51,20 @@ body.theme-detail-page .people-generation-overview {
 }
 
 body.theme-detail-page .segmented-control,
+body.theme-detail-page .promodex-status-filters,
 body.theme-detail-page .fossil-status-filters {
   border-color: var(--theme-detail-line);
   background: #fff;
 }
 
 body.theme-detail-page .segmented-control button,
+body.theme-detail-page .promodex-status-filters button,
 body.theme-detail-page .fossil-status-filters button {
   border-radius: 9px;
 }
 
 body.theme-detail-page .segmented-control button.is-active,
+body.theme-detail-page .promodex-status-filters button.is-active,
 body.theme-detail-page .fossil-status-filters button.is-active {
   background: #075872;
   color: #fff;
@@ -69,6 +73,8 @@ body.theme-detail-page .fossil-status-filters button.is-active {
 body.theme-detail-page .search-field input,
 body.theme-detail-page .fossil-search-field input,
 body.theme-detail-page .fossil-select-field select,
+body.theme-detail-page .promodex-search-field input,
+body.theme-detail-page .promodex-select-field select,
 body.theme-detail-page select {
   border-color: #dfe4ec;
 }

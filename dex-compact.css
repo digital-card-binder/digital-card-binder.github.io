@@ -208,6 +208,7 @@ body.dex-compact.collector-collection-page .dex-tools .dex-menus .filter-group {
   border: 0;
 }
 body.dex-compact.collector-collection-page .dex-tools .dex-menus .filter-label,
+body.dex-compact .dex-tools .dex-menus .promodex-select-field > span,
 body.dex-compact .dex-tools .dex-menus .fossil-select-field > span {
   flex: 0 0 auto;
   min-width: 2.4em;
@@ -236,6 +237,7 @@ body.dex-compact.collector-collection-page .dex-tools .dex-menus .pill-group but
   padding: 0 12px;
   white-space: nowrap;
 }
+body.dex-compact.collector-collection-page .dex-tools .dex-menus :is(.sort-field, .artist-sort-field, .tp-sort-field, .promodex-select-field),
 body.dex-compact.collector-collection-page .dex-tools .dex-menus :is(.sort-field, .artist-sort-field, .tp-sort-field, .fossil-select-field) {
   display: flex;
   flex: 1 1 150px;
@@ -298,11 +300,13 @@ body.dex-compact .dex-menus :is(button, select):focus-visible {
     padding: 3px 24px 3px 3px;
   }
   /* 긴 선택 항목이 잘리지 않도록 화석 도감 선택 상자는 한 줄씩 쓴다. */
-  body.dex-compact.collector-collection-page .dex-tools .dex-menus .fossil-select-field {
+  body.dex-compact.collector-collection-page .dex-tools .dex-menus .promodex-select-field,
+body.dex-compact.collector-collection-page .dex-tools .dex-menus .fossil-select-field {
     flex: 1 0 100%;
     max-width: none;
   }
-  body.dex-compact .dex-tools .dex-menus .fossil-select-field > span {
+  body.dex-compact .dex-tools .dex-menus .promodex-select-field > span,
+body.dex-compact .dex-tools .dex-menus .fossil-select-field > span {
     min-width: 4.8em;
   }
 }

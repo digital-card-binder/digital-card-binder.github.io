@@ -68,7 +68,7 @@
           ["레어리티도감", "./ar.html"], ["작가 도감", "./artists.html"],
           ["인물 도감", "./people.html"], ["포켓몬 컬렉션", "./pokemon-collections.html"],
           ["이브이 도감", "./eevee.html"], ["월드 탐험", "./world.html"],
-          ["화석 도감", "./fossil.html"], ["트레이너 × 포켓몬", "./trainer-pokemon.html"]
+          ["화석 도감", "./fossil.html"], ["프로모 도감", "./promo.html"], ["트레이너 × 포켓몬", "./trainer-pokemon.html"]
         ] },
         { title: "도구 · 커뮤니티", links: [
           ["위시카드", "./wish.html"], ["카드 레이더", "./card-radar.html"], ["커뮤니티", "./collectors.html"],

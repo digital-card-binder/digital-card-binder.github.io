@@ -13,7 +13,7 @@
     const scopeFor = (card) => {
       const href = card.getAttribute("href") || "";
       if (href.startsWith("./art-themes.html")) return "story";
-      if (/\/(?:eevee|trainer-pokemon|people|fossil)[.]html/.test(href)) return "pokemon";
+      if (/\/(?:eevee|trainer-pokemon|people|fossil|promo)[.]html/.test(href)) return "pokemon";
       return "special";
     };
     const entries = cards.map((card) => ({

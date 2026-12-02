@@ -4,9 +4,9 @@
    기존 컨트롤을 새로 만들지 않고 위치만 옮겨 이벤트 연결을 그대로 유지한다.
    수집 데이터와 저장 로직은 읽거나 바꾸지 않는다. */
 (function () {
-  const SEARCH = ".search-field, .art-theme-search-field, .fossil-search-field";
+  const SEARCH = ".search-field, .art-theme-search-field, .fossil-search-field, .promodex-search-field";
   const SURFACES =
-    ".filter-panel, .pack-filter-panel, .artist-filter-panel, .people-filter-panel, .fossil-filter-panel, .tp-filter-panel, .art-theme-filter-panel, .catalog-toolbar";
+    ".filter-panel, .pack-filter-panel, .artist-filter-panel, .people-filter-panel, .fossil-filter-panel, .tp-filter-panel, .art-theme-filter-panel, .catalog-toolbar, .promodex-filter-panel";
   const MENU_ITEMS = [
     "#catalog-scope",
     ".rarity-filter-row",
@@ -17,6 +17,7 @@
     ".tp-filter-row",
     ".pack-filter-row",
     ".fossil-filter-panel > .fossil-select-field",
+    ".promodex-filter-panel > .promodex-select-field",
   ].join(",");
   const LAYOUT_GROUPS = ".series-card-layout-options, .card-layout-options";
 

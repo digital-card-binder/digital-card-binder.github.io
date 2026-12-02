@@ -98,11 +98,11 @@
     CATEGORY_ORDER.map((key) => [key, CATEGORY_META[key].documentId]),
   );
   const PRIMARY_CATEGORIES = new Set(["national", "series", "pack"]);
-  const THEME_CATEGORIES = new Set(["ar", "pokemon", "artist", "people", "trainerPokemon", "fossil", "world"]);
+  const THEME_CATEGORIES = new Set(["ar", "pokemon", "artist", "people", "trainerPokemon", "fossil", "promo", "world"]);
   // 홈의 테마도감 타일 이모지 (theme.html 카드와 동일하게 유지한다).
   const THEME_EMOJI = Object.freeze({
     eevee: "🦊", ar: "🎨", artist: "🖌️", trainerPokemon: "🤝", people: "🧑",
-    world: "🌏", fossil: "🦴", pokemon: "📚",
+    world: "🌏", fossil: "🦴", promo: "🎁", pokemon: "📚",
     "art-sleeping": "😴", "art-connected": "🧩", "art-evolution": "🦋", "art-night": "🌙",
     "art-season": "🌸", "art-color": "🌈", "art-sunset": "🌇", "art-reflections": "🪞",
     "art-food": "🍜", "art-street": "🏙️", "art-work": "💼", "art-cameo": "🎬", "art-crying": "😭",
@@ -132,6 +132,7 @@
     { title: "인물 도감", href: "./people.html", kind: "collection", category: "people" },
     { title: "트레이너 × 포켓몬", href: "./trainer-pokemon.html", kind: "collection", category: "trainerPokemon" },
     { title: "화석 도감", href: "./fossil.html", kind: "collection", category: "fossil" },
+    { title: "프로모 도감", href: "./promo.html", kind: "collection", category: "promo" },
     { title: "월드탐험도감", href: "./world.html", kind: "collection", category: "world" },
     { title: "잠자는 포켓몬", href: "./art-themes.html?theme=sleeping", kind: "art", theme: "sleeping" },
     { title: "연결 일러스트", href: "./art-themes.html?theme=connected", kind: "art", theme: "connected" },

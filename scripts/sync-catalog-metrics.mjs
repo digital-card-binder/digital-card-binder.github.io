@@ -85,6 +85,7 @@ async function buildMetrics() {
     people,
     trainerPokemon,
     fossil,
+    promo,
     world,
     artThemes,
     promos,
@@ -101,6 +102,7 @@ async function buildMetrics() {
     readJson("data/people.json"),
     readJson("data/trainer-pokemon.json"),
     readJson("data/fossil.json"),
+    readJson("data/promo.json"),
     readJson("data/world-exploration.json"),
     readJson("data/art-themes.json"),
     readJson("data/promo-packs.json"),
@@ -125,6 +127,7 @@ async function buildMetrics() {
   const artistGroups = Array.isArray(artists?.artists) ? artists.artists : [];
   const trainerGroups = Array.isArray(trainerPokemon?.groups) ? trainerPokemon.groups : [];
   const fossilGroups = Array.isArray(fossil?.groups) ? fossil.groups : [];
+  const promoGroups = Array.isArray(promo?.groups) ? promo.groups : [];
   const artThemeGroups = Array.isArray(artThemes?.groups) ? artThemes.groups : [];
   const worldGenerations = Array.isArray(world?.generations) ? world.generations : [];
   const worldItems = worldGenerations.reduce(
@@ -195,6 +198,11 @@ async function buildMetrics() {
     fossil: {
       itemCount: countCards(fossilGroups),
       groupCount: fossilGroups.length,
+      unit: "장",
+    },
+    promo: {
+      itemCount: countCards(promoGroups),
+      groupCount: promoGroups.length,
       unit: "장",
     },
     world: {

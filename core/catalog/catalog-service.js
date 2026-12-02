@@ -54,6 +54,11 @@
       "groupCount": 26,
       "unit": "장"
     },
+    "promo": {
+      "itemCount": 766,
+      "groupCount": 4,
+      "unit": "장"
+    },
     "world": {
       "itemCount": 198,
       "groupCount": 9,

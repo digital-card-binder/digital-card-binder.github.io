@@ -43,6 +43,7 @@
     "fossil",
     "world",
     "artThemes",
+    "promo",
   ];
   const COLLECTIONS = {
     national: {
@@ -153,6 +154,17 @@
       unit: "개",
       catalogCount: catalogCount("world"),
       catalogGroupCount: catalogGroupCount("world"),
+      defaultDashboardVisible: true,
+    },
+    promo: {
+      number: "12",
+      title: "프로모 도감",
+      description: "SV·MEGA·S·SM 프로모 카드를 따로 수집",
+      href: "./promo.html",
+      documentId: "pokemonCollectionsDex",
+      unit: "장",
+      catalogCount: catalogCount("promo"),
+      catalogGroupCount: catalogGroupCount("promo"),
       defaultDashboardVisible: true,
     },
     artThemes: {
@@ -282,6 +294,7 @@
       ar: "./data/ar.json",
       trainerPokemon: "./data/trainer-pokemon.json",
       fossil: "./data/fossil.json",
+      promo: "./data/promo.json",
       world: "./data/world-exploration.json",
       artThemes: "./data/art-themes-lite.json",
     };
@@ -299,7 +312,7 @@
     let sourceGroups;
     if (collectionId === "artist") {
       sourceGroups = payload.artists || [];
-    } else if (collectionId === "trainerPokemon" || collectionId === "fossil") {
+    } else if (collectionId === "trainerPokemon" || collectionId === "fossil" || collectionId === "promo") {
       sourceGroups = payload.groups || [];
     } else if (collectionId === "world") {
       sourceGroups = await catalogService.worldGroups();

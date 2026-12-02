@@ -11,6 +11,7 @@
     artist: "작가 도감",
     trainerPokemon: "트레이너 × 포켓몬",
     fossil: "화석 도감",
+    promo: "프로모 도감",
     world: "월드탐험도감",
   };
 
@@ -67,6 +68,15 @@
       number: "#fossil-dialog-card-number",
       meta: "#fossil-dialog-number",
       label: "화석 도감",
+    },
+    {
+      dialog: "#promodex-dialog",
+      image: "#promodex-dialog-image",
+      name: "#promodex-dialog-name",
+      set: "#promodex-dialog-set",
+      number: "#promodex-dialog-card-number",
+      meta: "#promodex-dialog-number",
+      label: "프로모 도감",
     },
     {
       dialog: "#world-card-dialog",

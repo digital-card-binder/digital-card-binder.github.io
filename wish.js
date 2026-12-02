@@ -51,6 +51,7 @@
     "people.html": "인물 도감",
     "trainer-pokemon.html": "트레이너 포켓몬 도감",
     "fossil.html": "화석 도감",
+    "promo.html": "프로모 도감",
     "world.html": "월드 도감",
     "art-themes.html": "아트 테마 도감",
     "eevee.html": "이브이 도감",
@@ -95,6 +96,7 @@
     "artists.html": "artist",
     "trainer-pokemon.html": "trainerPokemon",
     "fossil.html": "fossil",
+    "promo.html": "promo",
     "world.html": "world",
     "art-themes.html": "artThemes",
   };
@@ -180,6 +182,7 @@
     }
     if (collectionId === "artThemes" && code) return `./art-themes.html?theme=${enc(code)}`;
     if (collectionId === "fossil" && code) return `./fossil.html?set=${enc(code)}`;
+    if (collectionId === "promo" && code) return `./promo.html?set=${enc(code)}`;
     if (collectionId === "artist" && name) return `./artists.html?artist=${enc(name)}`;
     return item.p || "./";
   }

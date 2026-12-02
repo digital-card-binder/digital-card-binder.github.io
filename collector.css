@@ -529,6 +529,7 @@ body .pack-filter-panel,
 body .artist-filter-panel,
 body .people-filter-panel,
 body .fossil-filter-panel,
+body .promodex-filter-panel,
 body .tp-filter-panel {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -541,6 +542,7 @@ body .pack-filter-panel select,
 body .artist-filter-panel select,
 body .people-filter-panel select,
 body .fossil-filter-panel select,
+body .promodex-filter-panel select,
 body .tp-filter-panel select {
   min-height: 46px;
   border-color: var(--collector-control-border);
@@ -579,11 +581,12 @@ body .tp-filter-panel select {
 
 @media (max-width: 690px) {
   body .filter-panel,
-  body .pack-filter-panel,
-  body .artist-filter-panel,
-  body .people-filter-panel,
-  body .fossil-filter-panel,
-  body .tp-filter-panel {
+body .pack-filter-panel,
+body .artist-filter-panel,
+body .people-filter-panel,
+body .fossil-filter-panel,
+body .promodex-filter-panel,
+body .tp-filter-panel {
     padding: 12px;
   }
 
@@ -704,6 +707,7 @@ body.collector-collection-page .catalog-heading h2,
 body.collector-collection-page .world-section-head h2,
 body.collector-collection-page .world-story-header h2,
 body.collector-collection-page .tp-rule-panel h2,
+body.collector-collection-page .promodex-rule-panel h2,
 body.collector-collection-page .fossil-rule-panel h2 {
   margin: 0;
   color: var(--ink);
@@ -736,6 +740,7 @@ body.collector-collection-page .collector-filter-surface {
 
 body.collector-collection-page .collector-filter-surface .search-field,
 body.collector-collection-page .collector-filter-surface .fossil-search-field input,
+body.collector-collection-page .collector-filter-surface .promodex-search-field input,
 body.collector-collection-page .collector-filter-surface select {
   min-height: 46px;
   border-color: var(--collector-control-border);
@@ -743,6 +748,13 @@ body.collector-collection-page .collector-filter-surface select {
   background-color: #fff;
 }
 
+body.collector-collection-page .collector-filter-surface :is(
+  .filter-label,
+  .artist-select-field > span,
+  .tp-select-field > span,
+  .promodex-select-field > span,
+  .promodex-search-field > span
+),
 body.collector-collection-page .collector-filter-surface :is(
   .filter-label,
   .artist-select-field > span,
@@ -755,6 +767,7 @@ body.collector-collection-page .collector-filter-surface :is(
   font-weight: 800;
 }
 
+body.collector-collection-page :is(.segmented-control, .promodex-status-filters),
 body.collector-collection-page :is(.segmented-control, .fossil-status-filters) {
   border: 1px solid #e2e6ee;
   border-radius: 12px;
@@ -762,6 +775,7 @@ body.collector-collection-page :is(.segmented-control, .fossil-status-filters) {
   padding: 3px;
 }
 
+body.collector-collection-page :is(.segmented-control, .promodex-status-filters) button,
 body.collector-collection-page :is(.segmented-control, .fossil-status-filters) button {
   min-height: 38px;
   border-radius: 9px;
@@ -1000,10 +1014,11 @@ body.collector-collection-page .world-story-header {
   }
 
   body.collector-collection-page .catalog-heading h2,
-  body.collector-collection-page .world-section-head h2,
-  body.collector-collection-page .world-story-header h2,
-  body.collector-collection-page .tp-rule-panel h2,
-  body.collector-collection-page .fossil-rule-panel h2 {
+body.collector-collection-page .world-section-head h2,
+body.collector-collection-page .world-story-header h2,
+body.collector-collection-page .tp-rule-panel h2,
+body.collector-collection-page .promodex-rule-panel h2,
+body.collector-collection-page .fossil-rule-panel h2 {
     font-size: 1.2rem;
   }
 
@@ -2849,6 +2864,10 @@ body.collector-collection-page .collector-filter-always-visible {
 }
 
 body.collector-collection-page .collector-filter-always-visible :is(
+  .search-field, .promodex-search-field, .art-theme-search-field,
+  .catalog-select, input, select
+),
+body.collector-collection-page .collector-filter-always-visible :is(
   .search-field, .fossil-search-field, .art-theme-search-field,
   .catalog-select, input, select
 ) {
@@ -3506,12 +3525,14 @@ body.collector-simple-dex .art-theme-card {
 }
 
 body.collector-simple-dex .pokemon-card-button,
+body.collector-simple-dex .promodex-card-button,
 body.collector-simple-dex .fossil-card-button {
   border-radius: 12px;
   box-shadow: none;
 }
 
 body.collector-simple-dex .pokemon-card-button:hover,
+body.collector-simple-dex .promodex-card-button:hover,
 body.collector-simple-dex .fossil-card-button:hover {
   transform: none;
   box-shadow: 0 7px 18px rgba(25, 32, 57, .08);
@@ -3566,6 +3587,7 @@ body.collector-simple-dex .pokemon-card .card-name-ko {
 
 body.collector-simple-dex .collection-complete-button,
 body.collector-simple-dex .fossil-complete-button,
+body.collector-simple-dex .promodex-complete-button,
 body.collector-simple-dex .art-theme-owned-button {
   position: absolute;
   z-index: 6;
@@ -3592,6 +3614,7 @@ body.collector-simple-dex .art-theme-owned-button {
 
 body.collector-simple-dex .collection-complete-button::before,
 body.collector-simple-dex .fossil-complete-button::before,
+body.collector-simple-dex .promodex-complete-button::before,
 body.collector-simple-dex .art-theme-owned-button::before {
   content: "+";
   font-size: 1.05rem;
@@ -3601,6 +3624,7 @@ body.collector-simple-dex .art-theme-owned-button::before {
 
 body.collector-simple-dex .collection-complete-button.is-complete::before,
 body.collector-simple-dex .fossil-complete-button.is-complete::before,
+body.collector-simple-dex .promodex-complete-button.is-complete::before,
 body.collector-simple-dex .art-theme-owned-button.is-owned::before {
   content: "✓";
   font-size: .92rem;
@@ -3608,6 +3632,7 @@ body.collector-simple-dex .art-theme-owned-button.is-owned::before {
 
 body.collector-simple-dex .collection-complete-button.is-complete,
 body.collector-simple-dex .fossil-complete-button.is-complete,
+body.collector-simple-dex .promodex-complete-button.is-complete,
 body.collector-simple-dex .art-theme-owned-button.is-owned {
   border-color: rgba(19, 121, 91, .24);
   background: rgba(233, 248, 242, .96);
@@ -3616,6 +3641,7 @@ body.collector-simple-dex .art-theme-owned-button.is-owned {
 
 body.collector-simple-dex .collection-complete-button:disabled::before,
 body.collector-simple-dex .fossil-complete-button:disabled::before,
+body.collector-simple-dex .promodex-complete-button:disabled::before,
 body.collector-simple-dex .art-theme-owned-button:disabled::before {
   content: "…";
 }
@@ -3713,8 +3739,9 @@ body.collector-simple-dex .art-theme-card h3 {
   }
 
   body.collector-simple-dex .collection-complete-button,
-  body.collector-simple-dex .fossil-complete-button,
-  body.collector-simple-dex .art-theme-owned-button {
+body.collector-simple-dex .fossil-complete-button,
+body.collector-simple-dex .promodex-complete-button,
+body.collector-simple-dex .art-theme-owned-button {
     top: 5px;
     right: 5px;
     width: 32px;

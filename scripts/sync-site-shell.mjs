@@ -22,6 +22,7 @@ const navigation = Object.freeze([
   { href: "./people.html", page: "people.html", title: "인물도감", catalogId: "people" },
   { href: "./trainer-pokemon.html", page: "trainer-pokemon.html", title: "트레이너 × 포켓몬", catalogId: "trainerPokemon" },
   { href: "./fossil.html", page: "fossil.html", title: "화석 도감", catalogId: "fossil" },
+  { href: "./promo.html", page: "promo.html", title: "프로모 도감", catalogId: "promo" },
   { href: "./world.html", page: "world.html", title: "월드탐험도감", catalogId: "world" },
   { href: "./collectors.html", page: "collectors.html", icon: "community", title: "커뮤니티", subtitle: "공개 컬렉션", standalone: true },
 ]);
@@ -55,6 +56,7 @@ function navigationSubtitle(item) {
       return `${items}명`;
     case "trainerPokemon":
     case "fossil":
+    case "promo":
       return `${items}장`;
     case "world":
       return `${groups}세대 · ${items}장`;
@@ -136,7 +138,7 @@ const TOP_NAV_ITEMS = [
   {
     href: "./theme.html",
     label: "테마도감",
-    pages: ["theme.html", "ar.html", "artists.html", "people.html", "trainer-pokemon.html", "fossil.html", "world.html", "art-themes.html", "eevee.html", "pokemon-collections.html"],
+    pages: ["theme.html", "ar.html", "artists.html", "people.html", "trainer-pokemon.html", "fossil.html", "promo.html", "world.html", "art-themes.html", "eevee.html", "pokemon-collections.html"],
   },
   { href: "./packs.html", label: "팩도감", pages: ["packs.html"] },
   { href: "./custom.html", label: "나만의 도감", pages: ["custom.html"] },

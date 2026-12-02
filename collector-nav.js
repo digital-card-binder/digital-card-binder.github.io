@@ -11,7 +11,7 @@
   const SHARED_MOBILE_COLUMNS_STORAGE_KEY = "pokemonDexSharedMobileColumnsV2";
   const COMPACT_CARD_LAYOUT_QUERY = "(max-width: 920px)";
   const MOBILE_CARD_LAYOUT_QUERY = "(max-width: 690px)";
-  const SITE_BUILD_VERSION = "b-576b0be166ea";
+  const SITE_BUILD_VERSION = "b-b72d03492776";
   const CARD_SCANNER_JS_VERSION = "03f62e451e5f";
   const CARD_SCANNER_CSS_VERSION = "1f4470ec220e";
   const NAV_ACCORDION_STORAGE_KEY = "digitalCardBinderNavAccordionV1";
@@ -155,6 +155,7 @@
       "people.html",
       "trainer-pokemon.html",
       "fossil.html",
+      "promo.html",
       "world.html",
       "art-themes.html",
       "custom.html",
@@ -609,11 +610,11 @@
     )?.forEach?.((panel) => panel.classList?.add?.("collector-content-panel"));
 
     document.querySelectorAll?.(
-      ".filter-panel, .pack-filter-panel, .artist-filter-panel, .people-filter-panel, .fossil-filter-panel, .tp-filter-panel, .catalog-toolbar",
+      ".filter-panel, .pack-filter-panel, .artist-filter-panel, .people-filter-panel, .fossil-filter-panel, .tp-filter-panel, .catalog-toolbar, .promodex-filter-panel",
     )?.forEach?.((panel) => panel.classList?.add?.("collector-filter-surface"));
 
     document.querySelectorAll?.(
-      ".catalog-summary, .artist-selection-summary, .tp-selection-summary, .fossil-selection-summary",
+      ".catalog-summary, .artist-selection-summary, .tp-selection-summary, .fossil-selection-summary, .promodex-selection-summary",
     )?.forEach?.((summary) => summary.classList?.add?.("collector-selection-summary"));
   }
 
@@ -760,6 +761,8 @@
         return `./trainer-pokemon.html?group=${encodeURIComponent(value)}`;
       case "fossil":
         return `./fossil.html?set=${encodeURIComponent(value)}`;
+      case "promo":
+        return `./promo.html?set=${encodeURIComponent(value)}`;
       case "world":
         return `./world.html?generation=${encodeURIComponent(value)}`;
       case "artThemes":
@@ -1147,6 +1150,10 @@
       status: "#fossil-status-filters",
       surfaces: [".fossil-filter-panel"],
     },
+    promo: {
+      status: "#promodex-status-filters",
+      surfaces: [".promodex-filter-panel"],
+    },
     world: {
       status: "",
       surfaces: [".world-filter-panel"],
@@ -1323,6 +1330,7 @@
     "people",
     "trainerPokemon",
     "fossil",
+    "promo",
     "world",
     "artThemes",
   ]);
@@ -1334,6 +1342,7 @@
     artist: ".artist-selection-summary",
     trainerPokemon: ".tp-selection-summary",
     fossil: ".fossil-selection-summary",
+    promo: ".promodex-selection-summary",
     artThemes: ".art-theme-selected-summary",
   });
   const SIMPLE_DEX_PRIMARY_SELECTORS = Object.freeze({
@@ -1442,7 +1451,7 @@
       return button;
     });
     const filterTarget = document.querySelector(
-      ".catalog-era-filter, .filter-panel, .pack-filter-panel, .artist-filter-panel, .people-filter-panel, .fossil-filter-panel, .tp-filter-panel, .catalog-toolbar",
+      ".catalog-era-filter, .filter-panel, .pack-filter-panel, .artist-filter-panel, .people-filter-panel, .fossil-filter-panel, .tp-filter-panel, .catalog-toolbar, .promodex-filter-panel",
     );
     if (filterTarget && !document.querySelector(".collector-quick-controls")) {
       const filterButton = document.createElement("button");

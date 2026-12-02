@@ -68,6 +68,7 @@ service cloud.firestore {
         || collectionId == "people"
         || collectionId == "trainerPokemon"
         || collectionId == "fossil"
+        || collectionId == "promo"
         || collectionId == "world"
         || collectionId == "artThemes"
         || collectionId == "custom";
@@ -456,6 +457,7 @@ service cloud.firestore {
         || publicSettingExistsAfter(userId, "people")
         || publicSettingExistsAfter(userId, "trainerPokemon")
         || publicSettingExistsAfter(userId, "fossil")
+        || publicSettingExistsAfter(userId, "promo")
         || publicSettingExistsAfter(userId, "world")
         || publicSettingExistsAfter(userId, "custom");
     }

@@ -17,6 +17,7 @@
     "artist",
     "trainerPokemon",
     "fossil",
+    "promo",
     "world",
     "artThemes",
   ];
@@ -28,6 +29,7 @@
     "people",
     "trainerPokemon",
     "fossil",
+    "promo",
     "world",
     "artThemes",
     "national",
@@ -1945,6 +1947,7 @@
     if (
       collectionId === "trainerPokemon" ||
       collectionId === "fossil" ||
+      collectionId === "promo" ||
       collectionId === "artThemes"
     ) {
       return cardFingerprint(
@@ -1989,6 +1992,8 @@
       groups = (await catalogService.json("./data/trainer-pokemon.json"))?.groups || [];
     } else if (collectionId === "fossil") {
       groups = (await catalogService.json("./data/fossil.json"))?.groups || [];
+    } else if (collectionId === "promo") {
+      groups = (await catalogService.json("./data/promo.json"))?.groups || [];
     } else if (collectionId === "world") {
       groups = await catalogService.worldGroups();
     } else if (collectionId === "artThemes") {

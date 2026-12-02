@@ -1226,6 +1226,7 @@
   min-height: 126px;
 }
 
+.dashboard-collection-card--static[data-category="promo"],
 .dashboard-collection-card--static[data-category="fossil"] {
   --collection-accent: #9b7653;
 }
@@ -1962,7 +1963,8 @@
 .dashboard-theme-card{
   min-height:132px;
 }
-.dashboard-theme-card[data-category="fossil"]{--collection-accent:#9b7653}
+.dashboard-theme-card[data-category="promo"],
+.dashboard-theme-card[data-category="fossil"] {--collection-accent:#9b7653}
 .dashboard-theme-card[data-category="world"]{--collection-accent:#4c8d7d}
 .dashboard-theme-card[data-theme-kind="art"]{--collection-accent:#7b5fd6}
 .dashboard-theme-card[data-theme-kind="art"]::before{

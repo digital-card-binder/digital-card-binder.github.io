@@ -136,7 +136,7 @@
       </div>
     `;
     const iconPage = new URL(href, window.location.href).pathname.split("/").pop();
-    const iconName = ({ "national.html": "national", "series.html": "series", "ar.html": "ar", "packs.html": "pack", "pokemon-collections.html": "pokemon", "artists.html": "artist", "people.html": "people", "trainer-pokemon.html": "trainerPokemon", "fossil.html": "fossil", "world.html": "world", "art-themes.html": "artThemes", "custom.html": "binder" })[iconPage] || "binder";
+    const iconName = ({ "national.html": "national", "series.html": "series", "ar.html": "ar", "packs.html": "pack", "pokemon-collections.html": "pokemon", "artists.html": "artist", "people.html": "people", "trainer-pokemon.html": "trainerPokemon", "fossil.html": "fossil", "promo.html": "promo", "world.html": "world", "art-themes.html": "artThemes", "custom.html": "binder" })[iconPage] || "binder";
     link.querySelector(".collector-public-card-number").classList.add(`ui-icon--${iconName}`);
     link.querySelector("h3").textContent = title;
     link.querySelector("p").textContent = description;

@@ -325,7 +325,7 @@ test("dashboard polish follows navigation labels and restrained motion", async (
   assert.match(dashboard, /canonicalTotal/);
   assert.match(
     dashboard,
-    /THEME_CATEGORIES = new Set\(\["ar", "pokemon", "artist", "people", "trainerPokemon", "fossil", "world"\]\)/,
+    /THEME_CATEGORIES = new Set\(\["ar", "pokemon", "artist", "people", "trainerPokemon", "fossil", "promo", "world"\]\)/,
   );
   assert.doesNotMatch(dashboard, /EXTRA_THEME_COLLECTIONS/);
   assert.doesNotMatch(dashboard, /dashboard-card-icon/);

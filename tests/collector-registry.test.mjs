@@ -207,14 +207,14 @@ test("popular art themes include regular C/U/R cards", async () => {
 test("collection order follows the current main and theme navigation", () => {
   assert.deepEqual(
     [...registry.COLLECTION_ORDER],
-    ["national", "series", "ar", "pack", "pokemon", "artist", "people", "trainerPokemon", "fossil", "world", "artThemes"],
+    ["national", "series", "ar", "pack", "pokemon", "artist", "people", "trainerPokemon", "fossil", "world", "artThemes", "promo"],
   );
   assert.deepEqual(
     Array.from(
       registry.COLLECTION_ORDER,
       (id) => String(registry.COLLECTIONS[id].number),
     ),
-    ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"],
+    ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"],
   );
 });
 
@@ -875,4 +875,24 @@ test("extendBuildProjection always forwards every argument, including options, d
   } finally {
     registry.buildProjection = original;
   }
+});
+
+test("promo dex is an independent catalog built from the series promo cards", async () => {
+  const promo = await registry.loadCatalog("promo");
+  const promoData = JSON.parse(
+    await readFile(new URL("../data/promo.json", import.meta.url), "utf8"),
+  );
+  const series = JSON.parse(
+    await readFile(new URL("../data/series.json", import.meta.url), "utf8"),
+  );
+  const expected = ["SV-P", "M-P", "S-P", "SMP"].reduce(
+    (sum, code) => sum + series.find((group) => group.code === code).cards.length,
+    0,
+  );
+  assert.equal(promo.items.length, expected);
+  assert.equal(promoData.total, expected);
+  assert.equal(new Set(promo.items.map((item) => item.key)).size, expected);
+  assert.ok(promo.groups.every((group) => String(group.key).startsWith("PROMO-")));
+  assert.equal(registry.COLLECTIONS.promo.href, "./promo.html");
+  assert.equal(registry.COLLECTIONS.promo.documentId, "pokemonCollectionsDex");
 });

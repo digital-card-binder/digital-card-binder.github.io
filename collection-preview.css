@@ -295,6 +295,7 @@ body.collector-collection-page .collector-collection-hero .hero-progress {
 .fossil-filter-panel,
 .tp-filter-panel,
 .catalog-toolbar,
+.promodex-filter-panel,
 .collector-filter-surface {
   border-color: #dce8f1;
   border-radius: 16px;
@@ -681,13 +682,14 @@ body[data-page="custom-dex"] .custom-dex-card.is-active {
   }
 
   .filter-panel,
-  .pack-filter-panel,
-  .artist-filter-panel,
-  .people-filter-panel,
-  .fossil-filter-panel,
-  .tp-filter-panel,
-  .catalog-toolbar,
-  .collector-filter-surface {
+.pack-filter-panel,
+.artist-filter-panel,
+.people-filter-panel,
+.fossil-filter-panel,
+.tp-filter-panel,
+.catalog-toolbar,
+.promodex-filter-panel,
+.collector-filter-surface {
     border-radius: 14px;
     padding: 12px;
   }
@@ -698,6 +700,12 @@ body[data-page="custom-dex"] .custom-dex-card.is-active {
   }
 
   body.collector-collection-page :is(
+    .segmented-control,
+    .pill-group,
+    .promodex-status-filters,
+    .tp-view-mode
+  ) button,
+body.collector-collection-page :is(
     .segmented-control,
     .pill-group,
     .fossil-status-filters,

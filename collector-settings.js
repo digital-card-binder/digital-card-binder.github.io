@@ -997,13 +997,13 @@
     if (result !== "ok") throw new Error("위시카드 공개 설정을 저장하지 못했습니다.");
   }
 
-  const THEME_FAMILY = ["ar", "pokemon", "artist", "people", "trainerPokemon", "fossil", "world", "artThemes"];
+  const THEME_FAMILY = ["ar", "pokemon", "artist", "people", "trainerPokemon", "fossil", "promo", "world", "artThemes"];
 
   // 아트 테마 12개: 테마 도감 목록 안의 개별 공개 스위치. 하나라도 켜면 아트 테마 도감이 공개되고,
   // 꺼 둔 테마(hiddenGroups)는 공개 프로필에서 숨겨진다. 모두 끄면 비공개.
   const THEME_ROW_EMOJI = Object.freeze({
     eevee: "🦊", ar: "🎨", artist: "🖌️", trainerPokemon: "🤝", people: "🧑",
-    world: "🌏", fossil: "🦴", pokemon: "📚",
+    world: "🌏", fossil: "🦴", promo: "🎁", pokemon: "📚",
     sleeping: "😴", connected: "🧩", evolution: "🦋", night: "🌙", season: "🌸", color: "🌈",
     sunset: "🌇", reflections: "🪞", food: "🍜", street: "🏙️", work: "💼", cameo: "🎬", crying: "😭",
   });
