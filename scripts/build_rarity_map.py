@@ -11,6 +11,7 @@ from pathlib import Path
 official = json.load(open("data/rarity-official.json", encoding="utf-8"))["sets"]
 dogam = json.load(open("data/rarity-dogam-newsets.json", encoding="utf-8"))["sets"]
 printed = json.load(open("data/rarity-printed.json", encoding="utf-8"))["sets"]
+ruled = json.load(open("data/rarity-rule-assigned.json", encoding="utf-8"))["sets"]
 series = json.load(open("data/series.json", encoding="utf-8"))
 
 merged = {k: dict(v) for k, v in official.items()}
@@ -30,6 +31,14 @@ for code, by_num in printed.items():
         if cur is None or (cur == "N" and rarity in ("R", "C")):
             merged[code][n] = rarity
             printed_cards += 1
+
+ruled_cards = 0
+for code, by_num in ruled.items():
+    for n, rarity in by_num.items():
+        cur = merged.setdefault(code, {}).get(n)
+        if cur is None or cur == "N":
+            merged[code][n] = rarity
+            ruled_cards += 1
 
 cover, secret_blank = {}, Counter()
 for g in series:
@@ -54,6 +63,7 @@ Path("data/rarity-map.json").write_text(json.dumps(
 Path("data/audits/rarity-map-audit.json").write_text(json.dumps(
     {"dogamAddedCards": dogam_cards,
      "printedAddedCards": printed_cards,
+     "ruleAssignedCards": ruled_cards,
      "setsWithSecretCardsStillBlank": dict(secret_blank.most_common()),
      "coverageKnownOverTotal": cover}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(len(merged), sum(len(v) for v in merged.values()), dogam_cards, printed_cards, dict(secret_blank.most_common(12)))
