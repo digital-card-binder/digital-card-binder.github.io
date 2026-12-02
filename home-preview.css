@@ -1036,7 +1036,7 @@ body[data-page="dashboard"] .main-content {
 .home-hero {
   grid-template-columns: minmax(0, 1.03fr) minmax(390px, 0.97fr);
   grid-template-rows: auto auto;
-  min-height: 540px;
+  min-height: 0;
   gap: 12px 36px;
   border: 1px solid rgba(62, 146, 216, 0.2);
   border-top: 0;
@@ -1045,7 +1045,7 @@ body[data-page="dashboard"] .main-content {
     radial-gradient(circle at 78% 20%, rgba(47, 71, 232, 0.3), transparent 25%),
     radial-gradient(circle at 91% 34%, rgba(196, 44, 230, 0.2), transparent 22%),
     linear-gradient(132deg, #031a2e 0%, #062747 58%, #061d37 100%);
-  padding: 48px 34px 28px;
+  padding: 40px 34px 24px;
   box-shadow: 0 24px 70px rgba(0, 8, 22, 0.25);
 }
 
@@ -1083,9 +1083,12 @@ body[data-page="dashboard"] .main-content {
 }
 
 .home-hero-copy > p {
+  max-width: none;
   margin-top: 15px;
   color: #b7c6d9;
   font-size: 0.86rem;
+  word-break: keep-all;
+  text-wrap: pretty;
 }
 
 .home-search {
@@ -1430,6 +1433,12 @@ body[data-page="dashboard"] .site-footer {
   border-color: rgba(91, 158, 207, 0.22);
 }
 
+@media (min-width: 921px) {
+  body[data-page="dashboard"] .main-content {
+    padding-bottom: 28px;
+  }
+}
+
 .home-mobile-tabbar {
   display: none;
 }
@@ -1447,8 +1456,8 @@ body[data-page="dashboard"] .site-footer {
 @media (max-width: 920px) {
   .home-hero {
     grid-template-columns: minmax(0, 1fr) minmax(245px, 0.72fr);
-    min-height: 520px;
-    padding: 42px 28px 24px;
+    min-height: 0;
+    padding: 36px 28px 22px;
   }
 
   .home-feature-grid {
