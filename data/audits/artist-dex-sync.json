@@ -6,9 +6,9 @@
  "added": {},
  "heldCount": 1277,
  "heldByReason": {
-  "image-unavailable": 806,
-  "name-mismatch": 232,
-  "no-visual-match": 76,
+  "image-unavailable": 808,
+  "name-mismatch": 231,
+  "no-visual-match": 75,
   "no-korean-catalog-row": 138,
   "name-ambiguous": 24,
   "unknown-species": 1
@@ -168,11 +168,6 @@
   {
    "artist": "5ban Graphics",
    "tcgdexPath": "SV/SV3a/075.ts",
-   "reason": "no-visual-match"
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SV/SV3a/076.ts",
    "reason": "no-visual-match"
   },
   {
@@ -367,6 +362,16 @@
   {
    "artist": "5ban Graphics",
    "tcgdexPath": "S/SCD/128.ts",
+   "reason": "image-unavailable"
+  },
+  {
+   "artist": "5ban Graphics",
+   "tcgdexPath": "S/S8b/278.ts",
+   "reason": "image-unavailable"
+  },
+  {
+   "artist": "5ban Graphics",
+   "tcgdexPath": "S/S8b/281.ts",
    "reason": "image-unavailable"
   },
   {
@@ -1512,17 +1517,6 @@
    "artist": "Kagemaru Himeno",
    "tcgdexPath": "SV/SV-P/156.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "tcgdexPath": "SV/SV3/092.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    263
-   ],
-   "catalogNames": [
-    "직구리"
-   ]
   },
   {
    "artist": "Kagemaru Himeno",
@@ -10964,7 +10958,7 @@
    "artist": "Sanosuke Sakuma",
    "set": "S6H",
    "cardNumber": "090/070 HR",
-   "card": "의사",
+   "card": "피오니",
    "alsoCreditedTo": [
     "Hitoshi Ariga"
    ],
