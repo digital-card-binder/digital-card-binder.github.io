@@ -44,8 +44,8 @@
     ],
     "counts": {
       "total": 179,
-      "cardConfirmed": 125,
-      "unconfirmed": 54,
+      "cardConfirmed": 126,
+      "unconfirmed": 53,
       "byGeneration": {
         "1": 12,
         "2": 18,
@@ -2684,11 +2684,28 @@
       "role": "향전시티 체육관 관장 · 에스퍼타입",
       "affiliation": "향전시티",
       "region": "칼로스",
-      "image": "",
-      "imageLarge": "",
-      "cardExists": false,
-      "cardStatus": "unconfirmed",
-      "cards": [],
+      "image": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/PROMO/XYpromo_110.png?w=512",
+      "imageLarge": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/PROMO/XYpromo_110.png?w=512",
+      "cardExists": true,
+      "cardStatus": "confirmed",
+      "cards": [
+        {
+          "id": "kr-official-PR2015001110",
+          "name": "고지카",
+          "nameEn": "Olympia",
+          "set": "XY 프로모",
+          "setCode": "PR2015001",
+          "number": "110/XY-P",
+          "rarity": "PROMO",
+          "language": "ko",
+          "edition": "KR",
+          "solo": true,
+          "image": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/PROMO/XYpromo_110.png?w=512",
+          "imageLarge": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/PROMO/XYpromo_110.png?w=512",
+          "source": "https://pokemoncard.co.kr/cards/detail/PR2015001110",
+          "officialImageSource": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/PROMO/XYpromo_110.png?w=512"
+        }
+      ],
       "notes": ""
     },
     {
