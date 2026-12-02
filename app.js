@@ -267,6 +267,13 @@ async function quickCollect(record, node) {
   }
 }
 
+/* 카드 상세에 보여 줄 큰 이미지: 희귀도 보기는 그 희귀도 대표카드, 전체 보기는 직접 선택 > 등록 이미지 순서. */
+function dialogImageFor(record) {
+  const view = rarityRepresentative(record);
+  if (state.rarity !== "all") return view && !view.none ? view.imageUrl : NO_CARD_IMAGE;
+  return allViewPick(record)?.i || record.imageUrl || NO_CARD_IMAGE;
+}
+
 function isOwnedInView(record) {
   if (state.rarity === "all") return Boolean(record.owned);
   return rarityRepresentative(record)?.ownedHere === true;
@@ -766,9 +773,7 @@ function refreshAfterPick(record, { silent = false } = {}) {
   if (!silent) render();
   if (activeRecord === record && elements.dialog.open) {
     const view = rarityRepresentative(record);
-    if (state.rarity === "all") elements.dialogImage.src = allViewPick(record)?.i || record.imageUrl || NO_CARD_IMAGE;
-    else if (view && !view.none) elements.dialogImage.src = view.imageUrl;
-    else elements.dialogImage.src = NO_CARD_IMAGE;
+    elements.dialogImage.src = dialogImageFor(record);
     elements.dialogRarityCard.textContent = !view
       ? ""
       : view.none
@@ -827,7 +832,7 @@ function updateOwnedState(number, owned, imageUrl = "") {
   setSummary(state.data.meta);
 
   if (activeRecord === record && elements.dialog.open) {
-    elements.dialogImage.src = record.imageUrl;
+    elements.dialogImage.src = dialogImageFor(record);
     elements.dialogImageWrap.classList.toggle("is-missing", !record.owned);
     applyStatusBadge(elements.dialogStatus, record.owned);
   }

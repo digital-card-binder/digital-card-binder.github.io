@@ -54,6 +54,10 @@ test("대표카드 직접 선택(2단계): 전체 카드 목록·계정별 분�
   assert.match(app, /nationalAccount/);
   // 선택값은 별도 계정 문서(nationalPicks/main)에 저장하고 수집 문서(overrides)는 건드리지 않는다.
   assert.match(app, /nationalPicksStore/);
+  // 보유 체크로 상태가 바뀌어도 카드 상세 큰 이미지가 직접 선택한 카드를 유지해야 한다.
+  const ownedCode = app.slice(app.indexOf("function updateOwnedState"), app.indexOf("window.PokemonDexNationalView"));
+  assert.match(ownedCode, /dialogImageFor\(record\)/);
+  assert.doesNotMatch(ownedCode, /dialogImage\.src = record\.imageUrl/);
   const pickCode = app.slice(app.indexOf("async function commitPick"), app.indexOf("const savePick"));
   assert.doesNotMatch(pickCode, /setDoc|updateDoc|overrides/);
   const manager = read("firebase-collection-manager.js");
