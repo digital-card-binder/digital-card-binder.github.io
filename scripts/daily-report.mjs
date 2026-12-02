@@ -50,6 +50,19 @@ export function summarizeFailures(runs) {
   return { unresolved, recovered };
 }
 
+export function summarizeThemes(coverage) {
+  const summary = coverage.summary || {};
+  return {
+    gateStatus: coverage.incrementalGate?.status || "unknown",
+    masterSetCount: summary.masterSetCount ?? 0,
+    strictComplete: summary.strictCompleteSetCount ?? 0,
+    baselineRemaining: summary.baselineRemainingSetCount ?? 0,
+    incompleteCodes: coverage.incrementalGate?.incrementalIncompleteSetCodes || [],
+    queue: coverage.nextQueue || [],
+    reviewedCodes: new Set((coverage.sets || []).map((set) => String(set.code).toLowerCase())),
+  };
+}
+
 export function diffSeries(oldGroups, newGroups) {
   const before = new Map((oldGroups || []).map((g) => [g.code, g.cards.length]));
   const added = [];
@@ -87,7 +100,24 @@ export function renderReport(input) {
   }
   lines.push("");
 
-  lines.push("## 2. 자동화 오류");
+  lines.push("## 2. 테마 도감 검수 현황");
+  if (input.themes) {
+    const t = input.themes;
+    if (t.gateStatus !== "pass") attention.push(`테마 도감 신규 시리즈 검수 게이트 ${t.gateStatus}`);
+    lines.push(`- 신규 시리즈 검수 게이트: ${t.gateStatus === "pass" ? "통과" : `**${t.gateStatus}**`}`);
+    lines.push(`- 전체 ${t.masterSetCount}개 세트 중 검수 완료 ${t.strictComplete}개, 기존 세트 검수 대기 ${t.baselineRemaining}개`);
+    if (t.incompleteCodes.length) lines.push(`- 신규 세트 중 테마 검수가 끝나지 않은 세트: ${t.incompleteCodes.join(", ")} (도감에는 등록, 테마 반영은 대기)`);
+    for (const item of t.queue.slice(0, 5)) lines.push(`- 검수 대기 ${item.code} ${item.name} (${item.cardCount}장, ${item.status})`);
+    if (input.series?.added?.length) {
+      const waiting = input.series.added.filter((g) => !t.reviewedCodes.has(g.code.toLowerCase())).map((g) => g.code);
+      if (waiting.length) lines.push(`- 오늘 새로 들어온 시리즈 중 테마 검수 전: ${waiting.join(", ")}`);
+    }
+  } else {
+    lines.push("- 테마 검수 현황을 읽지 못해 건너뜀");
+  }
+  lines.push("");
+
+  lines.push("## 3. 자동화 오류");
   if (input.failures) {
     if (!input.failures.unresolved.length && !input.failures.recovered.length) lines.push("- 최근 24시간 실패한 자동화 없음");
     for (const f of input.failures.unresolved) {
@@ -100,14 +130,14 @@ export function renderReport(input) {
   }
   lines.push("");
 
-  lines.push("## 3. 사이트 접속 확인");
+  lines.push("## 4. 사이트 접속 확인");
   for (const page of input.pages) {
     if (!page.ok) attention.push(`${page.path} 접속 이상 (${page.status})`);
     lines.push(`- ${page.ok ? "정상" : "**이상**"} ${page.path} — ${page.status}${page.ms ? `, ${page.ms}ms` : ""}`);
   }
   lines.push("");
 
-  lines.push("## 4. 최근 24시간 반영 내역");
+  lines.push("## 5. 최근 24시간 반영 내역");
   if (input.commits?.length) for (const commit of input.commits.slice(0, 15)) lines.push(`- ${commit}`);
   else lines.push("- 반영된 변경 없음");
   if (input.commits?.length > 15) lines.push(`- 외 ${input.commits.length - 15}건`);
@@ -152,6 +182,12 @@ async function main() {
     input.watch = JSON.parse(readFileSync("data/update-watch.json", "utf8"));
   } catch {
     input.watch = null;
+  }
+
+  try {
+    input.themes = summarizeThemes(JSON.parse(readFileSync("data/audits/theme-series-coverage.json", "utf8")));
+  } catch {
+    input.themes = null;
   }
 
   let baseSha = "";

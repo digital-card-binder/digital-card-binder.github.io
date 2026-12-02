@@ -17,6 +17,12 @@ on:
       - 'scripts/build-related-dex-index.mjs'
       - 'scripts/build-dashboard-catalog-summary.mjs'
       - 'scripts/audit-theme-series-coverage.mjs'
+      - 'scripts/build-art-themes-lite.mjs'
+      - 'scripts/build-catalog-lite.mjs'
+      - 'scripts/sync-og-tags.mjs'
+      - 'scripts/audit-series-inventory.mjs'
+      - 'scripts/audit-master-card-db.mjs'
+      - 'scripts/audit-m6a-downstream-sync.mjs'
       - 'scripts/sync-site-shell.mjs'
       - 'scripts/sync-site-versions.mjs'
       - 'package.json'
@@ -55,20 +61,15 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            npm run theme-audit:sync
-            npm run related-dex:sync
-            npm run search-index:sync
-            npm run dashboard-summary:sync
-            npm run catalog-metrics:sync
-            npm run shell:sync
-            npm run versions:sync
+            # 새 시리즈가 들어오면 검색 색인·경량 사본·요약·감사 파일·공유 태그를 한 번에 다시 만든다.
+            npm run site:prepare
 
-            if [ -z "$(git status --porcelain --untracked-files=all -- data/audits/theme-series-coverage.json data/card-related-dex-index.json data/pokemon-search-index.json data/dashboard-catalog-summary.json core/catalog/catalog-service.js collector-nav.js custom-loader.js print.js pwa.js manifest.webmanifest site-version.json ./*.html)" ]; then
+            if [ -z "$(git status --porcelain --untracked-files=all)" ]; then
               echo "Catalog metrics and site versions already synchronized"
               exit 0
             fi
 
-            git add data/audits/theme-series-coverage.json data/card-related-dex-index.json data/pokemon-search-index.json data/dashboard-catalog-summary.json core/catalog/catalog-service.js collector-nav.js custom-loader.js print.js pwa.js manifest.webmanifest site-version.json ./*.html
+            git add -A
             git commit -m "Sync catalog metrics and site asset versions"
 
             if git push origin HEAD:main; then

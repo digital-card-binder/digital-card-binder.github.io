@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { diffSeries, kstDate, renderReport, summarizeFailures } from "../scripts/daily-report.mjs";
+import { diffSeries, kstDate, renderReport, summarizeFailures, summarizeThemes } from "../scripts/daily-report.mjs";
 
 const run = (name, conclusion, at, url = `https://x/${name}/${at}`) => ({ name, conclusion, status: "completed", created_at: at, html_url: url });
 const pages = [{ path: "/", ok: true, status: 200, ms: 120 }];
@@ -36,4 +36,21 @@ test("workflow runs at 22:00 KST with issue + read-only permissions", () => {
   assert.match(yml, /issues: write/);
   assert.doesNotMatch(yml, /contents: write/);
   assert.match(yml, /fetch-depth: 0/);
+});
+
+test("theme review status lists pending sets and flags a failing gate", () => {
+  const coverage = { summary: { masterSetCount: 10, strictCompleteSetCount: 4, baselineRemainingSetCount: 5 }, incrementalGate: { status: "fail", incrementalIncompleteSetCodes: ["MEZ"] }, nextQueue: [{ code: "MEZ", name: "테스트", cardCount: 21, status: "unregistered" }], sets: [{ code: "s1W" }] };
+  const themes = summarizeThemes(coverage);
+  const report = renderReport({ date: "2026-12-02", pages, watch: { status: "clear" }, series: { added: [{ code: "NEW1", cards: 3 }], grown: [] }, themes, failures: { unresolved: [], recovered: [] }, commits: [] });
+  assert.match(report.body, /## 2\. 테마 도감 검수 현황/);
+  assert.match(report.body, /검수 대기 MEZ 테스트/);
+  assert.match(report.body, /테마 검수 전: NEW1/);
+  assert.match(report.title, /주의 1건/);
+});
+
+test("site sync workflow regenerates everything through site:prepare", () => {
+  const yml = readFileSync(new URL("../.github/workflows/sync-site-versions.yml", import.meta.url), "utf8");
+  assert.match(yml, /npm run site:prepare/);
+  assert.match(yml, /build-art-themes-lite\.mjs/);
+  assert.match(yml, /build-catalog-lite\.mjs/);
 });
