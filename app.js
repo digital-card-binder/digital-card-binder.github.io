@@ -529,6 +529,15 @@ function renderPickSection(record) {
   const inRarityView = state.rarity !== "all" && Boolean(view || state.rarityIndex);
   elements.pickSection.hidden = true;
   elements.pickNote.hidden = true;
+  elements.pickOpen.textContent = "대표카드 바꾸기";
+  if (state.rarity === "all") {
+    /* 전체 보기: 선택 없이 이 포켓몬의 다른 희귀도 카드를 둘러본다. */
+    elements.pickSection.hidden = false;
+    elements.pickOpen.parentElement.hidden = false;
+    elements.pickReset.hidden = true;
+    elements.pickOpen.textContent = "다른 희귀도 카드 보기";
+    return;
+  }
   if (!inRarityView || (account.uid && !account.canPick)) return;
   elements.pickSection.hidden = false;
   const ownedHere =
@@ -559,6 +568,7 @@ async function openPickPanel() {
   const record = activeRecord;
   if (!record) return;
   elements.pickPanel.hidden = false;
+  elements.pickPanel.scrollIntoView({ block: "nearest", behavior: "smooth" });
   elements.pickGrid.textContent = "카드를 불러오는 중…";
   let data;
   try {
@@ -581,7 +591,8 @@ async function openPickPanel() {
   const tabs = [state.rarity, "all", ...keys.filter((key) => key !== state.rarity)].filter(
     (key, index, list) => (key === "all" || counts.has(key)) && list.indexOf(key) === index,
   );
-  const current = readPicks()[pickId(record)]?.c || rarityRepresentative(record)?.cardCode || "";
+  const current =
+    state.rarity === "all" ? "" : readPicks()[pickId(record)]?.c || rarityRepresentative(record)?.cardCode || "";
   const paint = (tab) => {
     elements.pickTabs.replaceChildren(
       ...tabs.map((key) => {
@@ -611,9 +622,14 @@ async function openPickPanel() {
       const caption = document.createElement("span");
       caption.textContent = `${rarityLabel(rarity)} · ${setTitle}`;
       button.append(thumb, caption);
-      button.addEventListener("click", () =>
-        savePick(record, { c: code, i: pickedImage(image, data.imageBase), n: name, r: rarity, s: setTitle }),
-      );
+      button.addEventListener("click", () => {
+        if (state.rarity === "all") {
+          elements.dialogImage.src = pickedImage(image, data.imageBase);
+          for (const item of elements.pickGrid.children) item.classList.toggle("is-current", item === button);
+          return;
+        }
+        savePick(record, { c: code, i: pickedImage(image, data.imageBase), n: name, r: rarity, s: setTitle });
+      });
       fragment.append(button);
     }
     elements.pickGrid.replaceChildren(fragment);
