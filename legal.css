@@ -4,8 +4,10 @@
 
 .site-footer-main {
   display: grid;
-  max-width: 760px;
+  max-width: 980px;
   gap: 7px;
+  text-wrap: pretty;
+  word-break: keep-all;
 }
 
 .site-footer-links {
