@@ -13,6 +13,7 @@ const navigation = Object.freeze([
   { href: "./national.html", page: "national.html", title: "전국도감", catalogId: "national" },
   { href: "./series.html", page: "series.html", title: "시리즈 도감", catalogId: "series" },
   { href: "./packs.html", page: "packs.html", title: "팩 전종수집", catalogId: "pack" },
+  { href: "./custom.html", page: "custom.html", icon: "binder", title: "나만의 도감", subtitle: "직접 만드는 도감" },
   { href: "./theme.html", page: "theme.html", title: "테마 도감", subtitle: "레어리티·작가·인물·무드·스토리 테마" },
   { section: "테마도감 바로가기" },
   { href: "./ar.html", page: "ar.html", title: "레어리티도감", catalogId: "ar" },
@@ -22,7 +23,6 @@ const navigation = Object.freeze([
   { href: "./trainer-pokemon.html", page: "trainer-pokemon.html", title: "트레이너 × 포켓몬", catalogId: "trainerPokemon" },
   { href: "./fossil.html", page: "fossil.html", title: "화석 도감", catalogId: "fossil" },
   { href: "./world.html", page: "world.html", title: "월드탐험도감", catalogId: "world" },
-  { href: "./custom.html", page: "custom.html", icon: "binder", title: "나만의 도감", subtitle: "직접 만드는 도감" },
   { href: "./collectors.html", page: "collectors.html", icon: "community", title: "커뮤니티", subtitle: "공개 컬렉션", standalone: true },
 ]);
 

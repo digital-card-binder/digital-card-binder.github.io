@@ -9,6 +9,8 @@
   const search = document.querySelector("#wish-search");
   const dexSelect = document.querySelector("#wish-dex");
   const sortSelect = document.querySelector("#wish-sort");
+  const ownSelect = document.querySelector("#wish-own");
+  const detail = document.querySelector("#wish-detail");
   if (!wishlist || !grid || !stateBox) return;
 
   function setState(title, body, action) {
@@ -160,6 +162,111 @@
     }
   }
 
+  // ---- 카드 상세 (좌우 이동) ----
+  let shownList = [];
+  let detailIndex = -1;
+
+  function renderDetail() {
+    if (!detail) return;
+    if (!shownList.length) return detail.close();
+    detailIndex = Math.max(0, Math.min(detailIndex, shownList.length - 1));
+    const item = shownList[detailIndex];
+    const state = ownedState(item);
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "wish-detail-close";
+    close.setAttribute("aria-label", "닫기");
+    close.textContent = "×";
+    close.addEventListener("click", () => detail.close());
+
+    const stage = document.createElement("div");
+    stage.className = "wish-detail-stage";
+    const prev = document.createElement("button");
+    prev.type = "button";
+    prev.className = "wish-detail-arrow is-prev";
+    prev.setAttribute("aria-label", "이전 카드");
+    prev.textContent = "‹";
+    prev.disabled = detailIndex <= 0;
+    prev.addEventListener("click", () => moveDetail(-1));
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "wish-detail-arrow is-next";
+    next.setAttribute("aria-label", "다음 카드");
+    next.textContent = "›";
+    next.disabled = detailIndex >= shownList.length - 1;
+    next.addEventListener("click", () => moveDetail(1));
+    const figure = document.createElement("div");
+    figure.className = "wish-detail-image";
+    if (item.i) {
+      const image = document.createElement("img");
+      image.src = item.i;
+      image.alt = item.n;
+      image.decoding = "async";
+      image.addEventListener("error", () => figure.classList.add("is-broken"), { once: true });
+      figure.append(image);
+    }
+    stage.append(prev, figure, next);
+
+    const info = document.createElement("div");
+    info.className = "wish-detail-info";
+    const title = document.createElement("strong");
+    title.textContent = item.n;
+    const tag = document.createElement("span");
+    tag.textContent = [item.t, dexOf(item)].filter(Boolean).join(" · ");
+    info.append(title, tag);
+    if (state) {
+      const badge = document.createElement("span");
+      badge.className = `wish-own-badge is-${state}`;
+      badge.textContent = state === "owned" ? "보유" : "미보유";
+      info.append(badge);
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "wish-detail-foot";
+    const count = document.createElement("span");
+    count.textContent = `${detailIndex + 1} / ${shownList.length}`;
+    const link = document.createElement("a");
+    link.className = "wish-action";
+    link.href = item.p || "./";
+    link.textContent = "도감에서 보기";
+    foot.append(count, link);
+
+    detail.replaceChildren(close, stage, info, foot);
+  }
+
+  function openDetail(index) {
+    if (!detail || index < 0) return;
+    detailIndex = index;
+    renderDetail();
+    if (!detail.open) detail.showModal();
+  }
+
+  function moveDetail(step) {
+    const target = detailIndex + step;
+    if (target < 0 || target >= shownList.length) return;
+    detailIndex = target;
+    renderDetail();
+  }
+
+  if (detail) {
+    detail.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") { event.preventDefault(); moveDetail(-1); }
+      else if (event.key === "ArrowRight") { event.preventDefault(); moveDetail(1); }
+    });
+    // 바깥(어두운 배경) 눌러 닫기
+    detail.addEventListener("click", (event) => { if (event.target === detail) detail.close(); });
+    // 좌우로 밀어 이동
+    let touchX = null;
+    detail.addEventListener("touchstart", (event) => { touchX = event.touches[0]?.clientX ?? null; }, { passive: true });
+    detail.addEventListener("touchend", (event) => {
+      if (touchX === null) return;
+      const delta = (event.changedTouches[0]?.clientX ?? touchX) - touchX;
+      touchX = null;
+      if (Math.abs(delta) > 50) moveDetail(delta < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
   function cardElement(item) {
     const article = document.createElement("article");
     article.className = "wish-card";
@@ -167,7 +274,14 @@
     const open = document.createElement("a");
     open.className = "wish-card-link";
     open.href = item.p || "./";
-    open.setAttribute("aria-label", `${item.n} 도감에서 보기`);
+    open.setAttribute("aria-label", `${item.n} 상세 보기`);
+    open.addEventListener("click", (event) => {
+      // 새 탭 열기 등 보조 키 동작은 그대로 두고, 일반 클릭만 상세 화면으로 연다.
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!detail || typeof detail.showModal !== "function") return;
+      event.preventDefault();
+      openDetail(shownList.indexOf(item));
+    });
 
     const imageWrap = document.createElement("span");
     imageWrap.className = "wish-card-image";
@@ -283,24 +397,37 @@
     const query = String(search?.value || "").trim().toLocaleLowerCase("ko-KR");
     syncDexOptions(items);
     const dex = dexSelect?.value || "";
+    const own = ownSelect?.value || "";
     const shown = sortItems(
       items.filter((item) =>
         (!dex || dexOf(item) === dex) &&
+        (!own || ownedState(item) === own) &&
         (!query || `${item.n} ${item.t}`.toLocaleLowerCase("ko-KR").includes(query)),
       ),
     );
-    if (!shown.length) return setState("조건에 맞는 카드가 없어요.", "검색어나 도감 필터를 바꿔 보세요.");
+    shownList = shown;
+    if (!shown.length) {
+      if (detail?.open) detail.close();
+      return setState(
+        "조건에 맞는 카드가 없어요.",
+        own
+          ? "보유 여부는 시리즈·포켓몬·레어리티·작가·트레이너·화석·월드·아트 테마 도감에서 담은 카드만 알 수 있어요."
+          : "검색어나 도감 필터를 바꿔 보세요.",
+      );
+    }
 
     stateBox.hidden = true;
     grid.hidden = false;
     grid.replaceChildren(...shown.map(cardElement));
     ensureOwnership(items);
+    if (detail?.open) renderDetail();
   }
 
   wishlist.subscribe(render);
   search?.addEventListener("input", render);
   dexSelect?.addEventListener("change", render);
   sortSelect?.addEventListener("change", render);
+  ownSelect?.addEventListener("change", render);
 
   // 모바일 열 수 전환: 2 → 3 → 4열. 이 기기에만 저장한다.
   const columnsButton = document.querySelector("#wish-columns");

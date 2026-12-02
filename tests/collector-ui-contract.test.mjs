@@ -597,6 +597,7 @@ test("navigation uses Korean main and theme groups with standalone custom and co
     'page: "national.html"',
     'page: "series.html"',
     'page: "packs.html"',
+    'page: "custom.html"',
     'page: "theme.html"',
     'section: "테마도감 바로가기"',
     'page: "ar.html"',
@@ -606,7 +607,6 @@ test("navigation uses Korean main and theme groups with standalone custom and co
     'page: "trainer-pokemon.html"',
     'page: "fossil.html"',
     'page: "world.html"',
-    'page: "custom.html"',
     'page: "collectors.html"',
   ].map((token) => menuLayout.indexOf(token));
   assert.ok(order.every((index) => index >= 0));
