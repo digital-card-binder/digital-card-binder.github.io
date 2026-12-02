@@ -188,8 +188,8 @@ function makePeopleStatus(person, longLabel = false) {
       ? "한국어판 단독 카드"
       : "이미지 연결"
     : longLabel
-      ? "카드 추가 확인"
-      : "이미지 없음";
+      ? "단독카드없음"
+      : "단독카드없음";
   return status;
 }
 
@@ -453,7 +453,7 @@ function openPeopleDialog(person) {
     cardStatusHost.className = `people-card-status ${person.cardExists ? "is-confirmed" : "is-unconfirmed"}`;
     cardStatusHost.textContent = person.cardExists
       ? "한국어판 단독 카드"
-      : "카드 추가 확인 필요";
+      : "단독카드없음";
   }
 
   setPeopleText("people-dialog-name-ko", person.nameKo);
@@ -465,7 +465,7 @@ function openPeopleDialog(person) {
     "people-dialog-representative",
     person.cards[0]
       ? `${person.cards[0].name} · ${person.cards[0].set} ${person.cards[0].number}`
-      : "대표 카드 추가 확인 필요",
+      : "단독카드없음",
   );
   renderDialogCardList(person);
   updateDialogOwnedState(person);
