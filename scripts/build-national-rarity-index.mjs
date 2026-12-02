@@ -45,11 +45,12 @@ function occurrences(haystack, needle) {
 }
 
 async function generate() {
-  const [search, rarityMap, series, legacy] = await Promise.all([
+  const [search, rarityMap, series, legacy, imageOverrides] = await Promise.all([
     readJson("data/pokemon-search-index.json"),
     readJson("data/rarity-map.json"),
     readJson("data/series.json"),
     readJson("data/series-legacy.json").catch(() => []),
+    readJson("data/series-image-overrides.json").catch(() => ({ sets: {} })),
   ]);
 
   const release = new Map();
@@ -100,7 +101,10 @@ async function generate() {
   search.groups.forEach(([setCode, cardSetTitle, , , cards], groupIndex) => {
     const date = release.get(normSet(setCode)) || "";
     for (const entry of cards) {
-      const [code, name, pokemonName, image, , , , , , rawRarity] = entry;
+      const [code, name, pokemonName, searchImage, , , , , , rawRarity] = entry;
+      // 시리즈 도감과 같은 검증된 한국 공식 이미지 우선(series-image-overrides.json)
+      const overrides = imageOverrides?.sets?.[clean(setCode).toLowerCase()] || {};
+      const image = clean(overrides[code] || overrides[clean(code).toLowerCase()]) || searchImage;
       const own = clean(rawRarity);
       const rarity = KNOWN.has(own)
         ? own
