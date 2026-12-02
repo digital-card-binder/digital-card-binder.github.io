@@ -130,16 +130,19 @@
     for (const catalogItem of result.catalog.items) {
       const owned = ownedKeys.has(catalogItem.key);
       const groupName = String(catalogItem.groupName || "").replace(/\s*\(\s*\d+\s*장\s*\)\s*$/, "").trim();
+      const groupCode = String(catalogItem.groupCode || "").trim();
       for (const image of catalogItem.images || []) {
         const urls = [image, cdn?.resolve?.(image)];
         for (const url of urls) {
           for (const key of imageKeys(url)) {
             // 같은 이미지가 여러 묶음에 있으면 하나라도 보유로 표시된 경우를 보유로 본다.
-            const previous = map.get(key) || { owned: false, groups: [] };
-            const groups = groupName && !previous.groups.includes(groupName)
-              ? [...previous.groups, groupName]
-              : previous.groups;
-            map.set(key, { owned: previous.owned || owned, groups });
+            const previous = map.get(key) || { owned: false, groups: [], codes: [] };
+            const known = groupName && !previous.groups.includes(groupName);
+            map.set(key, {
+              owned: previous.owned || owned,
+              groups: known ? [...previous.groups, groupName] : previous.groups,
+              codes: known ? [...previous.codes, groupCode] : previous.codes,
+            });
           }
         }
       }
@@ -159,6 +162,20 @@
   function ownedState(item) {
     const entry = ownershipEntry(item);
     return entry ? (entry.owned ? "owned" : "missing") : null;
+  }
+
+  // 담은 카드가 속한 시리즈·분류 화면으로 바로 가는 주소. 확인할 수 없으면 담았던 페이지로 보낸다.
+  function targetHref(item) {
+    const entry = ownershipEntry(item);
+    const collectionId = collectionOf(item);
+    const code = entry?.codes?.[0] || "";
+    const name = entry?.groups?.[0] || "";
+    const enc = encodeURIComponent;
+    if (collectionId === "series" && code) return `./series.html?group=${enc(code)}`;
+    if (collectionId === "artThemes" && code) return `./art-themes.html?theme=${enc(code)}`;
+    if (collectionId === "fossil" && code) return `./fossil.html?set=${enc(code)}`;
+    if (collectionId === "artist" && name) return `./artists.html?artist=${enc(name)}`;
+    return item.p || "./";
   }
 
   // 도감 카탈로그에서 확인된 시리즈·분류 이름 (확인되지 않으면 빈 목록)
@@ -317,7 +334,7 @@
     count.textContent = `${detailIndex + 1} / ${shownList.length}`;
     const link = document.createElement("a");
     link.className = "wish-action";
-    link.href = item.p || "./";
+    link.href = targetHref(item);
     link.textContent = "도감에서 보기";
     const drop = document.createElement("button");
     drop.type = "button";
@@ -379,7 +396,7 @@
 
     const open = document.createElement("a");
     open.className = "wish-card-link";
-    open.href = item.p || "./";
+    open.href = targetHref(item);
     open.setAttribute("aria-label", `${item.n} 상세 보기`);
     open.addEventListener("click", (event) => {
       // 새 탭 열기 등 보조 키 동작은 그대로 두고, 일반 클릭만 상세 화면으로 연다.

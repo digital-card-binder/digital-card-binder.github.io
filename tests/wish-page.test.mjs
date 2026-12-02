@@ -65,9 +65,9 @@ async function boot({ storage = {} } = {}) {
     setVisibility: async () => "ok",
   };
   const catalog = { items: [
-    { key: "c1", groupName: "sv1 시리즈A (100장)", images: ["https://x.dev/data/wmimages/SV/A/A_001.png"] },
-    { key: "c2", groupName: "sv1 시리즈A (100장)", images: ["https://x.dev/data/wmimages/SV/A/A_002.png"] },
-    { key: "c3", groupName: "sv2 시리즈B", images: ["https://x.dev/data/wmimages/SV/A/A_003.png"] },
+    { key: "c1", groupName: "sv1 시리즈A (100장)", groupCode: "sv1", images: ["https://x.dev/data/wmimages/SV/A/A_001.png"] },
+    { key: "c2", groupName: "sv1 시리즈A (100장)", groupCode: "sv1", images: ["https://x.dev/data/wmimages/SV/A/A_002.png"] },
+    { key: "c3", groupName: "sv2 시리즈B", groupCode: "sv2", images: ["https://x.dev/data/wmimages/SV/A/A_003.png"] },
   ] };
   const store = { ...storage };
   const window = {
@@ -99,6 +99,12 @@ test("wish page: owned/missing badges and series names come from the dex catalog
   const series = page.cards().map((card) => card.byClass("wish-card-series")[0]?.textContent || "-");
   assert.deepEqual(series, ["sv1 시리즈A", "sv1 시리즈A", "sv2 시리즈B", "-"], "장수 표기는 빼고 보여 준다");
   assert.equal(page.cards()[0].byClass("wish-card-dex")[0].textContent, "시리즈");
+});
+
+test("wish page: card links go to the exact series, falling back to the saved page", async () => {
+  const page = await boot();
+  const hrefs = page.cards().map((card) => card.byClass("wish-card-link")[0].href);
+  assert.deepEqual(hrefs, ["./series.html?group=sv1", "./series.html?group=sv1", "./series.html?group=sv2", "./national.html"]);
 });
 
 test("wish page: ownership filter keeps only confirmed cards", async () => {
@@ -168,6 +174,8 @@ test("wish page contract: markup, shared storage and exact-key removal", () => {
   const html = read("wish.html");
   for (const id of ["wish-own", "wish-columns", "wish-detail", "wish-clean"]) assert.ok(html.includes(`id="${id}"`), id);
   const list = read("core/wish/wishlist.js");
+  assert.match(list, /readCollectionSnapshot/, "분할 저장된(overrideShards) 보유 기록까지 읽어야 한다");
+  assert.match(read("collector-collection-registry.js"), /groupCode: cleanString\(group\.code/);
   assert.match(list, /async function removeKey\(key\)/);
   assert.match(list, /if \(!state\.items\.has\(key\)\) return "missing";/, "없는 키는 새로 담지 않는다");
   const css = read("wish.css");

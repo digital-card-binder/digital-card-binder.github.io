@@ -277,9 +277,12 @@
     if (state.status !== "ready" || !firebase || !documentId) return null;
     try {
       const config = window.POKEMON_DEX_FIREBASE || {};
-      const snapshot = await firebase.firestoreModule.getDoc(
-        firebase.firestoreModule.doc(firebase.db, "users", state.uid, config.userCollection || "collections", documentId),
-      );
+      const reference = firebase.firestoreModule.doc(firebase.db, "users", state.uid, config.userCollection || "collections", documentId);
+      // 시리즈·레어리티 도감은 보유 기록이 하위 분할 문서(overrideShards)에 나뉘어 저장되므로 함께 읽어 합친다.
+      const account = window.DigitalCardBinder?.firebaseAccount;
+      const snapshot = account?.readCollectionSnapshot
+        ? await account.readCollectionSnapshot(firebase.firestoreModule, reference)
+        : await firebase.firestoreModule.getDoc(reference);
       return snapshot.exists() ? snapshot.data() || {} : {};
     } catch (error) {
       console.warn("도감 보유 기록을 읽지 못했습니다.", error);
