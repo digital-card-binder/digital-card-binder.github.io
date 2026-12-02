@@ -105,7 +105,69 @@
       uid: currentUser?.uid || "",
       canPick: Boolean(currentUser?.uid) && !sharedViewActive,
     });
+    publishNationalPicksStore();
     window.dispatchEvent(new CustomEvent("pokemon-dex:national-account"));
+  }
+
+  /* 대표카드 직접 선택 저장소: users/{uid}/nationalPicks/main (도감 수집 문서와 완전히 분리) */
+  function cleanPick(value) {
+    if (!value || typeof value !== "object") return null;
+    const text = (item, limit) => String(item ?? "").slice(0, limit);
+    const image = text(value.i, 300);
+    if (!image) return null;
+    return { c: text(value.c, 80), i: image, n: text(value.n, 80), r: text(value.r, 20), s: text(value.s, 80) };
+  }
+
+  function nationalPicksRef() {
+    return firebase.firestoreModule.doc(firebase.db, "users", currentUser.uid, "nationalPicks", "main");
+  }
+
+  function nationalPicksReady() {
+    return Boolean(firebase && currentUser?.uid && !sharedViewActive);
+  }
+
+  async function loadNationalPicks() {
+    if (!nationalPicksReady()) return {};
+    const snapshot = await firebase.firestoreModule.getDoc(nationalPicksRef());
+    const picks = snapshot.exists() ? snapshot.data()?.picks : null;
+    const result = {};
+    for (const [key, value] of Object.entries(picks && typeof picks === "object" ? picks : {})) {
+      const pick = cleanPick(value);
+      if (pick) result[key] = pick;
+    }
+    return result;
+  }
+
+  async function writeNationalPick(id, pick) {
+    if (!nationalPicksReady() || !/^[A-Za-z0-9_]{1,40}$/.test(String(id))) {
+      throw new Error("대표카드 선택을 저장할 수 없는 상태입니다.");
+    }
+    const { setDoc, updateDoc, deleteField, serverTimestamp } = firebase.firestoreModule;
+    const clean = pick ? cleanPick(pick) : null;
+    if (clean) {
+      await setDoc(
+        nationalPicksRef(),
+        { schemaVersion: 1, picks: { [id]: clean }, updatedAt: serverTimestamp() },
+        { merge: true },
+      );
+      return;
+    }
+    try {
+      await updateDoc(nationalPicksRef(), {
+        [`picks.${id}`]: deleteField(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      if (error?.code !== "not-found") throw error;
+    }
+  }
+
+  function publishNationalPicksStore() {
+    const root = (window.DigitalCardBinder = window.DigitalCardBinder || {});
+    root.nationalPicksStore = Object.freeze({
+      load: loadNationalPicks,
+      write: writeNationalPick,
+    });
   }
 
   function canEdit() {

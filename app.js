@@ -98,48 +98,67 @@ function decodeRarityImage(source) {
     : value;
 }
 
-/* 대표카드 직접 선택: 로그인 계정별로 이 브라우저에만 저장한다(수집 데이터와는 완전히 분리). */
-let picksCache = null;
-let picksCacheKey = "";
+/* 대표카드 직접 선택: 계정(Firestore users/{uid}/nationalPicks/main)에 저장해 기기가 바뀌어도 같다.
+   수집 데이터와는 별도 문서이고, localStorage는 첫 화면을 빨리 그리기 위한 캐시일 뿐이다. */
+let picksMap = {};
+let picksUid = "";
 
 function nationalAccount() {
   return window.DigitalCardBinder?.nationalAccount || { uid: "", canPick: false };
 }
 
-function picksStorageKey() {
+function picksCacheKey() {
+  return `${PICKS_PREFIX}${picksUid}`;
+}
+
+function cachePicks() {
+  if (!picksUid) return;
+  try {
+    localStorage.setItem(picksCacheKey(), JSON.stringify(picksMap));
+  } catch {
+    /* 캐시 실패는 무시한다. */
+  }
+}
+
+function hydratePicks() {
   const { uid, canPick } = nationalAccount();
-  return uid && canPick ? `${PICKS_PREFIX}${uid}` : "";
+  if (!uid || !canPick) {
+    picksMap = {};
+    picksUid = "";
+    return;
+  }
+  if (picksUid === uid) return;
+  picksUid = uid;
+  try {
+    const cached = JSON.parse(localStorage.getItem(picksCacheKey()) || "{}");
+    picksMap = cached && typeof cached === "object" && !Array.isArray(cached) ? cached : {};
+  } catch {
+    picksMap = {};
+  }
+  void syncPicksFromAccount(uid);
+}
+
+async function syncPicksFromAccount(uid) {
+  const store = window.DigitalCardBinder?.nationalPicksStore;
+  if (!store) return;
+  try {
+    const remote = await store.load();
+    if (picksUid !== uid) return;
+    picksMap = remote;
+    cachePicks();
+    if (state.rarity !== "all" && state.data) render();
+    if (activeRecord && elements.dialog.open) refreshAfterPick(activeRecord, { silent: true });
+  } catch (error) {
+    console.warn("대표카드 선택을 불러오지 못했습니다.", error);
+  }
 }
 
 function readPicks() {
-  const key = picksStorageKey();
-  if (!key) return {};
-  if (picksCache && picksCacheKey === key) return picksCache;
-  try {
-    const parsed = JSON.parse(localStorage.getItem(key) || "{}");
-    picksCache = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-  } catch {
-    picksCache = {};
-  }
-  picksCacheKey = key;
-  return picksCache;
+  return picksMap;
 }
 
-function writePicks(picks) {
-  const key = picksStorageKey();
-  if (!key) return false;
-  try {
-    localStorage.setItem(key, JSON.stringify(picks));
-    picksCache = picks;
-    picksCacheKey = key;
-    return true;
-  } catch (error) {
-    console.warn("대표카드 선택을 저장하지 못했습니다.", error);
-    return false;
-  }
-}
-
-const pickId = (record) => `${record.number}|${rarityKey(state.rarity)}`;
+const pickId = (record) =>
+  `${record.number}_${rarityKey(state.rarity).replace(/[^A-Z0-9]+/g, "_")}`;
 
 function rarityRepresentative(record) {
   if (state.rarity === "all" || !state.rarityIndex) return null;
@@ -606,22 +625,34 @@ async function openPickPanel() {
   paint(counts.has(state.rarity) ? state.rarity : "all");
 }
 
-function savePick(record, pick) {
-  const picks = { ...readPicks(), [pickId(record)]: pick };
-  if (!writePicks(picks)) return;
+async function commitPick(record, pick) {
+  const id = pickId(record);
+  const previous = picksMap[id];
+  picksMap = { ...picksMap };
+  if (pick) picksMap[id] = pick;
+  else delete picksMap[id];
+  cachePicks();
   elements.pickPanel.hidden = true;
   refreshAfterPick(record);
+  try {
+    await window.DigitalCardBinder.nationalPicksStore.write(id, pick);
+  } catch (error) {
+    console.warn("대표카드 선택을 계정에 저장하지 못했습니다.", error);
+    picksMap = { ...picksMap };
+    if (previous) picksMap[id] = previous;
+    else delete picksMap[id];
+    cachePicks();
+    refreshAfterPick(record);
+    elements.pickNote.textContent = "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    elements.pickNote.hidden = false;
+  }
 }
 
-function resetPick(record) {
-  const picks = { ...readPicks() };
-  delete picks[pickId(record)];
-  if (!writePicks(picks)) return;
-  refreshAfterPick(record);
-}
+const savePick = (record, pick) => commitPick(record, pick);
+const resetPick = (record) => commitPick(record, null);
 
-function refreshAfterPick(record) {
-  render();
+function refreshAfterPick(record, { silent = false } = {}) {
+  if (!silent) render();
   if (activeRecord === record && elements.dialog.open) {
     const view = rarityRepresentative(record);
     if (view && !view.none) elements.dialogImage.src = view.imageUrl;
@@ -731,7 +762,7 @@ function bindEvents() {
     if (activeRecord) resetPick(activeRecord);
   });
   window.addEventListener("pokemon-dex:national-account", () => {
-    picksCache = null;
+    hydratePicks();
     if (state.rarity !== "all" && state.data) render();
   });
 
@@ -811,6 +842,7 @@ async function init() {
       console.warn("희귀도 대표카드 인덱스를 불러오지 못했습니다.", rarityError);
     }
     setSummary(state.data.meta);
+    hydratePicks();
     createRarityFilters();
     createGenerationFilters(state.data.generations);
     bindEvents();

@@ -52,8 +52,13 @@ test("대표카드 직접 선택(2단계): 전체 카드 목록·계정별 분�
   const app = read("app.js");
   assert.match(app, /dcb:national-picks:v1:/);
   assert.match(app, /nationalAccount/);
-  // 선택값은 localStorage에만 저장하고 Firestore 수집 문서에는 쓰지 않는다.
-  const pickCode = app.slice(app.indexOf("function writePicks"), app.indexOf("const pickId"));
+  // 선택값은 별도 계정 문서(nationalPicks/main)에 저장하고 수집 문서(overrides)는 건드리지 않는다.
+  assert.match(app, /nationalPicksStore/);
+  const pickCode = app.slice(app.indexOf("async function commitPick"), app.indexOf("const savePick"));
   assert.doesNotMatch(pickCode, /setDoc|updateDoc|overrides/);
+  const manager = read("firebase-collection-manager.js");
+  assert.match(manager, /"nationalPicks", "main"/);
+  const rules = read("firestore.rules");
+  assert.match(rules, /users\/\{userId\}\/nationalPicks\/\{docId\}/);
   assert.match(read("firebase-collection-manager.js"), /publishNationalAccount/);
 });

@@ -1273,6 +1273,21 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 전국도감 희귀도별 대표카드 선택: 도감 수집 문서와 분리된 새 저장 공간이며 소유자만 읽고 씁니다.
+    match /users/{userId}/nationalPicks/{docId} {
+      allow get: if ownsDocument(userId) && docId == "main";
+      allow list: if false;
+      allow create, update: if ownsDocument(userId)
+        && docId == "main"
+        && request.resource.data.keys().hasAll(["schemaVersion", "picks", "updatedAt"])
+        && request.resource.data.keys().hasOnly(["schemaVersion", "picks", "updatedAt"])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.picks is map
+        && request.resource.data.picks.size() <= 6000
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     // 대시보드 표시와 공개 범위는 도감별 독립 문서로 관리합니다.
     match /users/{userId}/collectionSettings/{collectionId} {
       allow get: if ownsDocument(userId);
