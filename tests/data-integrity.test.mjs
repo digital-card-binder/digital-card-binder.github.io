@@ -16,7 +16,7 @@ const imageOk = (url) => typeof url === "string" && /^https:\/\/[^/\s]+\/\S+/.te
 
 // Known gaps are ratcheted: they may shrink, never grow.
 const BASELINE = {
-  seriesNamelessCards: 533,
+  seriesNamelessCards: 0,
   seriesImagelessCards: 15,
   artThemeImagelessCards: 109
 };
