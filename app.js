@@ -190,6 +190,13 @@ function rarityRepresentative(record) {
   };
 }
 
+/* 전체 보기의 직접 선택: 보유 등록이 없는 포켓몬의 대표 이미지만 바꾼다. */
+function allViewPick(record) {
+  if (state.rarity !== "all" || record.owned) return null;
+  const pick = readPicks()[pickId(record)];
+  return pick?.i ? pick : null;
+}
+
 function isOwnedInView(record) {
   if (state.rarity === "all") return Boolean(record.owned);
   return rarityRepresentative(record)?.ownedHere === true;
@@ -352,7 +359,8 @@ function createCard(record) {
   const rarityView = rarityRepresentative(record);
   const owned = rarityView ? rarityView.ownedHere : Boolean(record.owned);
   node.classList.toggle("is-missing", !owned);
-  image.src = rarityView ? (rarityView.none ? NO_CARD_IMAGE : rarityView.imageUrl) : record.imageUrl;
+  const allPick = allViewPick(record);
+  image.src = rarityView ? (rarityView.none ? NO_CARD_IMAGE : rarityView.imageUrl) : allPick?.i || record.imageUrl;
   image.alt = `${record.nameKo} 포켓몬 카드`;
   if (rarityView?.none) {
     node.classList.add("is-no-rarity-card");
@@ -373,7 +381,7 @@ function createCard(record) {
   nameKo.textContent = record.nameKo;
   nameEn.textContent = record.nameEn;
   generation.textContent =
-    rarityView?.picked
+    rarityView?.picked || allPick
       ? `${record.generation}세대 · 직접 선택`
       : rarityView && !rarityView.none && rarityView.count
         ? `${record.generation}세대 · ${rarityLabel(state.rarity)} ${rarityView.count}장`
@@ -479,7 +487,7 @@ function openCardDialog(record) {
   elements.dialogImage.onload = () => elements.dialogImageWrap.classList.remove("has-image-error");
   elements.dialogImage.onerror = () => elements.dialogImageWrap.classList.add("has-image-error");
   const rarityView = rarityRepresentative(record);
-  const shownImage = rarityView && !rarityView.none ? rarityView.imageUrl : record.imageUrl;
+  const shownImage = rarityView && !rarityView.none ? rarityView.imageUrl : allViewPick(record)?.i || record.imageUrl;
   elements.dialogImage.src = shownImage || NO_CARD_IMAGE;
   elements.dialogImage.alt = `${record.nameKo} 포켓몬 카드 크게 보기`;
   elements.dialogImageWrap.classList.toggle("is-missing", !record.owned);
@@ -531,11 +539,20 @@ function renderPickSection(record) {
   elements.pickNote.hidden = true;
   elements.pickOpen.textContent = "대표카드 바꾸기";
   if (state.rarity === "all") {
-    /* 전체 보기: 선택 없이 이 포켓몬의 다른 희귀도 카드를 둘러본다. */
+    /* 전체 보기: 보유 등록이 없고 로그인했다면 대표 이미지를 저장하고, 아니면 둘러보기만 한다. */
     elements.pickSection.hidden = false;
-    elements.pickOpen.parentElement.hidden = false;
-    elements.pickReset.hidden = true;
-    elements.pickOpen.textContent = "다른 희귀도 카드 보기";
+    const actions = elements.pickOpen.parentElement;
+    actions.hidden = false;
+    const savable = Boolean(account.uid && account.canPick && !record.owned);
+    elements.pickOpen.textContent = savable ? "대표카드 바꾸기" : "다른 희귀도 카드 보기";
+    elements.pickReset.hidden = !allViewPick(record);
+    const note = !account.uid
+      ? "로그인하면 고른 카드를 대표카드로 저장할 수 있습니다."
+      : record.owned
+        ? "보유로 등록한 카드가 대표로 표시됩니다. 바꾸려면 아래 '내 실제 보유 카드 입력'에서 수정하세요."
+        : "";
+    elements.pickNote.textContent = note;
+    elements.pickNote.hidden = !note;
     return;
   }
   if (!inRarityView || (account.uid && !account.canPick)) return;
@@ -592,7 +609,7 @@ async function openPickPanel() {
     (key, index, list) => (key === "all" || counts.has(key)) && list.indexOf(key) === index,
   );
   const current =
-    state.rarity === "all" ? "" : readPicks()[pickId(record)]?.c || rarityRepresentative(record)?.cardCode || "";
+    readPicks()[pickId(record)]?.c || rarityRepresentative(record)?.cardCode || "";
   const paint = (tab) => {
     elements.pickTabs.replaceChildren(
       ...tabs.map((key) => {
@@ -623,7 +640,8 @@ async function openPickPanel() {
       caption.textContent = `${rarityLabel(rarity)} · ${setTitle}`;
       button.append(thumb, caption);
       button.addEventListener("click", () => {
-        if (state.rarity === "all") {
+        const savable = state.rarity !== "all" || (nationalAccount().canPick && !record.owned);
+        if (!savable) {
           elements.dialogImage.src = pickedImage(image, data.imageBase);
           for (const item of elements.pickGrid.children) item.classList.toggle("is-current", item === button);
           return;
@@ -671,7 +689,8 @@ function refreshAfterPick(record, { silent = false } = {}) {
   if (!silent) render();
   if (activeRecord === record && elements.dialog.open) {
     const view = rarityRepresentative(record);
-    if (view && !view.none) elements.dialogImage.src = view.imageUrl;
+    if (state.rarity === "all") elements.dialogImage.src = allViewPick(record)?.i || record.imageUrl || NO_CARD_IMAGE;
+    else if (view && !view.none) elements.dialogImage.src = view.imageUrl;
     else elements.dialogImage.src = NO_CARD_IMAGE;
     elements.dialogRarityCard.textContent = !view
       ? ""
