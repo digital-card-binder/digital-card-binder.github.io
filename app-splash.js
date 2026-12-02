@@ -4,9 +4,9 @@
    일반 웹 브라우저 방문에는 나타나지 않는다. 화면이 막히지 않도록 짧게(최대 약 3초) 보이고 스스로 사라진다. */
 (function () {
   const SESSION_KEY = "dcb:app-splash:v1";
-  const MIN_VISIBLE_MS = 1300;
-  const MAX_VISIBLE_MS = 3000;
-  const FADE_MS = 280;
+  const MIN_VISIBLE_MS = 700;
+  const MAX_VISIBLE_MS = 1500;
+  const FADE_MS = 200;
 
   function isAppMode() {
     try {
@@ -44,8 +44,8 @@
     #dcb-app-splash .splash-slot{position:relative;border-radius:10px;border:1.5px dashed #b9c5db;background:rgba(255,255,255,.5)}
     #dcb-app-splash .splash-slot::before{content:"";position:absolute;inset:-1.5px;border-radius:10px;border:1.5px solid #fff;background:linear-gradient(150deg,var(--slot,#bfe3ff),#fff);box-shadow:0 6px 12px rgba(30,41,120,.12);opacity:0;transform:scale(.86)}
     #dcb-app-splash .splash-slot::after{content:"";position:absolute;left:12%;right:12%;top:14%;height:6%;border-radius:3px;background:rgba(23,35,63,.18);opacity:0}
-    #dcb-app-splash .splash-slot.is-filled::before{opacity:1;transform:scale(1);transition:opacity .35s ease var(--delay,0ms),transform .35s ease var(--delay,0ms)}
-    #dcb-app-splash .splash-slot.is-filled::after{opacity:1;transition:opacity .35s ease var(--delay,0ms)}
+    #dcb-app-splash .splash-slot.is-filled::before{opacity:1;transform:scale(1);transition:opacity .25s ease var(--delay,0ms),transform .25s ease var(--delay,0ms)}
+    #dcb-app-splash .splash-slot.is-filled::after{opacity:1;transition:opacity .25s ease var(--delay,0ms)}
     #dcb-app-splash .splash-brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 16px;text-align:center}
     #dcb-app-splash .splash-title{display:flex;align-items:center;gap:10px}
     #dcb-app-splash .splash-title img{width:38px;height:38px;object-fit:contain}
@@ -76,7 +76,7 @@
     const slot = document.createElement("span");
     slot.className = "splash-slot";
     slot.style.setProperty("--slot", color);
-    slot.style.setProperty("--delay", `${(fillOrder.indexOf(index) * (reduceMotion ? 0 : 110))}ms`);
+    slot.style.setProperty("--delay", `${(fillOrder.indexOf(index) * (reduceMotion ? 0 : 45))}ms`);
     grid.append(slot);
     return slot;
   });
