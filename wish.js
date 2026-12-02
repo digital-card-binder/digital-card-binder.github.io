@@ -301,6 +301,29 @@
   search?.addEventListener("input", render);
   dexSelect?.addEventListener("change", render);
   sortSelect?.addEventListener("change", render);
+
+  // 모바일 열 수 전환: 2 → 3 → 4열. 이 기기에만 저장한다.
+  const columnsButton = document.querySelector("#wish-columns");
+  const COLUMNS_KEY = "wishCardColumns";
+  const COLUMN_CHOICES = ["2", "3", "4"];
+  let columns = "2";
+  try {
+    const stored = window.localStorage.getItem(COLUMNS_KEY);
+    if (COLUMN_CHOICES.includes(stored)) columns = stored;
+  } catch (error) {}
+  function applyColumns() {
+    grid.dataset.columns = columns;
+    if (!columnsButton) return;
+    const next = COLUMN_CHOICES[(COLUMN_CHOICES.indexOf(columns) + 1) % COLUMN_CHOICES.length];
+    columnsButton.textContent = `${next}열로 보기`;
+    columnsButton.setAttribute("aria-label", `${next}열로 보기`);
+  }
+  columnsButton?.addEventListener("click", () => {
+    columns = COLUMN_CHOICES[(COLUMN_CHOICES.indexOf(columns) + 1) % COLUMN_CHOICES.length];
+    try { window.localStorage.setItem(COLUMNS_KEY, columns); } catch (error) {}
+    applyColumns();
+  });
+  applyColumns();
   render();
   wishlist.ready().then(render);
 })();

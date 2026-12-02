@@ -119,8 +119,27 @@
 .wish-card-tag { color: #35597d; font-size: .7rem; font-weight: 850; }
 .wish-card-name { color: #213c58; font-size: .84rem; line-height: 1.25; }
 
+.wish-columns-button { display: none; }
+
 @media (max-width: 690px) {
   .wish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wish-grid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .wish-grid[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .wish-columns-button {
+    display: block; flex: 0 0 auto; min-height: 46px; padding: 0 14px;
+    border: 1px solid #74879a; border-radius: 13px; background: #fff;
+    color: #17314f; font: inherit; font-size: .86rem; font-weight: 800; white-space: nowrap;
+  }
+  .wish-grid[data-columns="3"] .wish-card-body,
+  .wish-grid[data-columns="4"] .wish-card-body { padding: 6px 6px 8px; }
+  .wish-grid[data-columns="3"] .wish-card-name { font-size: .74rem; }
+  .wish-grid[data-columns="3"] .wish-card-tag { font-size: .64rem; }
+  .wish-grid[data-columns="4"] .wish-card-name { font-size: .64rem; line-height: 1.2; }
+  .wish-grid[data-columns="4"] .wish-card-tag { font-size: .58rem; }
+  .wish-grid[data-columns="3"] .wish-heart { width: 28px; height: 28px; font-size: 16px; top: 5px; left: 5px; }
+  .wish-grid[data-columns="4"] .wish-heart { width: 24px; height: 24px; font-size: 14px; top: 3px; left: 3px; }
+  .wish-grid[data-columns="3"] .wish-own-badge { font-size: .62rem; padding: 2px 6px; right: 4px; bottom: 4px; }
+  .wish-grid[data-columns="4"] .wish-own-badge { font-size: .54rem; padding: 1px 5px; right: 3px; bottom: 3px; }
   .wish-count-badge { min-width: 72px; min-height: 72px; border-radius: 18px; }
   .wish-count-badge strong { font-size: 1.5rem; }
 }
