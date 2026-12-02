@@ -532,3 +532,40 @@
 }
 .dcb-login-prompt-actions button[data-prompt-login] { border-color: #17233f; background: #17233f; color: #fff; }
 .dcb-login-prompt-actions button[hidden] { display: none; }
+
+/* 전체 사이트 공통: 한글 단어 단위 줄바꿈, 한두 글자만 남는 마지막 줄 방지 */
+p,
+li,
+dd,
+td,
+th,
+figcaption,
+.empty-state,
+[class*="description"],
+[class*="subtitle"],
+[class*="lead"],
+[class*="hint"],
+[class*="note"] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+[class*="title"],
+[class*="heading"] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+small,
+[class*="empty"],
+[class*="status"] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}

@@ -409,3 +409,15 @@ body.radar-mart-region-mode .radar-field--region {display:block}
 @media(prefers-reduced-motion:reduce){
   .radar-hero,.radar-store,.radar-radius button {transition:none!important}
 }
+
+/* 한글 단어 단위 줄바꿈, 짧은 마지막 줄 방지 */
+p,
+li,
+small,
+[class*="description"],
+[class*="hint"],
+[class*="empty"] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
