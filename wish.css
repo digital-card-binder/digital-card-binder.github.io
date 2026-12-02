@@ -176,6 +176,8 @@
 .wish-detail-info { display: grid; gap: 4px; justify-items: start; margin-top: 12px; }
 .wish-detail-info strong { font-size: 1.05rem; }
 .wish-detail-info > span:not(.wish-own-badge) { color: #5c7088; font-size: .82rem; font-weight: 700; }
+.wish-detail-info > span.wish-detail-dex { color: #2a5287; }
+.wish-detail-info > span.wish-detail-series { color: #213c58; font-size: .9rem; font-weight: 850; }
 .wish-detail-info .wish-own-badge { position: static; }
 .wish-detail-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; color: #6b7a90; font-size: .82rem; font-weight: 800; }
 .wish-detail-foot .wish-action { text-decoration: none; }

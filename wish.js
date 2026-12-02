@@ -129,12 +129,17 @@
     const map = new Map();
     for (const catalogItem of result.catalog.items) {
       const owned = ownedKeys.has(catalogItem.key);
+      const groupName = String(catalogItem.groupName || "").replace(/\s*\(\s*\d+\s*장\s*\)\s*$/, "").trim();
       for (const image of catalogItem.images || []) {
         const urls = [image, cdn?.resolve?.(image)];
         for (const url of urls) {
           for (const key of imageKeys(url)) {
             // 같은 이미지가 여러 묶음에 있으면 하나라도 보유로 표시된 경우를 보유로 본다.
-            map.set(key, Boolean(map.get(key)) || owned);
+            const previous = map.get(key) || { owned: false, groups: [] };
+            const groups = groupName && !previous.groups.includes(groupName)
+              ? [...previous.groups, groupName]
+              : previous.groups;
+            map.set(key, { owned: previous.owned || owned, groups });
           }
         }
       }
@@ -142,13 +147,23 @@
     ownership.maps.set(collectionId, map);
   }
 
-  function ownedState(item) {
+  function ownershipEntry(item) {
     const map = ownership.maps.get(collectionOf(item));
     if (!map) return null;
     for (const key of imageKeys(item.i)) {
-      if (map.has(key)) return map.get(key) ? "owned" : "missing";
+      if (map.has(key)) return map.get(key);
     }
     return null;
+  }
+
+  function ownedState(item) {
+    const entry = ownershipEntry(item);
+    return entry ? (entry.owned ? "owned" : "missing") : null;
+  }
+
+  // 도감 카탈로그에서 확인된 시리즈·분류 이름 (확인되지 않으면 빈 목록)
+  function groupNames(item) {
+    return ownershipEntry(item)?.groups || [];
   }
 
   function ensureOwnership(items) {
@@ -212,9 +227,22 @@
     info.className = "wish-detail-info";
     const title = document.createElement("strong");
     title.textContent = item.n;
-    const tag = document.createElement("span");
-    tag.textContent = [item.t, dexOf(item)].filter(Boolean).join(" · ");
-    info.append(title, tag);
+    const dexLine = document.createElement("span");
+    dexLine.className = "wish-detail-dex";
+    dexLine.textContent = dexOf(item);
+    info.append(title, dexLine);
+    const groups = groupNames(item);
+    if (groups.length) {
+      const series = document.createElement("span");
+      series.className = "wish-detail-series";
+      series.textContent = groups.slice(0, 3).join(" / ") + (groups.length > 3 ? ` 외 ${groups.length - 3}` : "");
+      info.append(series);
+    }
+    if (item.t) {
+      const tag = document.createElement("span");
+      tag.textContent = item.t;
+      info.append(tag);
+    }
     if (state) {
       const badge = document.createElement("span");
       badge.className = `wish-own-badge is-${state}`;
