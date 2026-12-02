@@ -169,7 +169,7 @@ function rarityRepresentative(record) {
   const pick = !ownedHere ? readPicks()[pickId(record)] : null;
   if (pick?.i) {
     return {
-      ownedHere: false,
+      ownedHere: Boolean(record.owned) && !hasRegisteredCard(record),
       picked: true,
       count: row?.[0] || 0,
       none: false,
@@ -191,9 +191,14 @@ function rarityRepresentative(record) {
   };
 }
 
+/* 예전에 입력해 둔 보유 카드(세트·번호·카드명)가 있으면 그 카드가 대표다. 없으면 직접 선택한 카드가 대표다. */
+function hasRegisteredCard(record) {
+  return Boolean(record.actualSet || record.actualCardNumber || record.actualCardName);
+}
+
 /* 전체 보기의 직접 선택: 보유 등록이 없는 포켓몬의 대표 이미지만 바꾼다. */
 function allViewPick(record) {
-  if (state.rarity !== "all" || record.owned) return null;
+  if (state.rarity !== "all" || (record.owned && hasRegisteredCard(record))) return null;
   const pick = readPicks()[pickId(record)];
   return pick?.i ? pick : null;
 }
@@ -615,12 +620,12 @@ function renderPickSection(record) {
     elements.pickSection.hidden = false;
     const actions = elements.pickOpen.parentElement;
     actions.hidden = false;
-    const savable = Boolean(account.uid && account.canPick && !record.owned);
+    const savable = Boolean(account.uid && account.canPick && !(record.owned && hasRegisteredCard(record)));
     elements.pickOpen.textContent = savable ? "대표카드 바꾸기" : "다른 희귀도 카드 보기";
     elements.pickReset.hidden = !allViewPick(record);
     const note = !account.uid
       ? "로그인하면 고른 카드를 대표카드로 저장할 수 있습니다."
-      : record.owned
+      : record.owned && hasRegisteredCard(record)
         ? "보유로 등록한 카드가 대표로 표시됩니다. 바꾸려면 아래 '내 실제 보유 카드 입력'에서 수정하세요."
         : "";
     elements.pickNote.textContent = note;
@@ -712,7 +717,7 @@ async function openPickPanel() {
       caption.textContent = `${rarityLabel(rarity)} · ${setTitle}`;
       button.append(thumb, caption);
       button.addEventListener("click", () => {
-        const savable = state.rarity !== "all" || (nationalAccount().canPick && !record.owned);
+        const savable = state.rarity !== "all" || (nationalAccount().canPick && !(record.owned && hasRegisteredCard(record)));
         if (!savable) {
           elements.dialogImage.src = pickedImage(image, data.imageBase);
           for (const item of elements.pickGrid.children) item.classList.toggle("is-current", item === button);
