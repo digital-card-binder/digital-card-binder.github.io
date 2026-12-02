@@ -1948,9 +1948,11 @@ function makeCard(card) {
   {
     const parsed = /^(\d+)\/[^\s·]+\s*·\s*[^·]*·\s*(\S+)$/.exec(String(card.meta || ""));
     const identity = window.DigitalCardBinder?.cardIdentity;
+    // 시리즈도감은 상단에 시리즈 이름이 이미 있으니 코드로, 그 외 도감은 시리즈 이름으로 표시한다.
+    const makeTag = mode === "series" ? identity?.cardTag : identity?.seriesTag;
     tag.textContent = parsed
-      ? identity?.cardTag(parsed[2], parsed[1]) || ""
-      : identity?.cardTag(card.actualSetCode, card.actualCardNumber) || "";
+      ? makeTag?.(parsed[2], parsed[1]) || ""
+      : makeTag?.(card.actualSetCode, card.actualCardNumber) || "";
   }
   if (tag.textContent) body.classList.add("has-card-tag");
 

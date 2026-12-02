@@ -390,7 +390,7 @@
     cardTag.className = "card-tag";
     {
       const identity = window.DigitalCardBinder?.cardIdentity;
-      cardTag.textContent = identity?.cardTag(identity.setCodeFromImage(item.image) || item.setCode, item.number) || "";
+      cardTag.textContent = identity?.seriesTag(identity.setCodeFromImage(item.image) || item.setCode, item.number) || "";
     }
 
     const storyTitle = document.createElement("strong");

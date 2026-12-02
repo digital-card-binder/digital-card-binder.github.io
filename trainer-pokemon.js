@@ -422,7 +422,7 @@ function createCard(card) {
   top.append(number, statusBadge(card));
   const tag = document.createElement("span");
   tag.className = "card-tag";
-  tag.textContent = window.DigitalCardBinder?.cardIdentity?.cardTag(card.set, card.cardNumber) || "";
+  tag.textContent = window.DigitalCardBinder?.cardIdentity?.seriesTag(card.set, card.cardNumber) || "";
   body.classList.add("has-card-tag");
   const name = document.createElement("strong");
   name.className = "card-name-ko";

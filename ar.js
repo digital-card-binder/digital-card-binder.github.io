@@ -664,7 +664,7 @@ function makeCard(card) {
 
   const tag = document.createElement("span");
   tag.className = "card-tag";
-  tag.textContent = window.DigitalCardBinder?.cardIdentity?.cardTag(card.setCode, card.number) || "";
+  tag.textContent = window.DigitalCardBinder?.cardIdentity?.seriesTag(card.setCode, card.number) || "";
   body.classList.add("has-card-tag");
 
   const name = document.createElement("strong");

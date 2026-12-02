@@ -4364,3 +4364,13 @@ body .collector-directory-tags {
     padding: 14px;
   }
 }
+
+/* 시리즈 이름이 길면 두 줄까지 보여 줘서 번호가 잘리지 않게 한다. */
+body.collector-simple-dex .pokemon-card .card-tag {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  word-break: keep-all;
+}
+body.collector-simple-dex .pokemon-card .card-tag:empty { display: none; }
