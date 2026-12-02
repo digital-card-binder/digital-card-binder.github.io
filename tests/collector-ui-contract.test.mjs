@@ -187,7 +187,10 @@ test("every page uses the one-line Digital Card Binder brand and tab title", asy
   const commonCss = await source("styles.css");
   for (const page of sitePages) {
     const html = await source(page);
-    assert.match(html, /<title>(?:[^<|]+ \| )?디지털 카드 바인더<\/title>/, `${page}: browser title`);
+    const titlePattern = page === "index.html"
+      ? /<title>디지털 카드 바인더(?: \| [^<|]+)?<\/title>/
+      : /<title>(?:[^<|]+ \| )?디지털 카드 바인더<\/title>/;
+    assert.match(html, titlePattern, `${page}: browser title`);
     assert.match(
       html,
       /<span class="brand-copy">\s*<strong>디지털 카드 바인더<\/strong>\s*<\/span>/,
