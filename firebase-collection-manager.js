@@ -705,7 +705,6 @@
       ["실제 세트", "dialog-actual-set"],
       ["실제 카드번호", "dialog-actual-number"],
       ["실제 카드명", "dialog-actual-name"],
-      ["레어도", "dialog-actual-rarity"],
       ["수량", "dialog-actual-quantity"],
     ];
 
@@ -804,7 +803,6 @@
     setText("#dialog-actual-set", item?.setCode);
     setText("#dialog-actual-number", item?.cardNumber);
     setText("#dialog-actual-name", item?.cardName);
-    setText("#dialog-actual-rarity", item?.rarity);
     setText("#dialog-actual-quantity", item ? `${item.quantity}장` : owned ? "1장" : "0장");
     const manualDetails = dialog.querySelector(".manual-image-fallback");
     if (manualDetails) {
