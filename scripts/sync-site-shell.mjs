@@ -131,7 +131,7 @@ function renderNavigation(filename) {
 
 const TOP_NAV_ITEMS = [
   { href: "./pokemon-search.html", label: "카드 검색", pages: ["pokemon-search.html"] },
-  { href: "./series.html", label: "시리즈", pages: ["series.html"] },
+  { href: "./series.html", label: "시리즈도감", pages: ["series.html"] },
   { href: "./national.html", label: "전국도감", pages: ["national.html"] },
   {
     href: "./theme.html",

@@ -4236,3 +4236,17 @@ body[data-page="binder-studio"] {
   padding: 7px 12px;
   cursor: pointer;
 }
+
+/* 인쇄 요약 카드: 뒤쪽 공통 카드 배경(흰색)에 덮여 글자가 묻히던 문제 복원 */
+.studio-control-card.studio-print-summary-card {
+  border-color: #173e5d;
+  background: linear-gradient(145deg, #0a2d4a, #102d51);
+  color: #fff;
+}
+
+/* 모바일: 탭 보조 설명이 두 줄로 꺾이지 않도록 숨김 */
+@media (max-width: 690px) {
+  .studio-tabs small {
+    display: none;
+  }
+}

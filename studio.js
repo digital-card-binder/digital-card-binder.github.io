@@ -133,7 +133,7 @@
     } else if (!configured()) {
       elements.authStatus.textContent = "로그인 설정을 확인하지 못해 전체 카드만 인쇄할 수 있습니다.";
     } else if (!signedIn) {
-      elements.authStatus.textContent = "전체 카드는 바로 인쇄할 수 있습니다. 보유만·미보유만은 Google 로그인 후 사용할 수 있습니다.";
+      elements.authStatus.textContent = "전체 카드는 바로 인쇄할 수 있습니다. 보유만, 미보유만은 Google 로그인 후 사용할 수 있습니다.";
     } else {
       elements.authStatus.textContent = "로그인된 계정의 선택 도감 보유 기록을 사용합니다.";
     }
