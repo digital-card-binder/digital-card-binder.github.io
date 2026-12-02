@@ -122,7 +122,7 @@
       return sumGroupCards(payload?.artists || []);
     }
     if (collectionId === "artThemes") {
-      const payload = await fetchJson("./data/art-themes.json");
+      const payload = await fetchJson("./data/art-themes-lite.json");
       return sumGroupCards(payload?.groups || []);
     }
     if (collectionId === "trainerPokemon") {

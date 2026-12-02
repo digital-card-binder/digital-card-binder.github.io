@@ -11,7 +11,7 @@
   const SHARED_MOBILE_COLUMNS_STORAGE_KEY = "pokemonDexSharedMobileColumnsV2";
   const COMPACT_CARD_LAYOUT_QUERY = "(max-width: 920px)";
   const MOBILE_CARD_LAYOUT_QUERY = "(max-width: 690px)";
-  const SITE_BUILD_VERSION = "b-1f8c025011ec";
+  const SITE_BUILD_VERSION = "b-ea192cf90960";
   const CARD_SCANNER_JS_VERSION = "03f62e451e5f";
   const CARD_SCANNER_CSS_VERSION = "1f4470ec220e";
   const NAV_ACCORDION_STORAGE_KEY = "digitalCardBinderNavAccordionV1";
@@ -866,7 +866,7 @@
       safe(catalog.json("./data/people.json"), { people: [] }),
       safe(catalog.json("./data/trainer-pokemon.json"), { groups: [] }),
       safe(catalog.json("./data/fossil.json"), { groups: [] }),
-      safe(catalog.json("./data/art-themes.json"), { groups: [] }),
+      safe(catalog.json("./data/art-themes-lite.json"), { groups: [] }),
       safe(catalog.worldGroups(), []),
       safe(catalog.json("./data/pokedex.json"), { records: [] }),
     ]);

@@ -101,3 +101,17 @@ test("pokemon-collections: every collection has a name and cards", () => {
     assert.ok(item.name && Array.isArray(item.cards) && item.cards.length > 0, `bad collection ${item.name}`);
   }
 });
+
+test("art-themes-lite is the source minus evidence only (group/card counts and fields otherwise identical)", () => {
+  const full = load("art-themes");
+  const lite = load("art-themes-lite");
+  assert.equal(lite.groups.length, full.groups.length);
+  for (let i = 0; i < full.groups.length; i += 1) {
+    assert.equal(lite.groups[i].code, full.groups[i].code);
+    assert.equal(lite.groups[i].cards.length, full.groups[i].cards.length);
+  }
+  const sample = full.groups[0].cards[0];
+  const { evidence, ...rest } = sample;
+  assert.deepEqual(lite.groups[0].cards[0], rest);
+  assert.ok(lite.groups.every((g) => g.cards.every((c) => !("evidence" in c))));
+});

@@ -6,6 +6,7 @@ import { gzipSync } from "node:zlib";
 // gzip budgets (KB) = current size + ~25% headroom. Raise deliberately, never by accident.
 const BUDGET_KB = {
   "art-themes.json": 1730,
+  "art-themes-lite.json": 800,
   "artists.json": 700,
   "series.json": 720,
   "dashboard-catalog-summary.json": 810,

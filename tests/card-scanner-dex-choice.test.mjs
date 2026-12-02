@@ -42,7 +42,7 @@ test("scanner can offer all card-level standalone dex destinations", () => {
   }
 
   assert.match(source, /catalogService[.]worldGroups\(\)/);
-  assert.match(source, /[.]json\("\.\/data\/art-themes[.]json"\)/);
+  assert.match(source, /[.]json\("\.\/data\/art-themes-lite[.]json"\)/);
   assert.match(source, /[.]json\("\.\/data\/people[.]json"\)/);
 });
 

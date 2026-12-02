@@ -292,7 +292,7 @@
       const payload = await catalogService.json("./data/fossil.json");
       groups = payload.groups || [];
     } else if (collectionId === "artThemes") {
-      const payload = await catalogService.json("./data/art-themes.json");
+      const payload = await catalogService.json("./data/art-themes-lite.json");
       groups = payload.groups || [];
     }
 

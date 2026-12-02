@@ -41,7 +41,7 @@ test("related dex index covers card-based standalone dex destinations", () => {
     "./data/people.json",
     "./data/trainer-pokemon.json",
     "./data/fossil.json",
-    "./data/art-themes.json",
+    "./data/art-themes-lite.json",
     "./data/pokedex.json",
   ]) {
     assert.ok(nav.includes(path), path);

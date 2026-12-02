@@ -283,7 +283,7 @@
       trainerPokemon: "./data/trainer-pokemon.json",
       fossil: "./data/fossil.json",
       world: "./data/world-exploration.json",
-      artThemes: "./data/art-themes.json",
+      artThemes: "./data/art-themes-lite.json",
     };
     let payload;
     if (collectionId === "pokemon") {

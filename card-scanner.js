@@ -1992,7 +1992,7 @@
     } else if (collectionId === "world") {
       groups = await catalogService.worldGroups();
     } else if (collectionId === "artThemes") {
-      groups = (await catalogService.json("./data/art-themes.json"))?.groups || [];
+      groups = (await catalogService.json("./data/art-themes-lite.json"))?.groups || [];
     }
     state.membershipCatalogs.set(collectionId, groups);
     return groups;
