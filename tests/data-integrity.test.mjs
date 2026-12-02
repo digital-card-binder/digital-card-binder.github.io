@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 const dupes = (values) => {
@@ -12,13 +12,17 @@ const dupes = (values) => {
   }
   return [...out];
 };
-const imageOk = (url) => typeof url === "string" && /^https:\/\/[^/\s]+\/\S+/.test(url);
+const PENDING = "/assets/cards/classic-korean-original-pending.svg"; // 한국 정식 원본 확보 전 의도된 자리표시 이미지
+const imageOk = (url) =>
+  typeof url === "string" &&
+  (/^https:\/\/[^/\s]+\/\S+/.test(url) ||
+    (url.startsWith("/assets/") && existsSync(new URL(`..${url}`, import.meta.url))));
 
 // Known gaps are ratcheted: they may shrink, never grow.
 const BASELINE = {
   seriesNamelessCards: 0,
-  seriesImagelessCards: 15,
-  artThemeImagelessCards: 109
+  seriesImagelessCards: 0,
+  artThemePendingPlaceholders: 109
 };
 
 test("series: group codes are unique and every group has cards", () => {
@@ -81,17 +85,18 @@ test("trainer-pokemon: declared catalog count matches cards", () => {
   assert.equal(data.catalogCount, data.groups.reduce((n, g) => n + g.cards.length, 0));
 });
 
-test("art-themes: group codes unique and every card has name; imageless ratcheted", () => {
+test("art-themes: group codes unique and every card has name; pending placeholders ratcheted", () => {
   const data = load("art-themes");
   assert.deepEqual(dupes(data.groups.map((g) => g.code)), []);
-  let imageless = 0;
+  let pending = 0;
   for (const group of data.groups) {
     for (const card of group.cards) {
       assert.ok(card.code && card.name, `incomplete art-theme card in ${group.code}`);
-      if (!imageOk(card.image)) imageless += 1;
+      if (card.image === PENDING) pending += 1;
+      else assert.ok(imageOk(card.image), `bad art-theme image ${group.code}/${card.code}`);
     }
   }
-  assert.ok(imageless <= BASELINE.artThemeImagelessCards, `imageless art-theme cards grew: ${imageless}`);
+  assert.ok(pending <= BASELINE.artThemePendingPlaceholders, `pending placeholders grew: ${pending}`);
 });
 
 test("pokemon-collections: every collection has a name and cards", () => {
