@@ -421,3 +421,17 @@ small,
   overflow-wrap: break-word;
   text-wrap: pretty;
 }
+
+/* 레이더 정리: 중복 안내와 대기 상태 요소를 줄여 한눈에 보이게 한다. */
+.radar-progress:not(.is-running){display:none}
+.radar-metrics{display:none}
+.radar-visit-note{display:none}
+.radar-coordinate{margin:8px 2px 16px;font-size:12px}
+.radar-store-actions{flex-wrap:wrap;gap:6px}
+.radar-store-actions a,.radar-store-actions button{padding:6px 12px}
+.radar-store-sub{margin-bottom:8px}
+@media(max-width:640px){
+  .radar-field-grid>.radar-field:nth-child(2){grid-column:1/-1}
+  .radar-field-grid>.radar-field:nth-child(2) .radar-radius{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .radar-field-grid>.radar-field:nth-child(3){grid-column:auto}
+}

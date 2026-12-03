@@ -208,8 +208,7 @@
     byId("radar-summary").textContent = state.locationLabel + " · " + scope +
       (hasResults ? " · " + (state.onlyInStock ? "재고 보유 " : "전체 ") + displayedCount + "곳 표시" : "");
     byId("radar-map-caption").textContent = scope;
-    byId("radar-location-label").textContent = "검색 중심: " + state.locationLabel +
-      " · " + state.center.lat.toFixed(4) + ", " + state.center.lng.toFixed(4);
+    byId("radar-location-label").textContent = "검색 중심: " + state.locationLabel;
     // All map sources can fail at once. In that situation "0 stores" is not
     // supported evidence, and must not be displayed as an absence claim.
     const unresolvedMartMap=state.kind==="mart" && state.mapLocationError &&
@@ -1353,22 +1352,24 @@
     const header=make("div","radar-store-name");
     header.append(title,badge);
     top.append(header,km);card.append(top);
-    card.append(make("p","radar-store-sub",(store.addr ? store.addr+" · ":"")+
-      (store.origin==="public-aggregator"?"외부 재고 조회 응답 · 방문 전 확인":
+    // 출처 문구는 재고 상태 배지와 겹쳐서 주소만 보여 준다. 주소가 없을 때만 출처를 대신 쓴다.
+    const originText=store.origin==="public-aggregator"?"외부 재고 조회 응답 · 방문 전 확인":
         store.origin==="self-db"?"등록 매장 · 재고 별도 확인":
         store.origin==="government-business-registry"?"매장 위치 후보 · 재고 미확인":
         store.origin==="osm-photon"?"공개 지도 매장 위치 · 재고 미확인":
         store.origin==="official-directory"?"매장 위치 확인 · 재고 별도 확인":
         store.origin==="authorized-feed"?"재고 데이터 제공 매장":
-        store.origin==="official-vending-directory"?"포켓몬코리아 공식 자판기 설치 목록":"지도에 등록된 매장 후보")));
+        store.origin==="official-vending-directory"?"포켓몬코리아 공식 자판기 설치 목록":"지도에 등록된 매장 후보";
+    card.append(make("p","radar-store-sub",store.addr||originText));
     const summary=inventoryLabel(store);
     const stockState=stockDisplayState(store);
     card.append(make("span","radar-availability-badge radar-availability-badge--"+stockState.kind,stockState.label));
     if(store.kind==="vending"){
-      card.append(make("p","radar-stock-note","포켓몬코리아 공식 설치 위치 · 실시간 재고 미제공"));
+      card.append(make("p","radar-stock-note","실시간 재고는 제공되지 않습니다."));
     }else{
       if (summary.known) card.append(make("div","radar-stock in-stock",summary.message));
-      card.append(make("p","radar-stock-note",summary.detail));
+      // 수량 확인 매장만 상세 문구를 보여 준다. 0개·미확인은 상태 배지로 충분하다.
+      if (summary.known) card.append(make("p","radar-stock-note",summary.detail));
       if(store.kind==="mart" && summary.known && !state.pack){
         // Show per-product counts so a sum of packs, boxes and decks is never
         // mistaken for the stock of a single pack. Missing/stale data is omitted.
@@ -1400,7 +1401,7 @@
       card.append(info);
     }
     const buttons=make("div","radar-store-actions");
-    const google=make("a","", "지도 길찾기");
+    const google=make("a","", "길찾기");
     google.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(store.lat+","+store.lng);
     google.target="_blank";google.rel="noopener noreferrer";
     buttons.append(google);
@@ -1455,7 +1456,7 @@
       buttons.append(official);
     }
     if (state.map) {
-      const show=make("button","","지도에서 보기");
+      const show=make("button","","지도");
       show.type="button";
       show.addEventListener("click",() => {
         setView("map");
