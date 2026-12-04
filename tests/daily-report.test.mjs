@@ -35,7 +35,8 @@ test("workflow runs at 22:00 KST with issue + read-only permissions", () => {
   // 정시 지연에 대비해 22:00(KST) 전후 여러 시각을 두고, 같은 날 리포트는 한 번만 올린다.
   assert.match(yml, /cron: "47 12 \* \* \*"/);
   assert.match(yml, /cron: "17 13 \* \* \*"/);
-  assert.match(yml, /cron: "43 13 \* \* \*"/);
+  assert.match(yml, /cron: "47 13 \* \* \*"/);
+  assert.match(yml, /cron: "47 14 \* \* \*"/);
   assert.match(yml, /Skip if today's report already exists/);
   assert.match(yml, /issues: write/);
   assert.doesNotMatch(yml, /contents: write/);
