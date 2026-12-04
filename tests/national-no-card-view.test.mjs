@@ -12,8 +12,8 @@ test("national dex has a hide-no-card switch that only applies in rarity view", 
 });
 
 test("a picked representative card is never treated as no-card", () => {
-  const block = app.slice(app.indexOf("function rarityRepresentative"), app.indexOf("function hasRegisteredCard"));
-  assert.ok(block.indexOf("if (pick?.i)") < block.indexOf("none: true"));
+  const block = app.slice(app.indexOf("function rarityRepresentative"), app.indexOf("const viewLabel"));
+  assert.ok(block.indexOf("if (pick?.i)") < block.indexOf("if (!row && !ownedHere)"));
 });
 
 test("detail dialog uses the no-card placeholder instead of the default card", () => {
