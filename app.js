@@ -138,6 +138,7 @@ function hydratePicks() {
     picksMap = {};
   }
   void syncPicksFromAccount(uid);
+  void syncPrefsFromAccount(uid);
 }
 
 async function syncPicksFromAccount(uid) {
@@ -258,15 +259,43 @@ function bindHideNoCard() {
   }
   input.addEventListener("change", () => {
     hideNoCard = input.checked;
-    try {
-      localStorage.setItem(HIDE_NO_CARD_KEY, hideNoCard ? "1" : "0");
-    } catch {
-      /* 저장 실패는 현재 화면 사용에 영향이 없다. */
-    }
+    cacheHideNoCard();
     state.visibleCount = INITIAL_BATCH_SIZE;
     render();
+    renderHideNoCardControl();
+    /* 로그인 상태면 계정에도 저장해 다른 기기에서도 같게 한다. 실패해도 이 기기에서는 계속 쓴다. */
+    const store = window.DigitalCardBinder?.nationalPicksStore;
+    if (nationalAccount().uid && nationalAccount().canPick && store?.writePrefs) {
+      store.writePrefs({ hideNoCard }).catch((error) => {
+        console.warn("숨기기 설정을 계정에 저장하지 못했습니다.", error);
+      });
+    }
   });
   renderHideNoCardControl();
+}
+
+function cacheHideNoCard() {
+  try {
+    localStorage.setItem(HIDE_NO_CARD_KEY, hideNoCard ? "1" : "0");
+  } catch {
+    /* 저장 실패는 현재 화면 사용에 영향이 없다. */
+  }
+}
+
+/* 계정 값이 기준이다. 불러오면 이 기기의 캐시와 화면을 맞춘다. */
+async function syncPrefsFromAccount(uid) {
+  const store = window.DigitalCardBinder?.nationalPicksStore;
+  if (!store?.loadPrefs) return;
+  try {
+    const prefs = await store.loadPrefs();
+    if (picksUid !== uid) return;
+    hideNoCard = prefs.hideNoCard === true;
+    cacheHideNoCard();
+    renderHideNoCardControl();
+    if (state.rarity !== "all" && state.data) render();
+  } catch (error) {
+    console.warn("숨기기 설정을 불러오지 못했습니다.", error);
+  }
 }
 
 function bindQuickCollect() {

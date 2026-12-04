@@ -110,12 +110,32 @@
     }
   }
 
+  /* 같은 문서의 prefs.hideNoCard: 카드 없는 포켓몬 숨기기 스위치를 어느 기기에서나 같게 한다. */
+  async function loadNationalPrefs() {
+    if (!nationalPicksReady()) return {};
+    const snapshot = await firebase.firestoreModule.getDoc(nationalPicksRef());
+    const prefs = snapshot.exists() ? snapshot.data()?.prefs : null;
+    return { hideNoCard: prefs?.hideNoCard === true };
+  }
+
+  async function writeNationalPrefs(prefs) {
+    if (!nationalPicksReady()) throw new Error("설정을 저장할 수 없는 상태입니다.");
+    const { setDoc, serverTimestamp } = firebase.firestoreModule;
+    await setDoc(
+      nationalPicksRef(),
+      { schemaVersion: 1, picks: {}, prefs: { hideNoCard: Boolean(prefs?.hideNoCard) }, updatedAt: serverTimestamp() },
+      { merge: true },
+    );
+  }
+
   function publishNationalPicksStore() {
     const root = (window.DigitalCardBinder = window.DigitalCardBinder || {});
     root.nationalQuickToggle = quickToggleOwned;
     root.nationalPicksStore = Object.freeze({
       load: loadNationalPicks,
       write: writeNationalPick,
+      loadPrefs: loadNationalPrefs,
+      writePrefs: writeNationalPrefs,
     });
   }
 

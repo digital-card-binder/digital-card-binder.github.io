@@ -22,3 +22,14 @@ test("detail dialog uses the no-card placeholder instead of the default card", (
   assert.doesNotMatch(open, /shownImage/);
   assert.match(open, /– 카드 없음/);
 });
+
+test("hide-no-card switch is saved to the account so every device matches", () => {
+  const manager = readFileSync(new URL("../firebase-collection-manager.js", import.meta.url), "utf8");
+  const rules = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
+  assert.match(manager, /writePrefs: writeNationalPrefs/);
+  assert.match(manager, /prefs: \{ hideNoCard: Boolean/);
+  assert.match(app, /store\.writePrefs\(\{ hideNoCard \}\)/);
+  assert.match(app, /void syncPrefsFromAccount\(uid\)/);
+  assert.match(rules, /hasOnly\(\["schemaVersion", "picks", "prefs", "updatedAt"\]\)/);
+  assert.match(rules, /prefs\.keys\(\)\.hasOnly\(\["hideNoCard"\]\)/);
+});

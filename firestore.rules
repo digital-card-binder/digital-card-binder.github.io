@@ -1280,10 +1280,14 @@ service cloud.firestore {
       allow create, update: if ownsDocument(userId)
         && docId == "main"
         && request.resource.data.keys().hasAll(["schemaVersion", "picks", "updatedAt"])
-        && request.resource.data.keys().hasOnly(["schemaVersion", "picks", "updatedAt"])
+        && request.resource.data.keys().hasOnly(["schemaVersion", "picks", "prefs", "updatedAt"])
         && request.resource.data.schemaVersion == 1
         && request.resource.data.picks is map
         && request.resource.data.picks.size() <= 6000
+        && (!("prefs" in request.resource.data)
+          || (request.resource.data.prefs is map
+            && request.resource.data.prefs.keys().hasOnly(["hideNoCard"])
+            && request.resource.data.prefs.get("hideNoCard", false) is bool))
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
