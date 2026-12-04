@@ -5,6 +5,7 @@ const RARITY_INDEX_URL = "./data/national-rarity-index.json";
 const NO_CARD_IMAGE = "/assets/card-image-unavailable.svg";
 const CARDS_URL = "./data/national-cards.json";
 const QUICK_COLLECT_KEY = "pokemonDexQuickCollectV1";
+const HIDE_NO_CARD_KEY = "pokemonDexHideNoCardV1";
 const PICKS_PREFIX = "dcb:national-picks:v1:";
 const INITIAL_BATCH_SIZE = 48;
 const BATCH_SIZE = 48;
@@ -226,6 +227,46 @@ function renderQuickCollectControl() {
         : "카드를 한 번 눌러 보유 · 미보유를 바로 바꿉니다.";
   }
   elements.grid?.classList.toggle("is-quick-collect", quickCollectActive());
+  renderHideNoCardControl();
+}
+
+/* 카드 없는 포켓몬 숨기기: 희귀도 보기에서만 쓴다. 직접 고른 대표카드가 있으면 '없음'이 아니므로 계속 보인다. */
+let hideNoCard = false;
+
+function hideNoCardActive() {
+  return hideNoCard && state.rarity !== "all";
+}
+
+function renderHideNoCardControl() {
+  const wrap = document.querySelector("#national-hide-nocard");
+  const input = document.querySelector("#national-hide-nocard-toggle");
+  if (!wrap || !input) return;
+  wrap.hidden = state.rarity === "all";
+  input.checked = hideNoCard;
+  wrap.classList.toggle("is-active", hideNoCard);
+  const label = wrap.querySelector(".catalog-quick-collect-switch b");
+  if (label) label.textContent = hideNoCard ? "ON" : "OFF";
+}
+
+function bindHideNoCard() {
+  const input = document.querySelector("#national-hide-nocard-toggle");
+  if (!input) return;
+  try {
+    hideNoCard = localStorage.getItem(HIDE_NO_CARD_KEY) === "1";
+  } catch {
+    hideNoCard = false;
+  }
+  input.addEventListener("change", () => {
+    hideNoCard = input.checked;
+    try {
+      localStorage.setItem(HIDE_NO_CARD_KEY, hideNoCard ? "1" : "0");
+    } catch {
+      /* 저장 실패는 현재 화면 사용에 영향이 없다. */
+    }
+    state.visibleCount = INITIAL_BATCH_SIZE;
+    render();
+  });
+  renderHideNoCardControl();
 }
 
 function bindQuickCollect() {
@@ -371,6 +412,10 @@ function getFilteredRecords() {
       state.generation !== "all" &&
       record.generation !== Number(state.generation)
     ) {
+      return false;
+    }
+
+    if (hideNoCardActive() && rarityRepresentative(record)?.none) {
       return false;
     }
 
@@ -571,10 +616,9 @@ function openCardDialog(record) {
   elements.dialogImage.onload = () => elements.dialogImageWrap.classList.remove("has-image-error");
   elements.dialogImage.onerror = () => elements.dialogImageWrap.classList.add("has-image-error");
   const rarityView = rarityRepresentative(record);
-  const shownImage = rarityView && !rarityView.none ? rarityView.imageUrl : allViewPick(record)?.i || record.imageUrl;
-  elements.dialogImage.src = shownImage || NO_CARD_IMAGE;
+  elements.dialogImage.src = dialogImageFor(record);
   elements.dialogImage.alt = `${record.nameKo} 포켓몬 카드 크게 보기`;
-  elements.dialogImageWrap.classList.toggle("is-missing", !record.owned);
+  elements.dialogImageWrap.classList.toggle("is-missing", !record.owned || Boolean(rarityView?.none));
   elements.dialogRarityRow.hidden = !rarityView;
   if (rarityView) {
     elements.dialogRarityCard.textContent = rarityView.none
@@ -586,6 +630,11 @@ function openCardDialog(record) {
   renderPickSection(record);
   elements.dialogNumber.textContent = record.numberLabel;
   applyStatusBadge(elements.dialogStatus, record.owned);
+  if (rarityView?.none) {
+    elements.dialogStatus.classList.remove("is-owned");
+    elements.dialogStatus.classList.add("is-missing");
+    elements.dialogStatus.textContent = "– 카드 없음";
+  }
   elements.dialogNameKo.textContent = record.nameKo;
   elements.dialogNameEn.textContent = record.nameEn;
   elements.dialogGeneration.textContent = `${record.generation}세대`;
@@ -772,6 +821,13 @@ function refreshAfterPick(record, { silent = false } = {}) {
   if (activeRecord === record && elements.dialog.open) {
     const view = rarityRepresentative(record);
     elements.dialogImage.src = dialogImageFor(record);
+    elements.dialogImageWrap.classList.toggle("is-missing", !record.owned || Boolean(view?.none));
+    applyStatusBadge(elements.dialogStatus, record.owned);
+    if (view?.none) {
+      elements.dialogStatus.classList.remove("is-owned");
+      elements.dialogStatus.classList.add("is-missing");
+      elements.dialogStatus.textContent = "– 카드 없음";
+    }
     elements.dialogRarityCard.textContent = !view
       ? ""
       : view.none
@@ -985,6 +1041,7 @@ async function init() {
     createGenerationFilters(state.data.generations);
     bindEvents();
     bindQuickCollect();
+    bindHideNoCard();
     render();
 
     const requestedNumber = Number(

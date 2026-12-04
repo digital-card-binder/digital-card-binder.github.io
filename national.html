@@ -45,13 +45,13 @@
     <script src="./collector-collection-registry.js?v=97e84366c43f" defer></script>
     <script src="./collector-public-view.js?v=fbcabd853c6b" defer></script>
     <script src="./collector-public-sync.js?v=ecbb5d1ba6a1" defer></script>
-    <script src="./collector-nav.js?v=6bf4476d50c8" defer></script>
+    <script src="./collector-nav.js?v=b9928e84e4e0" defer></script>
     <script src="./card-scanner.js?v=02ca69772bed" defer data-card-scanner-script="true"></script>
     <script src="./collection-preview.js?v=3c032388ba5a" defer></script>
     <script src="./firebase-collection-manager.js?v=18322884d2f6" defer></script>
     <script src="./owner-sheets-sync.js?v=25ad1ad1f73f" defer></script>
     <script src="./guest-empty-dex.js?v=b77609ec483b" defer></script>
-    <script src="./app.js?v=8f5be7116359" defer></script>
+    <script src="./app.js?v=1a374e0a8a88" defer></script>
       <script src="./print.js?v=22bba70948dc" defer></script>
       <script src="./detail-card-navigation.js?v=2afbeb8b4d8c"></script>
   <script src="./binder-bridge.js?v=5aeeb202baed" defer></script>
@@ -173,6 +173,18 @@
             </div>
             <label class="catalog-quick-collect-switch">
               <input id="national-quick-collect-toggle" type="checkbox" aria-label="빠른 수집 모드" />
+              <span aria-hidden="true"></span>
+              <b>OFF</b>
+            </label>
+          </div>
+
+          <div id="national-hide-nocard" class="catalog-quick-collect national-quick-collect" hidden>
+            <div class="catalog-quick-collect-copy">
+              <strong>카드 없는 포켓몬 숨기기</strong>
+              <span>선택한 희귀도 카드가 없는 포켓몬을 목록에서 뺍니다. 대표카드를 직접 고르면 다시 보입니다.</span>
+            </div>
+            <label class="catalog-quick-collect-switch">
+              <input id="national-hide-nocard-toggle" type="checkbox" aria-label="카드 없는 포켓몬 숨기기" />
               <span aria-hidden="true"></span>
               <b>OFF</b>
             </label>
