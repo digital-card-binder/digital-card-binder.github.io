@@ -8,7 +8,7 @@
   if (root.rarityFilter) return;
 
   const ORDER = [
-    "C", "U", "R", "RR", "RRR", "TR", "ACE", "AR", "SR", "CHR", "CSR", "HR", "UR", "SSR", "SAR", "MUR", "PROMO", "N",
+    "C", "U", "R", "RR", "RRR", "TR", "ACE", "AR", "SR", "CHR", "CSR", "HR", "UR", "SSR", "SAR", "MUR", "PROMO", "복각", "N",
   ];
   const KNOWN = new Set([
     ...ORDER, "S", "K", "PR", "PRSM", "BWR", "FUR", "AMR", "SH", "MA", "TD",
