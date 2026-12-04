@@ -22,9 +22,11 @@ test("corrected representative images match Korean Pokemon card catalog entries"
     const card = cards.find((item) => item.code === correction.cardCode);
     assert.ok(record, `missing #${correction.number}`);
     assert.ok(card, `missing card ${correction.cardCode}`);
-    assert.equal(new URL(record.imageUrl).pathname, new URL(card.image).pathname, `image mismatch for #${correction.number}`);
+    // 카탈로그 이미지는 자체 CDN의 .webp로 옮겨졌으므로 확장자는 무시하고 같은 카드 파일인지(경로 이름)만 비교한다.
+    const stem = (url) => new URL(url).pathname.replace(/\.[A-Za-z0-9]+$/, "");
+    assert.equal(stem(record.imageUrl), stem(card.image), `image mismatch for #${correction.number}`);
     assert.ok(normalize(card.name).includes(normalize(record.nameKo)), `title mismatch for #${correction.number}`);
-    assert.match(card.image, /^https:\/\/cards\.image\.pokemonkorea\.co\.kr\//);
+    assert.match(record.imageUrl, /^https:\/\/cards\.image\.pokemonkorea\.co\.kr\//);
   }
 });
 
