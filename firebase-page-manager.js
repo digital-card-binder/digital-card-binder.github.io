@@ -798,6 +798,49 @@
     );
   }
 
+  /* 빠른 수집 스위치를 계정에 저장해 어느 기기에서나 같게 한다.
+     전국도감과 같은 문서(users/{uid}/nationalPicks/main)의 prefs.quickCollect를 쓰고, 도감 수집 문서는 건드리지 않는다. */
+  const QUICK_COLLECT_STORAGE_KEY = "pokemonDexQuickCollectV1";
+
+  function prefsReady() {
+    return Boolean(firebase && currentUser?.uid && !sharedViewActive && !collectorPublicViewActive);
+  }
+
+  function prefsRef() {
+    return firebase.firestoreModule.doc(firebase.db, "users", currentUser.uid, "nationalPicks", "main");
+  }
+
+  /* 계정 값을 읽어 이 기기 캐시(localStorage)에 맞춘다. 읽지 못하면 기존 캐시를 그대로 쓴다. */
+  async function syncQuickCollectPreference() {
+    await ready;
+    if (!prefsReady()) return;
+    try {
+      const snapshot = await firebase.firestoreModule.getDoc(prefsRef());
+      const value = snapshot.exists() && snapshot.data()?.prefs?.quickCollect === true;
+      try {
+        window.localStorage.setItem(QUICK_COLLECT_STORAGE_KEY, value ? "1" : "0");
+      } catch {
+        /* 저장소가 제한된 브라우저에서는 이번 화면에서만 반영된다. */
+      }
+    } catch (error) {
+      console.warn("빠른 수집 설정을 불러오지 못했습니다.", error);
+    }
+  }
+
+  async function writeQuickCollectPreference(value) {
+    if (!prefsReady()) return;
+    try {
+      const { setDoc, serverTimestamp } = firebase.firestoreModule;
+      await setDoc(
+        prefsRef(),
+        { schemaVersion: 1, picks: {}, prefs: { quickCollect: Boolean(value) }, updatedAt: serverTimestamp() },
+        { merge: true },
+      );
+    } catch (error) {
+      console.warn("빠른 수집 설정을 계정에 저장하지 못했습니다.", error);
+    }
+  }
+
   window.PokemonDexPageAccount = {
     ready,
     applyGroups,
@@ -806,6 +849,8 @@
     refreshAccountData,
     saveOverride,
     saveOwned,
+    syncQuickCollectPreference,
+    writeQuickCollectPreference,
     get currentUser() {
       return currentUser;
     },

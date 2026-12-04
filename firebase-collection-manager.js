@@ -115,15 +115,20 @@
     if (!nationalPicksReady()) return {};
     const snapshot = await firebase.firestoreModule.getDoc(nationalPicksRef());
     const prefs = snapshot.exists() ? snapshot.data()?.prefs : null;
-    return { hideNoCard: prefs?.hideNoCard === true };
+    return { hideNoCard: prefs?.hideNoCard === true, quickCollect: prefs?.quickCollect === true };
   }
 
   async function writeNationalPrefs(prefs) {
     if (!nationalPicksReady()) throw new Error("설정을 저장할 수 없는 상태입니다.");
     const { setDoc, serverTimestamp } = firebase.firestoreModule;
+    const clean = {};
+    for (const key of ["hideNoCard", "quickCollect"]) {
+      if (typeof prefs?.[key] === "boolean") clean[key] = prefs[key];
+    }
+    if (!Object.keys(clean).length) return;
     await setDoc(
       nationalPicksRef(),
-      { schemaVersion: 1, picks: {}, prefs: { hideNoCard: Boolean(prefs?.hideNoCard) }, updatedAt: serverTimestamp() },
+      { schemaVersion: 1, picks: {}, prefs: clean, updatedAt: serverTimestamp() },
       { merge: true },
     );
   }

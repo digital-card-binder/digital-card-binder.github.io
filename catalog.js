@@ -1142,6 +1142,7 @@ function renderQuickCollectControl() {
       quickCollectPinnedCards = new WeakSet();
       quickCollectViewKey = "";
       writeQuickCollectPreference(next);
+      void window.PokemonDexPageAccount?.writeQuickCollectPreference?.(next);
       document.body.classList.toggle("is-quick-collect", next);
       renderQuickCollectControl();
       render();
@@ -2356,6 +2357,7 @@ async function init() {
       account.applyGroups(groups);
     }
 
+    await window.PokemonDexPageAccount?.syncQuickCollectPreference?.();
     quickCollectMode = readQuickCollectPreference() && quickCollectCanEdit();
     document.body.classList.toggle("is-quick-collect", quickCollectMode);
 

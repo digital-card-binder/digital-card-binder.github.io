@@ -31,5 +31,19 @@ test("hide-no-card switch is saved to the account so every device matches", () =
   assert.match(app, /store\.writePrefs\(\{ hideNoCard \}\)/);
   assert.match(app, /void syncPrefsFromAccount\(uid\)/);
   assert.match(rules, /hasOnly\(\["schemaVersion", "picks", "prefs", "updatedAt"\]\)/);
-  assert.match(rules, /prefs\.keys\(\)\.hasOnly\(\["hideNoCard"\]\)/);
+  assert.match(rules, /prefs\.keys\(\)\.hasOnly\(\["hideNoCard", "quickCollect"\]\)/);
+});
+
+test("quick-collect switch is saved to the account in every dex that has it", () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  const page = read("firebase-page-manager.js");
+  assert.match(page, /syncQuickCollectPreference/);
+  assert.match(page, /prefs: \{ quickCollect: Boolean\(value\) \}/);
+  for (const file of ["catalog.js", "ar.js"]) {
+    const source = read(file);
+    assert.match(source, /PokemonDexPageAccount\?\.syncQuickCollectPreference\?\.\(\)/, file);
+    assert.match(source, /PokemonDexPageAccount\?\.writeQuickCollectPreference\?\.\(next\)/, file);
+  }
+  assert.match(app, /store\.writePrefs\(\{ quickCollect: quickCollectMode \}\)/);
+  assert.match(read("firestore.rules"), /hasOnly\(\["hideNoCard", "quickCollect"\]\)/);
 });

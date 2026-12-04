@@ -292,6 +292,13 @@ async function syncPrefsFromAccount(uid) {
     hideNoCard = prefs.hideNoCard === true;
     cacheHideNoCard();
     renderHideNoCardControl();
+    quickCollectMode = prefs.quickCollect === true;
+    try {
+      localStorage.setItem(QUICK_COLLECT_KEY, quickCollectMode ? "1" : "0");
+    } catch {
+      /* 저장 실패는 현재 화면 사용에 영향이 없다. */
+    }
+    renderQuickCollectControl();
     if (state.rarity !== "all" && state.data) render();
   } catch (error) {
     console.warn("숨기기 설정을 불러오지 못했습니다.", error);
@@ -319,6 +326,12 @@ function bindQuickCollect() {
       /* 저장 실패는 현재 화면 사용에 영향이 없다. */
     }
     renderQuickCollectControl();
+    const store = window.DigitalCardBinder?.nationalPicksStore;
+    if (nationalAccount().uid && nationalAccount().canPick && store?.writePrefs) {
+      store.writePrefs({ quickCollect: quickCollectMode }).catch((error) => {
+        console.warn("빠른 수집 설정을 계정에 저장하지 못했습니다.", error);
+      });
+    }
   });
   renderQuickCollectControl();
 }

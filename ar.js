@@ -310,6 +310,7 @@ function renderQuickCollectControl() {
       }
       quickCollectMode = next;
       writeQuickCollectPreference(next);
+      void window.PokemonDexPageAccount?.writeQuickCollectPreference?.(next);
       document.body.classList.toggle("is-quick-collect", next);
       renderQuickCollectControl();
       render();
@@ -973,6 +974,7 @@ async function init() {
     // 4) 마지막에 기존 Firestore 보유상태를 덮어씌운다. 실패해도 목록 자체는 유지한다.
     await applyAccountState();
 
+    await window.PokemonDexPageAccount?.syncQuickCollectPreference?.();
     quickCollectMode = readQuickCollectPreference() && quickCollectCanEdit();
     document.body.classList.toggle("is-quick-collect", quickCollectMode);
     renderQuickCollectControl();

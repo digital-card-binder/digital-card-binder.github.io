@@ -1286,8 +1286,9 @@ service cloud.firestore {
         && request.resource.data.picks.size() <= 6000
         && (!("prefs" in request.resource.data)
           || (request.resource.data.prefs is map
-            && request.resource.data.prefs.keys().hasOnly(["hideNoCard"])
-            && request.resource.data.prefs.get("hideNoCard", false) is bool))
+            && request.resource.data.prefs.keys().hasOnly(["hideNoCard", "quickCollect"])
+            && request.resource.data.prefs.get("hideNoCard", false) is bool
+            && request.resource.data.prefs.get("quickCollect", false) is bool))
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
