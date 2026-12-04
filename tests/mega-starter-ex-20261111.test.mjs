@@ -55,14 +55,14 @@ test("starter deck print IDs do not duplicate existing master or legacy groups",
   }
 });
 
-test("new sets remain honest about the unfinished visual theme review", () => {
+test("new sets finished the 12-theme visual review and no longer sit in the catalog-only queue", () => {
   const reviewState = read("data/audits/theme-series-review-status.json");
   for (const entry of required) {
-    const pending = reviewState.catalogOnlyPending?.[entry.code];
-    assert.equal(pending?.status, "catalog-only-pending-theme-review");
-    assert.equal(pending?.expectedCardCount, entry.count);
-    assert.equal(pending?.release, "2026-09-30");
-    assert.notEqual(reviewState.reviews?.[entry.code]?.status, "complete");
+    // 2026-12-04: 12개 테마 전수검수 완료(근거: data/audits/theme-mega-starter-mee-mem-mez-review.json)
+    assert.equal(reviewState.catalogOnlyPending?.[entry.code], undefined);
+    const review = reviewState.reviews?.[entry.code];
+    assert.equal(review?.status, "complete");
+    assert.equal(review?.reviewedCardCount, entry.count);
   }
   const script = readFileSync(new URL("../scripts/audit-theme-series-coverage.mjs", import.meta.url), "utf8");
   assert.match(script, /blockingIncrementalIncomplete/);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27",
+  "updatedAt": "2026-12-04",
   "title": "테마 도감 시리즈별 전수검수 상태",
   "policy": {
     "masterSource": "data/series.json + data/series-legacy.json",
@@ -65149,6 +65149,139 @@
           "083"
         ]
       }
+    },
+    "MEE": {
+      "status": "complete",
+      "reviewedAt": "2026-12-04",
+      "note": "MEE 전체 21장을 한국판 자체 보관 원본 이미지 기준으로 12개 테마 전수검수 완료. 근거 data/audits/theme-mega-starter-mee-mem-mez-review.json.",
+      "reviewedCardCount": 21,
+      "reviewedThemes": [
+        "sleeping",
+        "connected",
+        "evolution",
+        "night",
+        "season",
+        "color",
+        "sunset",
+        "reflections",
+        "food",
+        "street",
+        "work",
+        "cameo"
+      ],
+      "newlyAddedThemeSlotCount": 32,
+      "newlyAddedCards": [
+        "MEE_001",
+        "MEE_002",
+        "MEE_003",
+        "MEE_004",
+        "MEE_005",
+        "MEE_006",
+        "MEE_007",
+        "MEE_008",
+        "MEE_009",
+        "MEE_010",
+        "MEE_011",
+        "MEE_012",
+        "MEE_013",
+        "MEE_014",
+        "MEE_015",
+        "MEE_016",
+        "MEE_017",
+        "MEE_018",
+        "MEE_019",
+        "MEE_020"
+      ],
+      "existingSkippedCards": [],
+      "heldCards": []
+    },
+    "MEM": {
+      "status": "complete",
+      "reviewedAt": "2026-12-04",
+      "note": "MEM 전체 19장을 한국판 자체 보관 원본 이미지 기준으로 12개 테마 전수검수 완료. 근거 data/audits/theme-mega-starter-mee-mem-mez-review.json.",
+      "reviewedCardCount": 19,
+      "reviewedThemes": [
+        "sleeping",
+        "connected",
+        "evolution",
+        "night",
+        "season",
+        "color",
+        "sunset",
+        "reflections",
+        "food",
+        "street",
+        "work",
+        "cameo"
+      ],
+      "newlyAddedThemeSlotCount": 28,
+      "newlyAddedCards": [
+        "MEM_001",
+        "MEM_002",
+        "MEM_003",
+        "MEM_004",
+        "MEM_005",
+        "MEM_006",
+        "MEM_007",
+        "MEM_008",
+        "MEM_009",
+        "MEM_010",
+        "MEM_011",
+        "MEM_012",
+        "MEM_013",
+        "MEM_014",
+        "MEM_015",
+        "MEM_016",
+        "MEM_017",
+        "MEM_018"
+      ],
+      "existingSkippedCards": [],
+      "heldCards": []
+    },
+    "MEZ": {
+      "status": "complete",
+      "reviewedAt": "2026-12-04",
+      "note": "MEZ 전체 21장을 한국판 자체 보관 원본 이미지 기준으로 12개 테마 전수검수 완료. 근거 data/audits/theme-mega-starter-mee-mem-mez-review.json.",
+      "reviewedCardCount": 21,
+      "reviewedThemes": [
+        "sleeping",
+        "connected",
+        "evolution",
+        "night",
+        "season",
+        "color",
+        "sunset",
+        "reflections",
+        "food",
+        "street",
+        "work",
+        "cameo"
+      ],
+      "newlyAddedThemeSlotCount": 28,
+      "newlyAddedCards": [
+        "MEZ_001",
+        "MEZ_002",
+        "MEZ_003",
+        "MEZ_004",
+        "MEZ_005",
+        "MEZ_006",
+        "MEZ_007",
+        "MEZ_008",
+        "MEZ_009",
+        "MEZ_010",
+        "MEZ_011",
+        "MEZ_012",
+        "MEZ_013",
+        "MEZ_014",
+        "MEZ_015",
+        "MEZ_016",
+        "MEZ_017",
+        "MEZ_018",
+        "MEZ_019",
+        "MEZ_020"
+      ],
+      "existingSkippedCards": [],
+      "heldCards": []
     }
   },
   "queue": {
@@ -65495,30 +65628,5 @@
     "checkedAt": "2026-10-12",
     "evidenceFile": "data/audits/theme-sv4k-001-095-art-review.json"
   },
-  "catalogOnlyPending": {
-    "MEZ": {
-      "status": "catalog-only-pending-theme-review",
-      "expectedCardCount": 21,
-      "release": "2026-09-30",
-      "registeredAt": "2026-11-11",
-      "referenceSource": "https://pokemoncard.co.kr/card/967",
-      "reason": "한국판 60장 구축덱의 서로 다른 카드 21종 등록. 시리즈도감/검색 먼저 배포, 12개 테마 영상·일러스트 전수검수 미완료."
-    },
-    "MEM": {
-      "status": "catalog-only-pending-theme-review",
-      "expectedCardCount": 19,
-      "release": "2026-09-30",
-      "registeredAt": "2026-11-11",
-      "referenceSource": "https://new.pokemonkorea.co.kr/card/968",
-      "reason": "한국판 60장 구축덱의 서로 다른 카드 19종 등록. 시리즈도감/검색 먼저 배포, 12개 테마 영상·일러스트 전수검수 미완료."
-    },
-    "MEE": {
-      "status": "catalog-only-pending-theme-review",
-      "expectedCardCount": 21,
-      "release": "2026-09-30",
-      "registeredAt": "2026-11-11",
-      "referenceSource": "https://new.pokemonkorea.co.kr/card/966",
-      "reason": "한국판 60장 구축덱의 서로 다른 카드 21종 등록. 시리즈도감/검색 먼저 배포, 12개 테마 영상·일러스트 전수검수 미완료."
-    }
-  }
+  "catalogOnlyPending": {}
 }

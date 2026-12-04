@@ -1,0 +1,1070 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-04",
+  "task": "MEGA 스타터 세트 ex 3종(MEE·MEM·MEZ) 12개 테마 전수검수",
+  "method": "한국판 자체 보관 원본 이미지(assets/cards/mega/{mee,mem,mez})를 8장씩 시트로 직접 시각 검수하고, 애매한 카드(미라이돈·이브이 일러스트·레파르다스·모르페코·조로아 일러스트·비리디온·샤프니아·쌔비냥·나오하·올리르바·빠모/빠모트)는 확대 재검수. 불확실한 테마는 추가하지 않음.",
+  "themesChecked": [
+    "sleeping",
+    "connected",
+    "evolution",
+    "night",
+    "season",
+    "color",
+    "sunset",
+    "reflections",
+    "food",
+    "street",
+    "work",
+    "cameo"
+  ],
+  "noThemeNotes": "sleeping·connected·evolution·sunset·reflections·work·cameo는 3개 세트 어디에서도 확실한 카드가 없어 추가하지 않음. 기본 에너지 카드는 일러스트가 아닌 에너지 마크라 테마에서 제외(기존 방침). 보스의 지령(카라스바)은 달·밤하늘이 없어 night 제외, 아이리스의 투지의 실내 홀은 street 제외, 저지맨은 경기장 장면이라 street 제외.",
+  "cards": [
+    {
+      "set": "MEZ",
+      "code": "MEZ_001",
+      "canonicalOrder": 1,
+      "name": "샤프니아",
+      "cardNumber": "001/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_001.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "파랑 · 주황 · 노랑 · 초록 · 흰색",
+          "evidence": "파랑·빨강 샤프니아와 노랑 지느러미, 초록 숲."
+        },
+        {
+          "theme": "season",
+          "category": "숲 · 강가",
+          "evidence": "숲속 강가에서 물보라가 이는 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_002",
+      "canonicalOrder": 2,
+      "name": "샤크니아",
+      "cardNumber": "002/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_002.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "청록 · 파랑 · 흰색 · 빨강",
+          "evidence": "청록 물속의 파랑 샤크니아."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_003",
+      "canonicalOrder": 3,
+      "name": "다크라이",
+      "cardNumber": "003/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_003.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "파랑 · 보라 · 검정 · 분홍 · 흰색",
+          "evidence": "파랑·보라 배경과 검정 다크라이."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_004",
+      "canonicalOrder": 4,
+      "name": "쌔비냥",
+      "cardNumber": "004/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_004.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "연두 · 보라 · 크림 · 분홍",
+          "evidence": "연두 바닥과 보라 쌔비냥."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_005",
+      "canonicalOrder": 5,
+      "name": "레파르다스",
+      "cardNumber": "005/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_005.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "보라 · 노랑 · 초록 · 청록",
+          "evidence": "보라·노랑 레파르다스와 청록 정글."
+        },
+        {
+          "theme": "night",
+          "category": "달빛 · 밤 정글",
+          "evidence": "보름달이 뜬 푸르스름한 어두운 밤 정글 장면."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_006",
+      "canonicalOrder": 6,
+      "name": "조로아",
+      "cardNumber": "006/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_006.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 흰색 · 초록 · 남색",
+          "evidence": "하늘색 하늘과 구름, 남색 조로아."
+        },
+        {
+          "theme": "season",
+          "category": "산 · 구름바다 · 맑은 하늘",
+          "evidence": "산 능선과 구름바다가 보이는 맑은 야외 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_007",
+      "canonicalOrder": 7,
+      "name": "조로아크 ex",
+      "cardNumber": "007/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_007.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "빨강 · 검정 · 분홍 · 파랑",
+          "evidence": "빨강·검정 조로아크와 분홍 빛."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_008",
+      "canonicalOrder": 8,
+      "name": "모르페코",
+      "cardNumber": "008/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_008.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "노랑 · 보라 · 분홍 · 초록 · 빨강",
+          "evidence": "노랑 언덕과 색색의 열매, 보라 모르페코."
+        },
+        {
+          "theme": "food",
+          "category": "열매 · 먹는 포켓몬",
+          "evidence": "모르페코가 열매를 먹고 주변에 열매가 가득한 장면."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_009",
+      "canonicalOrder": 9,
+      "name": "자루도",
+      "cardNumber": "009/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_009.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "검정 · 청록 · 초록 · 흰색",
+          "evidence": "검정 자루도와 청록 덩굴 배경."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_010",
+      "canonicalOrder": 10,
+      "name": "딜리버드",
+      "cardNumber": "010/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_010.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "빨강 · 흰색 · 초록 · 갈색",
+          "evidence": "빨강·흰색 딜리버드와 초록 숲."
+        },
+        {
+          "theme": "season",
+          "category": "숲 · 나무",
+          "evidence": "햇빛이 드는 숲과 나무 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_011",
+      "canonicalOrder": 11,
+      "name": "크래시 해머",
+      "cardNumber": "011/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_011.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "빨강 · 주황 · 노랑 · 검정 · 은색",
+          "evidence": "붉은 해머와 노랑·주황 충격파가 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_012",
+      "canonicalOrder": 12,
+      "name": "포켓패드",
+      "cardNumber": "012/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_012.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 빨강 · 흰색 · 청록",
+          "evidence": "하늘색 배경과 빨강·흰색 포켓패드가 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_013",
+      "canonicalOrder": 13,
+      "name": "하이퍼볼",
+      "cardNumber": "013/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_013.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "검정 · 노랑 · 주황 · 빨강",
+          "evidence": "검정·노랑 하이퍼볼과 주황·빨강 빛줄기가 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_014",
+      "canonicalOrder": 14,
+      "name": "풍선",
+      "cardNumber": "014/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_014.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "빨강 · 초록 · 연두 · 흰색",
+          "evidence": "빨간 풍선과 초록 배경이 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_015",
+      "canonicalOrder": 15,
+      "name": "가이",
+      "cardNumber": "015/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_015.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "분홍 · 베이지 · 남색 · 초록 · 하늘색",
+          "evidence": "분홍 머리·베이지 재킷과 남색·초록 도심 배경."
+        },
+        {
+          "theme": "street",
+          "category": "도심 거리 · 상가 건물",
+          "evidence": "도심 거리와 상가 건물, 간판이 보이는 장면."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_016",
+      "canonicalOrder": 16,
+      "name": "릴리에의 결심",
+      "cardNumber": "016/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_016.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 초록 · 흰색 · 노랑",
+          "evidence": "하늘색 바다와 초록 초원, 흰 모자·원피스."
+        },
+        {
+          "theme": "season",
+          "category": "해안 · 꽃밭 · 초원",
+          "evidence": "해안과 초원 풍경 속에 서 있는 릴리에."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_017",
+      "canonicalOrder": 17,
+      "name": "보스의 지령",
+      "cardNumber": "017/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_017.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "자주 · 검정 · 분홍 · 갈색",
+          "evidence": "자주·검정 정장과 분홍 벽, 갈색 의자."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_018",
+      "canonicalOrder": 18,
+      "name": "아이리스의 투지",
+      "cardNumber": "018/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_018.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "분홍 · 보라 · 흰색 · 빨강",
+          "evidence": "분홍 의상과 보라 머리, 흰 기둥과 붉은 바닥."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_019",
+      "canonicalOrder": 19,
+      "name": "저지맨",
+      "cardNumber": "019/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_019.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "주황 · 파랑 · 검정 · 형광분홍 · 연두",
+          "evidence": "주황 조명과 파란 경기장 배경, 검정·형광분홍 의상."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_020",
+      "canonicalOrder": 20,
+      "name": "조로아",
+      "cardNumber": "020/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_020.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "보라 · 주황 · 노랑 · 초록",
+          "evidence": "보라 지붕과 주황 창가 조명, 초록 화분."
+        },
+        {
+          "theme": "street",
+          "category": "마을 · 지붕 · 창가 조명",
+          "evidence": "마을 지붕과 창가 조명을 내려다보는 시가지 장면."
+        }
+      ]
+    },
+    {
+      "set": "MEZ",
+      "code": "MEZ_021",
+      "canonicalOrder": 21,
+      "name": "기본 악 에너지",
+      "cardNumber": "021/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mez/MEZ_DAR.webp",
+      "themes": []
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_001",
+      "canonicalOrder": 1,
+      "name": "쉐이미",
+      "cardNumber": "001/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_001.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 흰색 · 초록 · 빨강",
+          "evidence": "하늘색 하늘과 흰 셰이미, 빨간 스카프."
+        },
+        {
+          "theme": "season",
+          "category": "맑은 하늘 · 구름 · 나뭇가지",
+          "evidence": "구름 낀 파란 하늘과 나뭇가지가 보이는 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_002",
+      "canonicalOrder": 2,
+      "name": "비리디온",
+      "cardNumber": "002/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_002.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "주황 · 빨강 · 초록 · 검정",
+          "evidence": "주황·빨강 흙먼지와 초록 비리디온."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_003",
+      "canonicalOrder": 3,
+      "name": "나오하",
+      "cardNumber": "003/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_003.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "연두 · 하늘색 · 노랑 · 분홍",
+          "evidence": "연두 나오하와 하늘색 침구, 노랑 튤립."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_004",
+      "canonicalOrder": 4,
+      "name": "나로테",
+      "cardNumber": "004/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_004.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "초록 · 하늘색 · 분홍 · 흰색",
+          "evidence": "초록 나로테와 하늘색 바람 배경."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_005",
+      "canonicalOrder": 5,
+      "name": "마스카나 ex",
+      "cardNumber": "005/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_005.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "초록 · 분홍 · 검정 · 노랑 · 하늘색",
+          "evidence": "초록 마스카나와 분홍 꽃, 색색의 꽃잎."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_006",
+      "canonicalOrder": 6,
+      "name": "미니브",
+      "cardNumber": "006/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_006.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "연두 · 노랑 · 초록 · 갈색",
+          "evidence": "연두 미니브와 풀밭 배경."
+        },
+        {
+          "theme": "season",
+          "category": "초원 · 풀밭",
+          "evidence": "풀이 우거진 초원 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_007",
+      "canonicalOrder": 7,
+      "name": "올리뇨",
+      "cardNumber": "007/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_007.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "연두 · 노랑 · 하늘색 · 흰색",
+          "evidence": "연두 올리뉴와 노랑 열매, 흰 꽃밭과 바다."
+        },
+        {
+          "theme": "season",
+          "category": "해안 · 꽃밭 · 나무",
+          "evidence": "나무와 흰 꽃밭, 바다가 보이는 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_008",
+      "canonicalOrder": 8,
+      "name": "올리르바",
+      "cardNumber": "008/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_008.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "초록 · 갈색 · 노랑 · 보라",
+          "evidence": "초록 숲과 올리르바, 황금빛 오일."
+        },
+        {
+          "theme": "season",
+          "category": "숲 · 풀밭",
+          "evidence": "푸른 풀밭과 꽃이 보이는 숲 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_009",
+      "canonicalOrder": 9,
+      "name": "딜리버드",
+      "cardNumber": "009/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_009.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "빨강 · 흰색 · 초록 · 갈색",
+          "evidence": "빨강·흰색 딜리버드와 초록 숲."
+        },
+        {
+          "theme": "season",
+          "category": "숲 · 나무",
+          "evidence": "햇빛이 드는 숲과 나무 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_010",
+      "canonicalOrder": 10,
+      "name": "이상한사탕",
+      "cardNumber": "010/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_010.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "파랑 · 주황 · 분홍 · 빨강",
+          "evidence": "파란 포장 사탕과 주황·분홍 소용돌이 배경이 만드는 다색 팔레트."
+        },
+        {
+          "theme": "food",
+          "category": "파란 사탕 · 간식",
+          "evidence": "파란 포장 사탕이 카드 일러스트의 핵심 소재로 등장함."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_011",
+      "canonicalOrder": 11,
+      "name": "포켓패드",
+      "cardNumber": "011/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_011.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 빨강 · 흰색 · 청록",
+          "evidence": "하늘색 배경과 빨강·흰색 포켓패드가 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_012",
+      "canonicalOrder": 12,
+      "name": "하이퍼볼",
+      "cardNumber": "012/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_012.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "검정 · 노랑 · 주황 · 빨강",
+          "evidence": "검정·노랑 하이퍼볼과 주황·빨강 빛줄기가 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_013",
+      "canonicalOrder": 13,
+      "name": "풍선",
+      "cardNumber": "013/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_013.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "빨강 · 초록 · 연두 · 흰색",
+          "evidence": "빨간 풍선과 초록 배경이 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_014",
+      "canonicalOrder": 14,
+      "name": "가이",
+      "cardNumber": "014/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_014.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "분홍 · 베이지 · 남색 · 초록 · 하늘색",
+          "evidence": "분홍 머리·베이지 재킷과 남색·초록 도심 배경."
+        },
+        {
+          "theme": "street",
+          "category": "도심 거리 · 상가 건물",
+          "evidence": "도심 거리와 상가 건물, 간판이 보이는 장면."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_015",
+      "canonicalOrder": 15,
+      "name": "릴리에의 결심",
+      "cardNumber": "015/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_015.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 초록 · 흰색 · 노랑",
+          "evidence": "하늘색 바다와 초록 초원, 흰 모자·원피스."
+        },
+        {
+          "theme": "season",
+          "category": "해안 · 꽃밭 · 초원",
+          "evidence": "해안과 초원 풍경 속에 서 있는 릴리에."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_016",
+      "canonicalOrder": 16,
+      "name": "보스의 지령",
+      "cardNumber": "016/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_016.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "자주 · 검정 · 분홍 · 갈색",
+          "evidence": "자주·검정 정장과 분홍 벽, 갈색 의자."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_017",
+      "canonicalOrder": 17,
+      "name": "빛나",
+      "cardNumber": "017/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_017.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 초록 · 분홍 · 빨강 · 노랑",
+          "evidence": "하늘색 하늘과 초록 초원, 분홍 치마."
+        },
+        {
+          "theme": "season",
+          "category": "초원 · 산 · 맑은 하늘",
+          "evidence": "맑은 하늘 아래 초원과 산이 보이는 야외 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_018",
+      "canonicalOrder": 18,
+      "name": "나오하",
+      "cardNumber": "018/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_018.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "초록 · 주황 · 노랑 · 하늘색",
+          "evidence": "초록 나오하와 주황·노랑 꽃, 스테인드글라스 창."
+        },
+        {
+          "theme": "season",
+          "category": "꽃밭 · 정원 · 봄",
+          "evidence": "꽃이 만발한 정원 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEM",
+      "code": "MEM_019",
+      "canonicalOrder": 19,
+      "name": "기본 풀 에너지",
+      "cardNumber": "019/017",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mem/MEM_GRA.webp",
+      "themes": []
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_001",
+      "canonicalOrder": 1,
+      "name": "쥬피썬더",
+      "cardNumber": "001/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_001.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "노랑 · 검정 · 주황 · 흰색",
+          "evidence": "번개를 두른 쥬피썬더와 검은 배경, 노랑 번개."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_002",
+      "canonicalOrder": 2,
+      "name": "로토무",
+      "cardNumber": "002/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_002.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "초록 · 빨강 · 하늘색 · 노랑",
+          "evidence": "초록 숲 배경과 빨강 몸체의 로토무."
+        },
+        {
+          "theme": "season",
+          "category": "숲 · 초원",
+          "evidence": "나무가 선 밝은 숲 속 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_003",
+      "canonicalOrder": 3,
+      "name": "빠모",
+      "cardNumber": "003/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_003.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "주황 · 초록 · 하늘색 · 분홍",
+          "evidence": "주황 빠모와 초록 잎, 흰 꽃."
+        },
+        {
+          "theme": "season",
+          "category": "나무 · 꽃",
+          "evidence": "나뭇가지와 잎, 흰 꽃이 보이는 야외 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_004",
+      "canonicalOrder": 4,
+      "name": "빠모트",
+      "cardNumber": "004/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_004.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "연두 · 초록 · 주황 · 하늘색",
+          "evidence": "연잎과 물방울 사이의 주황빛 빠모트."
+        },
+        {
+          "theme": "season",
+          "category": "연못 · 연잎 · 물방울",
+          "evidence": "연잎과 물방울이 가득한 연못 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_005",
+      "canonicalOrder": 5,
+      "name": "빠르모트",
+      "cardNumber": "005/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_005.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "주황 · 초록 · 하늘색 · 노랑",
+          "evidence": "초록 초원과 하늘, 주황 빠르모트."
+        },
+        {
+          "theme": "season",
+          "category": "초원 · 언덕",
+          "evidence": "초록 언덕과 하늘이 보이는 초원 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_006",
+      "canonicalOrder": 6,
+      "name": "미라이돈",
+      "cardNumber": "006/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_006.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "보라 · 하늘색 · 흰색 · 파랑",
+          "evidence": "하늘색 설산·물보라와 보라 미라이돈."
+        },
+        {
+          "theme": "season",
+          "category": "설산 · 물보라",
+          "evidence": "눈 덮인 산과 맑은 하늘, 물보라가 보이는 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_007",
+      "canonicalOrder": 7,
+      "name": "켄타로스",
+      "cardNumber": "007/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_007.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "갈색 · 주황 · 하늘색 · 초록",
+          "evidence": "갈색 켄타로스와 흙먼지, 하늘색 하늘."
+        },
+        {
+          "theme": "season",
+          "category": "평원 · 초원",
+          "evidence": "초원 평원을 달리는 장면."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_008",
+      "canonicalOrder": 8,
+      "name": "이브이",
+      "cardNumber": "008/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_008.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "갈색 · 초록 · 하늘색 · 노랑",
+          "evidence": "연잎 연못과 초록 풀, 갈색 이브이."
+        },
+        {
+          "theme": "season",
+          "category": "연못 · 초원 · 연잎",
+          "evidence": "연잎이 떠 있는 물가와 초원 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_009",
+      "canonicalOrder": 9,
+      "name": "이브이 ex",
+      "cardNumber": "009/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_009.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "갈색 · 크림 · 하늘색 · 초록",
+          "evidence": "갈색·크림 이브이와 바람 소용돌이."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_010",
+      "canonicalOrder": 10,
+      "name": "딜리버드",
+      "cardNumber": "010/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_010.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "빨강 · 흰색 · 초록 · 갈색",
+          "evidence": "빨강·흰색 딜리버드와 초록 숲."
+        },
+        {
+          "theme": "season",
+          "category": "숲 · 나무",
+          "evidence": "햇빛이 드는 숲과 나무 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_011",
+      "canonicalOrder": 11,
+      "name": "이상한사탕",
+      "cardNumber": "011/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_011.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "파랑 · 주황 · 분홍 · 빨강",
+          "evidence": "파란 포장 사탕과 주황·분홍 소용돌이 배경이 만드는 다색 팔레트."
+        },
+        {
+          "theme": "food",
+          "category": "파란 사탕 · 간식",
+          "evidence": "파란 포장 사탕이 카드 일러스트의 핵심 소재로 등장함."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_012",
+      "canonicalOrder": 12,
+      "name": "포켓패드",
+      "cardNumber": "012/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_012.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 빨강 · 흰색 · 청록",
+          "evidence": "하늘색 배경과 빨강·흰색 포켓패드가 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_013",
+      "canonicalOrder": 13,
+      "name": "하이퍼볼",
+      "cardNumber": "013/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_013.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "검정 · 노랑 · 주황 · 빨강",
+          "evidence": "검정·노랑 하이퍼볼과 주황·빨강 빛줄기가 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_014",
+      "canonicalOrder": 14,
+      "name": "풍선",
+      "cardNumber": "014/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_014.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "빨강 · 초록 · 연두 · 흰색",
+          "evidence": "빨간 풍선과 초록 배경이 화면을 지배함."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_015",
+      "canonicalOrder": 15,
+      "name": "가이",
+      "cardNumber": "015/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_015.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "분홍 · 베이지 · 남색 · 초록 · 하늘색",
+          "evidence": "분홍 머리·베이지 재킷과 남색·초록 도심 배경."
+        },
+        {
+          "theme": "street",
+          "category": "도심 거리 · 상가 건물",
+          "evidence": "도심 거리와 상가 건물, 간판이 보이는 장면."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_016",
+      "canonicalOrder": 16,
+      "name": "릴리에의 결심",
+      "cardNumber": "016/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_016.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 초록 · 흰색 · 노랑",
+          "evidence": "하늘색 바다와 초록 초원, 흰 모자·원피스."
+        },
+        {
+          "theme": "season",
+          "category": "해안 · 꽃밭 · 초원",
+          "evidence": "해안과 초원 풍경 속에 서 있는 릴리에."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_017",
+      "canonicalOrder": 17,
+      "name": "보스의 지령",
+      "cardNumber": "017/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_017.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "자주 · 검정 · 분홍 · 갈색",
+          "evidence": "자주·검정 정장과 분홍 벽, 갈색 의자."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_018",
+      "canonicalOrder": 18,
+      "name": "빛나",
+      "cardNumber": "018/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_018.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "하늘색 · 초록 · 분홍 · 빨강 · 노랑",
+          "evidence": "하늘색 하늘과 초록 초원, 분홍 치마."
+        },
+        {
+          "theme": "season",
+          "category": "초원 · 산 · 맑은 하늘",
+          "evidence": "맑은 하늘 아래 초원과 산이 보이는 야외 풍경."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_019",
+      "canonicalOrder": 19,
+      "name": "저지맨",
+      "cardNumber": "019/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_019.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "주황 · 파랑 · 검정 · 형광분홍 · 연두",
+          "evidence": "주황 조명과 파란 경기장 배경, 검정·형광분홍 의상."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_020",
+      "canonicalOrder": 20,
+      "name": "이브이",
+      "cardNumber": "020/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_020.webp",
+      "themes": [
+        {
+          "theme": "color",
+          "category": "갈색 · 주황 · 하늘색 · 초록",
+          "evidence": "배낭·물병·지도·나침반과 갈색 이브이가 만드는 다색 팔레트."
+        }
+      ]
+    },
+    {
+      "set": "MEE",
+      "code": "MEE_021",
+      "canonicalOrder": 21,
+      "name": "기본 번개 에너지",
+      "cardNumber": "021/019",
+      "image": "https://digital-card-binder.github.io/assets/cards/mega/mee/MEE_LIG.webp",
+      "themes": []
+    }
+  ]
+}

@@ -36,13 +36,13 @@
     "masterSetCount": 285,
     "masterCardCount": 20328,
     "themeCount": 12,
-    "themeCardSlots": 24284,
-    "uniqueThemeCards": 15834,
-    "strictCompleteSetCount": 118,
+    "themeCardSlots": 24372,
+    "uniqueThemeCards": 15892,
+    "strictCompleteSetCount": 121,
     "baselineSetCount": 273,
     "baselineRemainingSetCount": 164,
     "incrementalSetCount": 12,
-    "incrementalIncompleteSetCount": 3,
+    "incrementalIncompleteSetCount": 0,
     "changedBaselineSetCount": 1,
     "changedBaselineIncompleteSetCount": 0,
     "unknownThemeSetReferenceCount": 0
@@ -55,16 +55,8 @@
   "incrementalGate": {
     "status": "pass",
     "rule": "2026-10-06 baseline 이후 신규 세트는 원칙적으로 12테마 검수 complete가 필요하다. 명시 등록된 catalog-only-pending-theme-review는 카드 수와 공식 출시 근거가 맞을 때만 일반 도감 등록을 허용하며 검수 완료로 표시하지 않는다. 기존 세트 변경은 계속 차단한다.",
-    "incrementalIncompleteSetCodes": [
-      "MEZ",
-      "MEM",
-      "MEE"
-    ],
-    "catalogOnlyPendingSetCodes": [
-      "MEZ",
-      "MEM",
-      "MEE"
-    ],
+    "incrementalIncompleteSetCodes": [],
+    "catalogOnlyPendingSetCodes": [],
     "blockingIncrementalIncompleteSetCodes": [],
     "danglingCatalogOnlyRegistrations": [],
     "changedBaselineIncompleteSetCodes": [],
@@ -123,8 +115,8 @@
     {
       "code": "night",
       "name": "밤 · 달빛",
-      "cardSlots": 548,
-      "setCount": 121,
+      "cardSlots": 549,
+      "setCount": 122,
       "rarities": [
         "AR",
         "C",
@@ -140,8 +132,8 @@
     {
       "code": "season",
       "name": "계절 · 풍경",
-      "cardSlots": 6375,
-      "setCount": 162,
+      "cardSlots": 6397,
+      "setCount": 165,
       "rarities": [
         "AR",
         "C",
@@ -162,8 +154,8 @@
     {
       "code": "color",
       "name": "컬러 도감",
-      "cardSlots": 14889,
-      "setCount": 208,
+      "cardSlots": 14947,
+      "setCount": 211,
       "rarities": [
         "A",
         "AR",
@@ -216,8 +208,8 @@
     {
       "code": "food",
       "name": "음식 · 먹는 포켓몬",
-      "cardSlots": 190,
-      "setCount": 72,
+      "cardSlots": 193,
+      "setCount": 75,
       "rarities": [
         "AR",
         "C",
@@ -248,8 +240,8 @@
     {
       "code": "street",
       "name": "도시 · 스트리트",
-      "cardSlots": 1199,
-      "setCount": 129,
+      "cardSlots": 1203,
+      "setCount": 132,
       "rarities": [
         "AR",
         "C",
@@ -285,9 +277,9 @@
       "era": "M",
       "setCount": 26,
       "cardCount": 2218,
-      "completeSetCount": 23,
-      "remainingSetCount": 3,
-      "currentThemeSlots": 3574
+      "completeSetCount": 26,
+      "remainingSetCount": 0,
+      "currentThemeSlots": 3662
     },
     {
       "era": "SV",
@@ -355,27 +347,6 @@
     }
   ],
   "nextQueue": [
-    {
-      "era": "M",
-      "code": "MEE",
-      "name": "MEGA 스타터 세트 ex 「이브이 ex」",
-      "cardCount": 21,
-      "status": "unregistered"
-    },
-    {
-      "era": "M",
-      "code": "MEM",
-      "name": "MEGA 스타터 세트 ex 「나오하&마스카나 ex」",
-      "cardCount": 19,
-      "status": "unregistered"
-    },
-    {
-      "era": "M",
-      "code": "MEZ",
-      "name": "MEGA 스타터 세트 ex 「조로아&조로아크 ex」",
-      "cardCount": 21,
-      "status": "unregistered"
-    },
     {
       "era": "SV",
       "code": "CLL",
@@ -563,6 +534,27 @@
       "code": "SMN",
       "name": "파워업덱 BOX 「TAG TEAM GX」",
       "cardCount": 44,
+      "status": "partial"
+    },
+    {
+      "era": "SM",
+      "code": "SML",
+      "name": "패밀리 포켓몬 카드 게임",
+      "cardCount": 57,
+      "status": "partial"
+    },
+    {
+      "era": "SM",
+      "code": "SMM",
+      "name": "스타터 세트 TAG TEAM GX",
+      "cardCount": 33,
+      "status": "partial"
+    },
+    {
+      "era": "SM",
+      "code": "sm60B",
+      "name": "전격 스타터 세트 「라이코 GX」",
+      "cardCount": 23,
       "status": "partial"
     }
   ],
@@ -4971,9 +4963,15 @@
       "cardCount": 21,
       "origin": "incremental",
       "changedSinceBaseline": false,
-      "status": "unregistered",
-      "reviewedAt": "",
-      "themeHits": {}
+      "status": "complete",
+      "reviewedAt": "2026-12-04",
+      "themeHits": {
+        "night": 1,
+        "season": 4,
+        "color": 20,
+        "food": 1,
+        "street": 2
+      }
     },
     {
       "era": "M",
@@ -4982,9 +4980,14 @@
       "cardCount": 19,
       "origin": "incremental",
       "changedSinceBaseline": false,
-      "status": "unregistered",
-      "reviewedAt": "",
-      "themeHits": {}
+      "status": "complete",
+      "reviewedAt": "2026-12-04",
+      "themeHits": {
+        "season": 8,
+        "color": 18,
+        "food": 1,
+        "street": 1
+      }
     },
     {
       "era": "M",
@@ -4993,9 +4996,14 @@
       "cardCount": 21,
       "origin": "incremental",
       "changedSinceBaseline": false,
-      "status": "unregistered",
-      "reviewedAt": "",
-      "themeHits": {}
+      "status": "complete",
+      "reviewedAt": "2026-12-04",
+      "themeHits": {
+        "season": 10,
+        "color": 20,
+        "food": 1,
+        "street": 1
+      }
     }
   ],
   "unknownThemeSetRefs": []

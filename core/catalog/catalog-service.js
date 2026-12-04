@@ -65,7 +65,7 @@
       "unit": "개"
     },
     "artThemes": {
-      "itemCount": 24284,
+      "itemCount": 24372,
       "groupCount": 12,
       "unit": "장"
     }
