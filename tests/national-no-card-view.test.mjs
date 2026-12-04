@@ -27,7 +27,7 @@ test("hide-no-card switch is saved to the account so every device matches", () =
   const manager = readFileSync(new URL("../firebase-collection-manager.js", import.meta.url), "utf8");
   const rules = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
   assert.match(manager, /writePrefs: writeNationalPrefs/);
-  assert.match(manager, /for (const key of \["hideNoCard", "quickCollect"\])/);
+  assert.match(manager, /for \(const key of \["hideNoCard", "quickCollect"\]\)/);
   assert.match(app, /store\.writePrefs\(\{ hideNoCard \}\)/);
   assert.match(app, /void syncPrefsFromAccount\(uid\)/);
   assert.match(rules, /hasOnly\(\["schemaVersion", "picks", "prefs", "updatedAt"\]\)/);
