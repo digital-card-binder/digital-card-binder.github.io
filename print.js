@@ -1,6 +1,6 @@
 "use strict";
 
-const PRINT_ASSET_VERSIONS = {"./packs-promo-helper.js":"d3bbfc1a7996"};
+const PRINT_ASSET_VERSIONS = {"./packs-promo-helper.js":"e268297a1b22"};
 
 (function(){
   const button=document.querySelector("[data-print-page]");

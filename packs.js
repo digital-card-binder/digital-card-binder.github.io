@@ -154,6 +154,8 @@ let era = "all";
 let status = "all";
 let query = "";
 let promoQuery = "";
+let promoVisible = 24;
+const PROMO_PAGE = 24;
 let promoEra = "all";
 let promoType = "all";
 let promoMaster = [];
@@ -1082,9 +1084,9 @@ function createPromoCard(pack, collectionView = false) {
 
 function promoMatches(pack) {
   const normalized = normalizeSearch(promoQuery);
-  if (!normalized) return false;
   if (promoEra !== "all" && pack.era !== promoEra) return false;
   if (promoType !== "all" && pack.type !== promoType) return false;
+  if (!normalized) return true;
   return normalizeSearch([
     pack.name,
     pack.cardNumber,
@@ -1123,23 +1125,21 @@ function renderMyPromoCollection() {
   $("my-promo-empty").hidden = owned.length !== 0;
 }
 
+const promoEraOrder = { M: 0, SV: 1, S: 2, OTHER: 3 };
+
 function renderPromoResults() {
   const normalized = normalizeSearch(promoQuery);
   const host = $("promo-results");
-  const idle = $("promo-search-idle");
+  const more = $("promo-more");
   const resultsBar = document.querySelector(".promo-results-bar");
 
-  if (!normalized) {
-    host.replaceChildren();
-    host.hidden = true;
-    idle.hidden = false;
-    resultsBar.hidden = true;
-    $("promo-result-count").textContent = "0";
-    $("promo-empty").hidden = true;
-    return;
-  }
-
-  const shown = allPromoPacks().filter(promoMatches).sort((a, b) => {
+  const matched = allPromoPacks().filter(promoMatches);
+  const shown = matched.sort((a, b) => {
+    if (!normalized) {
+      return (promoEraOrder[a.era] ?? 9) - (promoEraOrder[b.era] ?? 9)
+        || (b.year || 0) - (a.year || 0)
+        || a.name.localeCompare(b.name, "ko");
+    }
     const score = (pack) => {
       const name = normalizeSearch(pack.name);
       const number = normalizeSearch(pack.cardNumber);
@@ -1149,12 +1149,45 @@ function renderPromoResults() {
     };
     return score(a) - score(b) || (b.year || 0) - (a.year || 0) || a.name.localeCompare(b.name, "ko");
   });
-  host.replaceChildren(...shown.map((pack) => createPromoCard(pack, false)));
+
+  const page = shown.slice(0, promoVisible);
+  const nodes = [];
+  let lastEra = null;
+  page.forEach((pack) => {
+    if (!normalized && promoEra === "all" && pack.era !== lastEra) {
+      const heading = document.createElement("h4");
+      heading.className = "promo-era-heading";
+      heading.textContent = `${promoEraLabels[pack.era] || pack.era} · ${
+        shown.filter((item) => item.era === pack.era).length
+      }종`;
+      nodes.push(heading);
+      lastEra = pack.era;
+    }
+    nodes.push(createPromoCard(pack, false));
+  });
+  host.replaceChildren(...nodes);
   host.hidden = shown.length === 0;
-  idle.hidden = true;
   resultsBar.hidden = false;
+  $("promo-results-label").textContent = normalized ? "검색 결과" : "전체 목록";
   $("promo-result-count").textContent = shown.length;
   $("promo-empty").hidden = shown.length !== 0;
+  more.hidden = shown.length <= page.length;
+  more.textContent = `더 보기 (${page.length} / ${shown.length})`;
+}
+
+function setPackView(view) {
+  const promo = view === "promo";
+  $("pack-regular-panel").hidden = promo;
+  $("pack-promo-panel").hidden = !promo;
+  $("pack-tab-regular").classList.toggle("is-active", !promo);
+  $("pack-tab-promo").classList.toggle("is-active", promo);
+  $("pack-tab-regular").setAttribute("aria-selected", String(!promo));
+  $("pack-tab-promo").setAttribute("aria-selected", String(promo));
+  try {
+    history.replaceState(null, "", promo ? "#promo" : location.pathname + location.search);
+  } catch (error) {
+    /* ignore */
+  }
 }
 
 function renderPromo() {
@@ -1264,6 +1297,7 @@ async function saveCustomPromo(event) {
       dispatchPackChange(`promo:${draft.id}`);
     });
     promoQuery = draft.name;
+    promoVisible = PROMO_PAGE;
     $("promo-search").value = draft.name;
     renderPromo();
     closePromoCreateDialog();
@@ -1342,16 +1376,27 @@ function initDialogs() {
 }
 
 function initPromoControls() {
+  document.querySelectorAll("[data-pack-view]").forEach((button) => {
+    button.addEventListener("click", () => setPackView(button.dataset.packView));
+  });
+  if (location.hash === "#promo") setPackView("promo");
+  $("promo-more").addEventListener("click", () => {
+    promoVisible += PROMO_PAGE;
+    renderPromoResults();
+  });
   $("promo-search").addEventListener("input", (event) => {
     promoQuery = event.target.value;
+    promoVisible = PROMO_PAGE;
     renderPromoResults();
   });
   $("promo-era-filter").addEventListener("change", (event) => {
     promoEra = event.target.value;
+    promoVisible = PROMO_PAGE;
     renderPromoResults();
   });
   $("promo-type-filter").addEventListener("change", (event) => {
     promoType = event.target.value;
+    promoVisible = PROMO_PAGE;
     renderPromoResults();
   });
 }
@@ -1372,7 +1417,6 @@ async function bootstrapPackDex() {
     console.error("프로모 마스터 DB를 불러오지 못했습니다.", error);
     $("promo-master-count").textContent = "0";
     $("promo-empty").hidden = false;
-    $("promo-search-idle").hidden = true;
     document.querySelector(".promo-results-bar").hidden = true;
     $("promo-empty").querySelector("h3").textContent = "프로모 DB를 불러오지 못했습니다";
     $("promo-empty").querySelector("p").textContent = "잠시 후 페이지를 새로고침해 주세요.";

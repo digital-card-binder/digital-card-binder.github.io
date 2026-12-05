@@ -101,8 +101,8 @@
       host.querySelectorAll("button").forEach((item) => {
         item.classList.toggle("is-active", item === button);
       });
-      promoPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.setTimeout(() => document.getElementById("promo-search")?.focus({ preventScroll: true }), 450);
+      document.getElementById("pack-tab-promo")?.click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
     host.append(button);
   }

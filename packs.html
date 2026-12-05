@@ -26,7 +26,7 @@
     <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png" sizes="180x180" />
     <link rel="stylesheet" href="./styles.css?v=8cfc49b6727a" />
     <link rel="stylesheet" href="./legal.css?v=03094f5ceaea" />
-    <link rel="stylesheet" href="./packs.css?v=670bf4fdbd90" />
+    <link rel="stylesheet" href="./packs.css?v=78d16771d769" />
     <link rel="stylesheet" href="./print.css?v=f74be068586c" />
     <link rel="stylesheet" href="./collection-manager.css?v=332f22b3a57d" />
     <link rel="stylesheet" href="./collector.css?v=229c1c5274f4" />
@@ -45,14 +45,14 @@
     <script src="./collector-collection-registry.js?v=97e84366c43f" defer></script>
     <script src="./collector-public-view.js?v=fbcabd853c6b" defer></script>
     <script src="./collector-public-sync.js?v=ecbb5d1ba6a1" defer></script>
-    <script src="./collector-nav.js?v=525dd9659f8a" defer></script>
+    <script src="./collector-nav.js?v=cf7dfa1224d3" defer></script>
     <script src="./card-scanner.js?v=02ca69772bed" defer data-card-scanner-script="true"></script>
     <script src="./collection-preview.js?v=3c032388ba5a" defer></script>
-    <script src="./packs.js?v=86606b28cc18" defer></script>
+    <script src="./packs.js?v=953fe6a3586b" defer></script>
     <script src="./detail-card-navigation.js?v=2afbeb8b4d8c" defer></script>
-    <script src="./packs-promo-helper.js?v=d3bbfc1a7996" defer></script>
+    <script src="./packs-promo-helper.js?v=e268297a1b22" defer></script>
     <script src="./owner-sheets-sync.js?v=25ad1ad1f73f" defer></script>
-    <script src="./print.js?v=22bba70948dc" defer></script>
+    <script src="./print.js?v=6489d98b391a" defer></script>
     <link rel="stylesheet" href="./ui-consistency.css?v=2f899200d4dc" />
       <script src="./site-mobile-nav.js?v=21c362374270" defer></script>
       <script src="./core/wish/wishlist.js?v=5d8f4a522360" defer></script>
@@ -114,7 +114,7 @@
       <main id="main-content" class="main-content">
         <section class="hero pack-hero" aria-labelledby="page-title">
           <div class="hero-glow hero-glow--one" aria-hidden="true"></div><div class="hero-glow hero-glow--two" aria-hidden="true"></div>
-          <div class="hero-content"><h1 id="page-title">팩 전종수집</h1><p class="hero-description">오리지널·ADV·DP·BW·XY·썬&문·소드&실드·스칼렛&바이올렛·MEGA 정규팩을 한곳에서 전종수집하고,<br />프로모팩·미개봉 배포팩·영화 및 행사 배포 카드는 검색해 실제 보유 항목만 기록하는 컬렉션</p></div>
+          <div class="hero-content"><h1 id="page-title">팩 전종수집</h1><p class="hero-description">오리지널·ADV·DP·BW·XY·썬&문·소드&실드·스칼렛&바이올렛·MEGA 정규팩을 한곳에서 전종수집하고,<br />프로모팩·미개봉 배포팩·영화 및 행사 배포 카드는 '프로모 컬렉션' 탭에서 둘러보며 기록하는 컬렉션</p></div>
           <div class="hero-progress" aria-label="정규팩 수집 현황">
             <div class="progress-ring" id="pack-progress-ring" aria-hidden="true"><div><strong id="pack-rate">—</strong><span>완성률</span></div></div>
             <div class="hero-progress-copy"><span>정규팩 수집 현황</span><strong><b id="pack-owned">—</b><small> / <span id="pack-total">—</span>팩</small></strong><p>미수집 <b id="pack-missing">—</b>팩</p></div>
@@ -127,7 +127,12 @@
           <article class="stat-card stat-card--rate"><span class="stat-icon">↗</span><div><span>전체 수집률</span><strong><b id="stat-pack-rate">—</b><small>%</small></strong></div></article>
         </section>
 
-        <section class="catalog-panel" aria-labelledby="pack-catalog-title">
+        <div class="pack-view-tabs" role="tablist" aria-label="팩 도감 보기">
+          <button id="pack-tab-regular" class="is-active" type="button" role="tab" aria-selected="true" data-pack-view="regular">정규팩</button>
+          <button id="pack-tab-promo" type="button" role="tab" aria-selected="false" data-pack-view="promo">프로모 컬렉션</button>
+        </div>
+
+        <section id="pack-regular-panel" class="catalog-panel" aria-labelledby="pack-catalog-title">
           <div class="catalog-heading">
             <div><h2 id="pack-catalog-title">한국판 정규팩</h2></div>
             <div class="catalog-actions"><button class="print-button" type="button" data-print-page>인쇄 · PDF 저장</button></div>
@@ -141,7 +146,7 @@
           <div id="pack-empty" class="empty-state" hidden><h3>검색 결과가 없습니다</h3><p>검색어나 필터를 바꿔보세요.</p></div>
         </section>
 
-        <section class="catalog-panel promo-catalog-panel" aria-labelledby="promo-catalog-title">
+        <section id="pack-promo-panel" class="catalog-panel promo-catalog-panel" aria-labelledby="promo-catalog-title" hidden>
           <div class="catalog-heading promo-catalog-heading">
             <div>
               
@@ -163,7 +168,7 @@
             <div id="my-promo-grid" class="promo-pack-grid promo-owned-grid"></div>
             <div id="my-promo-empty" class="promo-inline-empty">
               <strong>아직 등록한 프로모가 없습니다.</strong>
-              <span>아래 마스터 DB에서 검색해 내 컬렉션에 추가해 보세요.</span>
+              <span>아래 목록에서 + 버튼으로 내 컬렉션에 추가해 보세요.</span>
             </div>
           </section>
 
@@ -179,15 +184,12 @@
             </div>
           </div>
 
-          <div id="promo-search-idle" class="promo-search-idle">
-            <strong>찾는 프로모를 검색해 주세요.</strong>
-            <span>검색 전에는 마스터 목록을 펼치지 않습니다. 카드명·번호·행사명으로 바로 찾을 수 있어요.</span>
-          </div>
-          <div class="results-bar promo-results-bar" hidden>
-            <p>검색 결과 <strong id="promo-result-count">—</strong>종</p>
+          <div class="results-bar promo-results-bar">
+            <p><span id="promo-results-label">전체</span> <strong id="promo-result-count">—</strong>종</p>
             <span>기본 DB <b id="promo-master-count">—</b>종</span>
           </div>
           <div id="promo-results" class="promo-pack-grid" aria-live="polite" hidden></div>
+          <button id="promo-more" class="manager-button promo-more" type="button" hidden>더 보기</button>
           <div id="promo-empty" class="empty-state" hidden>
             <h3>검색 결과가 없습니다</h3>
             <p>다른 이름이나 카드 번호로 검색하거나, 새 프로모를 직접 등록할 수 있습니다.</p>
