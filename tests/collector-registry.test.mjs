@@ -73,8 +73,8 @@ test("generated catalog metrics cover every core and extended dex", () => {
     assert.equal(metrics[collectionId]?.itemCount, itemCount, `${collectionId} item count`);
     assert.equal(metrics[collectionId]?.groupCount, groupCount, `${collectionId} group count`);
   }
-  assert.equal(metrics.pack.promoItemCount, 222);
-  assert.equal(metrics.pack.promoPackCount, 36);
+  assert.equal(metrics.pack.promoItemCount, 329);
+  assert.equal(metrics.pack.promoPackCount, 143);
   assert.equal(metrics.pack.promoCardCount, 186);
 });
 
@@ -564,8 +564,8 @@ test("pack projection keeps every official promo item and excludes custom promo 
     },
     "abc123def456",
   );
-  assert.equal(promos.length, 222);
-  assert.equal(projection.promoOwnedCount, 222);
+  assert.equal(promos.length, 329);
+  assert.equal(projection.promoOwnedCount, 329);
   assert.equal(projection.promoOwnedKeys.includes("promo-card-s-p-008"), true);
   assert.equal(projection.promoOwnedKeys.includes("private-custom"), false);
   assert.equal(JSON.stringify(projection).includes("private"), false);

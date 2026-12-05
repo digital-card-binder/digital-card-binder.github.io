@@ -25,8 +25,8 @@
       "itemCount": 151,
       "groupCount": 9,
       "unit": "팩",
-      "promoItemCount": 222,
-      "promoPackCount": 36,
+      "promoItemCount": 329,
+      "promoPackCount": 143,
       "promoCardCount": 186
     },
     "pokemon": {

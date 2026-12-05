@@ -4,7 +4,7 @@ const SPRITE_COLUMNS = 10;
 const SPRITE_ROWS = 7;
 const SPRITE_BACKED_PACK_COUNT = 62;
 const FIREBASE_SDK_VERSION = "12.16.0";
-const PROMO_DATA_URL = "./data/promo-packs.json?v=20260929-1";
+const PROMO_DATA_URL = "./data/promo-packs.json?v=20261205-1";
 const LEGACY_PACK_IMAGE_MANIFEST_URL = "./assets/packs/legacy/manifest.json";
 
 // 정규 확장팩 목록은 대시보드와 Google Sheets 동기화에서도 이 배열을 읽는다.
