@@ -28,6 +28,7 @@ ROSTER_PATH = ROOT / "data" / "artist-roster.json"
 SERIES_PATH = ROOT / "data" / "series.json"
 REPORT_PATH = ROOT / "data" / "audits" / "artist-series-fill.json"
 OFFICIAL_CARDS_URL = "https://pokemoncard.co.kr/cards"
+OFFICIAL_IMAGE_PREFIX = "https://cards.image.pokemonkorea.co.kr/data/"
 
 
 def image_stem(url: str) -> str:
@@ -73,6 +74,7 @@ def main() -> int:
     no_illustrator = 0
     unknown_artist: Counter = Counter()
     other_owner: list = []
+    unverified: list = []
     for group in series:
         for card in group.get("cards", []):
             illustrator = str(card.get("illustrator") or "").strip()
@@ -98,6 +100,12 @@ def main() -> int:
             number = card_number(card.get("code"), rarity)
             identity = (set_code.casefold(), printed_number(number))
             if identity in identities[name]:
+                continue
+            # 검증 규칙: 공식 이미지이거나 공식 카드 상세(pokemoncard.co.kr) 출처가 있는 카드만 추가한다.
+            source = str(card.get("source") or "")
+            if not (image.startswith(OFFICIAL_IMAGE_PREFIX) or "pokemoncard.co.kr" in source or "pokemonkorea.co.kr" in image):
+                unverified.append({"set": group["code"], "card": card.get("code"), "name": card.get("name"),
+                                   "officialIllustrator": name, "source": source})
                 continue
             entry_artist = by_name.get(name)
             if entry_artist is None:
@@ -148,11 +156,12 @@ def main() -> int:
         "noIllustratorSeriesCards": no_illustrator,
         "unknownArtists": dict(unknown_artist),
         "creditedToOtherInDex": other_owner,
+        "heldUnverifiedSource": unverified,
         "added": added,
     }
     print(f"added {report['addedCount']} cards to {report['addedArtistCount']} artists; "
           f"new visible artists {new_artists}; total artists {payload['artistCount']} cards {payload['cardCount']}; "
-          f"no-illustrator series cards {no_illustrator}; credited-to-other {len(other_owner)}; unknown artists {len(unknown_artist)}")
+          f"no-illustrator series cards {no_illustrator}; credited-to-other {len(other_owner)}; held-unverified {len(unverified)}; unknown artists {len(unknown_artist)}")
     if args.dry_run:
         return 0
     ARTISTS_PATH.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

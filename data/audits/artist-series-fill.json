@@ -1,12 +1,9 @@
 {
  "source": "data/series.json illustrator (공식 카드 상세 페이지 표기)",
- "addedCount": 5,
- "addedArtistCount": 5,
+ "addedCount": 0,
+ "addedArtistCount": 0,
  "newVisibleArtists": [],
- "addedBySeries": {
-  "M-P": 2,
-  "S-P": 3
- },
+ "addedBySeries": {},
  "noIllustratorSeriesCards": 1159,
  "unknownArtists": {},
  "creditedToOtherInDex": [
@@ -109,46 +106,42 @@
    "inDexUnder": "Toyste Beach"
   }
  ],
- "added": {
-  "5ban Graphics": [
-   {
-    "set": "M-P",
-    "cardNumber": "002/M-P PROMO",
-    "name": "라프라스 ex",
-    "series": "M-P"
-   }
-  ],
-  "kodama": [
-   {
-    "set": "M-P",
-    "cardNumber": "003/M-P PROMO",
-    "name": "이야후",
-    "series": "M-P"
-   }
-  ],
-  "Yuka Morii": [
-   {
-    "set": "S-P",
-    "cardNumber": "001/S-P PROMO",
-    "name": "빙큐보 V",
-    "series": "S-P"
-   }
-  ],
-  "Miki Tanaka": [
-   {
-    "set": "S-P",
-    "cardNumber": "002/S-P PROMO",
-    "name": "꼬모카",
-    "series": "S-P"
-   }
-  ],
-  "Pani kobayashi": [
-   {
-    "set": "S-P",
-    "cardNumber": "003/S-P PROMO",
-    "name": "에이스번",
-    "series": "S-P"
-   }
-  ]
- }
+ "heldUnverifiedSource": [
+  {
+   "set": "M-P",
+   "card": "m-p_002/M-P",
+   "name": "라프라스 ex",
+   "officialIllustrator": "5ban Graphics",
+   "source": "https://www.dogam.app/sets/01KW0T2JN2KD0BK0KB4B5DNABS/cards/01KY19CQNQQMMZADZCGECH9NVF"
+  },
+  {
+   "set": "M-P",
+   "card": "m-p_003/M-P",
+   "name": "이야후",
+   "officialIllustrator": "kodama",
+   "source": "https://www.dogam.app/sets/01KW0T2JN2KD0BK0KB4B5DNABS/cards/01KY19CR2J2ZR8DZW7P8D09J6Y"
+  },
+  {
+   "set": "S-P",
+   "card": "s-p_001/S-P",
+   "name": "빙큐보 V",
+   "officialIllustrator": "Yuka Morii",
+   "source": "https://www.dogam.app/sets/01KW0T5C9VFRTHMAC68D0V1P60/cards/01KY18W5P74NSN612223RSKPEB"
+  },
+  {
+   "set": "S-P",
+   "card": "s-p_002/S-P",
+   "name": "꼬모카",
+   "officialIllustrator": "Miki Tanaka",
+   "source": "https://www.dogam.app/sets/01KW0T5C9VFRTHMAC68D0V1P60/cards/01KY18W63W5PYF3JQZ57TTVBS9"
+  },
+  {
+   "set": "S-P",
+   "card": "s-p_003/S-P",
+   "name": "에이스번",
+   "officialIllustrator": "Pani kobayashi",
+   "source": "https://www.dogam.app/sets/01KW0T5C9VFRTHMAC68D0V1P60/cards/01KY18W6H1FAVTDZC51GG24YQR"
+  }
+ ],
+ "added": {}
 }
