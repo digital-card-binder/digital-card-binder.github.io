@@ -4,13 +4,13 @@
  "cardCount": 18759,
  "addedCount": 0,
  "added": {},
- "heldCount": 1402,
+ "heldCount": 1277,
  "heldByReason": {
-  "image-unavailable": 916,
-  "name-mismatch": 231,
-  "no-visual-match": 65,
-  "name-ambiguous": 51,
+  "image-unavailable": 813,
+  "name-mismatch": 226,
+  "no-visual-match": 75,
   "no-korean-catalog-row": 138,
+  "name-ambiguous": 24,
   "unknown-species": 1
  },
  "held": [
@@ -78,11 +78,7 @@
   {
    "artist": "5ban Graphics",
    "tcgdexPath": "M/M-P/164.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    807
-   ],
-   "catalogNames": []
+   "reason": "image-unavailable"
   },
   {
    "artist": "5ban Graphics",
@@ -163,11 +159,6 @@
   {
    "artist": "5ban Graphics",
    "tcgdexPath": "SV/SV-P/288.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SV/SVHK/016.ts",
    "reason": "image-unavailable"
   },
   {
@@ -406,36 +397,13 @@
   },
   {
    "artist": "5ban Graphics",
-   "tcgdexPath": "SM/SM10/091.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    91,
-    116
-   ]
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SM/SM9/090.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SM/SM8/083.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    77,
-    109
-   ]
-  },
-  {
-   "artist": "5ban Graphics",
    "tcgdexPath": "SM/SM8/093.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "5ban Graphics",
    "tcgdexPath": "SM/SM8a/052.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "5ban Graphics",
@@ -445,32 +413,12 @@
   {
    "artist": "5ban Graphics",
    "tcgdexPath": "SM/SM7a/058.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "5ban Graphics",
    "tcgdexPath": "SM/SM7b/050.ts",
    "reason": "no-visual-match"
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SM/SM4S/048.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SM/SM4S/049.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SM/SM3H/047.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SM/SM3H/051.ts",
-   "reason": "image-unavailable"
   },
   {
    "artist": "5ban Graphics",
@@ -535,11 +483,6 @@
   {
    "artist": "5ban Graphics",
    "tcgdexPath": "SM/SM2K/050.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SM/SM1S/056.ts",
    "reason": "image-unavailable"
   },
   {
@@ -1631,48 +1574,8 @@
   },
   {
    "artist": "Kagemaru Himeno",
-   "tcgdexPath": "S/SH/003.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "tcgdexPath": "SM/SM8b/157.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "tcgdexPath": "SM/SM8b/158.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "tcgdexPath": "SM/SM8b/159.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "tcgdexPath": "SM/SM8b/160.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "tcgdexPath": "SM/SM6b/061.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "tcgdexPath": "SM/SM6b/063.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "tcgdexPath": "SM/SM6b/073.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Kagemaru Himeno",
    "tcgdexPath": "SM/SM6b/075.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "Kagemaru Himeno",
@@ -1725,74 +1628,6 @@
    "reason": "image-unavailable"
   },
   {
-   "artist": "kantaro",
-   "tcgdexPath": "SV/SV9a/062.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    63,
-    84
-   ]
-  },
-  {
-   "artist": "kantaro",
-   "tcgdexPath": "SV/SV9a/083.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "kantaro",
-   "tcgdexPath": "SV/SV8a/191.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    194,
-    195
-   ]
-  },
-  {
-   "artist": "kantaro",
-   "tcgdexPath": "SV/SV6/097.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    96,
-    122,
-    129
-   ]
-  },
-  {
-   "artist": "kantaro",
-   "tcgdexPath": "SV/SV6/123.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "kantaro",
-   "tcgdexPath": "SV/SV3a/088.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    60,
-    83,
-    88
-   ]
-  },
-  {
-   "artist": "kantaro",
-   "tcgdexPath": "SV/SV2P/091.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    69,
-    91,
-    96
-   ]
-  },
-  {
-   "artist": "kantaro",
-   "tcgdexPath": "SV/SV1V/104.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "kantaro",
-   "tcgdexPath": "S/S12a/235.ts",
-   "reason": "image-unavailable"
-  },
-  {
    "artist": "kawayoo",
    "tcgdexPath": "SV/SV-P/132.ts",
    "reason": "name-mismatch",
@@ -1811,11 +1646,6 @@
     569
    ],
    "catalogNames": []
-  },
-  {
-   "artist": "kawayoo",
-   "tcgdexPath": "SV/SVHK/005.ts",
-   "reason": "no-visual-match"
   },
   {
    "artist": "kawayoo",
@@ -2406,30 +2236,6 @@
   },
   {
    "artist": "Megumi Mizutani",
-   "tcgdexPath": "SV/SVB/021.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SV/SVHK/017.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SV/SVHK/018.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SV/SV4K/085.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    65,
-    86
-   ]
-  },
-  {
-   "artist": "Megumi Mizutani",
    "tcgdexPath": "S/S-P/032.ts",
    "reason": "image-unavailable"
   },
@@ -2473,52 +2279,6 @@
   },
   {
    "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM12/090.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    89,
-    107
-   ]
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM12a/147.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    154,
-    198
-   ]
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM12a/158.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM11/087.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    85,
-    104
-   ]
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM11a/056.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM10/085.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    86,
-    106
-   ]
-  },
-  {
-   "artist": "Megumi Mizutani",
    "tcgdexPath": "SM/SM10/088.ts",
    "reason": "name-ambiguous",
    "candidates": [
@@ -2528,51 +2288,8 @@
   },
   {
    "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM8b/137.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Megumi Mizutani",
    "tcgdexPath": "SM/SM8b/155.ts",
    "reason": "no-visual-match"
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM7/091.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    92,
-    104
-   ]
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM7/093.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM7a/065.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM6a/049.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    50,
-    59
-   ]
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM2L/055.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM1S/066.ts",
-   "reason": "image-unavailable"
   },
   {
    "artist": "Midori Harada",
@@ -2815,42 +2532,7 @@
   },
   {
    "artist": "nagimiso",
-   "tcgdexPath": "S/SH/051.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "nagimiso",
    "tcgdexPath": "S/SJ/026.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "nagimiso",
-   "tcgdexPath": "S/S9a/064.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "nagimiso",
-   "tcgdexPath": "S/S9a/080.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "nagimiso",
-   "tcgdexPath": "S/S9a/088.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "nagimiso",
-   "tcgdexPath": "S/S8b/263.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "nagimiso",
-   "tcgdexPath": "S/S8b/274.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "nagimiso",
-   "tcgdexPath": "S/S4a/176.ts",
    "reason": "image-unavailable"
   },
   {
@@ -2861,16 +2543,6 @@
   {
    "artist": "nagimiso",
    "tcgdexPath": "SM/SM10a/062.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "nagimiso",
-   "tcgdexPath": "SM/SM6/101.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "nagimiso",
-   "tcgdexPath": "SM/SM6b/074.ts",
    "reason": "image-unavailable"
   },
   {
@@ -2895,11 +2567,6 @@
   },
   {
    "artist": "Naoki Saito",
-   "tcgdexPath": "M/MC/735.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
    "tcgdexPath": "M/M5/117.ts",
    "reason": "image-unavailable"
   },
@@ -2920,11 +2587,6 @@
   },
   {
    "artist": "Naoki Saito",
-   "tcgdexPath": "M/M2a/180.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
    "tcgdexPath": "M/M2a/219.ts",
    "reason": "image-unavailable"
   },
@@ -2932,125 +2594,6 @@
    "artist": "Naoki Saito",
    "tcgdexPath": "SV/SV11W/173.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV10/095.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV10/123.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV8/103.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    104,
-    129,
-    135
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV8/128.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV8a/198.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    164,
-    190
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV7/100.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    98,
-    124,
-    131
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV7/126.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    98,
-    124,
-    131
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV5a/063.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    62,
-    86,
-    92
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV5a/087.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    62,
-    86,
-    92
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV4a/179.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    180,
-    181
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV4M/066.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    65,
-    86
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV4M/087.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    65,
-    86
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV3/104.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    105,
-    131
-   ]
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SV/SV3/130.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    105,
-    131
-   ]
   },
   {
    "artist": "Naoki Saito",
@@ -3103,33 +2646,13 @@
   },
   {
    "artist": "Naoki Saito",
-   "tcgdexPath": "SM/SM9/087.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SM/SM9/089.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SM/SM9/108.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
    "tcgdexPath": "SM/SM9b/061.ts",
    "reason": "no-visual-match"
   },
   {
    "artist": "Naoki Saito",
    "tcgdexPath": "SM/SM7/104.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SM/SM3H/056.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "Naoki Saito",
@@ -3613,7 +3136,9 @@
    "dexIds": [
     1
    ],
-   "catalogNames": []
+   "catalogNames": [
+    "기본 풀 에너지"
+   ]
   },
   {
    "artist": "Saboteri",
@@ -3622,7 +3147,9 @@
    "dexIds": [
     4
    ],
-   "catalogNames": []
+   "catalogNames": [
+    "기본 불꽃 에너지"
+   ]
   },
   {
    "artist": "Saboteri",
@@ -3631,7 +3158,9 @@
    "dexIds": [
     7
    ],
-   "catalogNames": []
+   "catalogNames": [
+    "기본 물 에너지"
+   ]
   },
   {
    "artist": "Saboteri",
@@ -3645,7 +3174,9 @@
    "dexIds": [
     155
    ],
-   "catalogNames": []
+   "catalogNames": [
+    "기본 초 에너지"
+   ]
   },
   {
    "artist": "Saboteri",
@@ -3659,7 +3190,9 @@
    "dexIds": [
     252
    ],
-   "catalogNames": []
+   "catalogNames": [
+    "기본 악 에너지"
+   ]
   },
   {
    "artist": "Saboteri",
@@ -3668,7 +3201,9 @@
    "dexIds": [
     255
    ],
-   "catalogNames": []
+   "catalogNames": [
+    "기본 강철 에너지"
+   ]
   },
   {
    "artist": "Saboteri",
@@ -3840,11 +3375,7 @@
   {
    "artist": "Saboteri",
    "tcgdexPath": "M/M-P/140.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    602
-   ],
-   "catalogNames": []
+   "reason": "image-unavailable"
   },
   {
    "artist": "Saboteri",
@@ -4245,11 +3776,7 @@
   {
    "artist": "Souichirou Gunjima",
    "tcgdexPath": "M/M-P/141.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    504
-   ],
-   "catalogNames": []
+   "reason": "image-unavailable"
   },
   {
    "artist": "Souichirou Gunjima",
@@ -5832,11 +5359,6 @@
    "reason": "image-unavailable"
   },
   {
-   "artist": "aky CG Works",
-   "tcgdexPath": "SM/SM10a/053.ts",
-   "reason": "image-unavailable"
-  },
-  {
    "artist": "PLANETA Mochizuki",
    "tcgdexPath": "SV/SV-P/055.ts",
    "reason": "image-unavailable"
@@ -6386,11 +5908,7 @@
   {
    "artist": "Tonji Matsuno",
    "tcgdexPath": "M/M-P/138.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    767
-   ],
-   "catalogNames": []
+   "reason": "image-unavailable"
   },
   {
    "artist": "Tonji Matsuno",
@@ -7036,27 +6554,12 @@
   },
   {
    "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/MC/634.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
    "tcgdexPath": "M/MC/655.ts",
    "reason": "image-unavailable"
   },
   {
    "artist": "Studio Bora Inc.",
    "tcgdexPath": "M/MC/662.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/MC/676.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/MC/682.ts",
    "reason": "image-unavailable"
   },
   {
@@ -7112,11 +6615,6 @@
   {
    "artist": "Studio Bora Inc.",
    "tcgdexPath": "M/M2/104.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/M2a/162.ts",
    "reason": "image-unavailable"
   },
   {
@@ -7216,41 +6714,6 @@
   },
   {
    "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVAL/014.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVAL/016.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVB/003.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVB/005.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVB/006.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVB/014.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVC/017.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
    "tcgdexPath": "SV/SVD/110.ts",
    "reason": "image-unavailable"
   },
@@ -7286,133 +6749,8 @@
   },
   {
    "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVEL/009.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVEL/013.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVEL/015.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVEM/015.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVF/011.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVF/019.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVF/020.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVF/021.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVHM/014.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SVHM/015.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV9/088.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV9/090.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV9a/060.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV8a/141.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
    "tcgdexPath": "SV/SV8a/156.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV7a/054.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV7a/058.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV5a/058.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV5a/060.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV4a/163.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV4a/170.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV3a/053.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV3a/056.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV3a/057.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV1V/072.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "SV/SV1V/107.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "Studio Bora Inc.",
@@ -8103,32 +7441,8 @@
    "reason": "image-unavailable"
   },
   {
-   "artist": "Katsura Tabata",
-   "tcgdexPath": "SM/SM6b/058.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Katsura Tabata",
-   "tcgdexPath": "SM/SM6b/060.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Katsura Tabata",
-   "tcgdexPath": "ADV/ADV1/052.ts",
-   "reason": "image-unavailable"
-  },
-  {
    "artist": "Keisuke Azuma",
    "tcgdexPath": "M/M-P/139.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    978
-   ],
-   "catalogNames": []
-  },
-  {
-   "artist": "Kinu Nishimura",
-   "tcgdexPath": "S/S12a/249.ts",
    "reason": "image-unavailable"
   },
   {
@@ -8166,17 +7480,12 @@
   {
    "artist": "Mana Ibe",
    "tcgdexPath": "SM/SM11b/066.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "Mana Ibe",
    "tcgdexPath": "SM/SM10b/053.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Mana Ibe",
-   "tcgdexPath": "SM/SM10b/054.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "Terada Tera",
@@ -8194,58 +7503,14 @@
    "reason": "image-unavailable"
   },
   {
-   "artist": "burari",
-   "tcgdexPath": "SV/SV6a/091.ts",
-   "reason": "image-unavailable"
-  },
-  {
    "artist": "Kazuki Minami",
    "tcgdexPath": "SV/SV-P/242.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Nobusawa/Mochipuyo",
-   "tcgdexPath": "M/M4/077.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    77,
-    110,
-    119
-   ]
-  },
-  {
-   "artist": "Nobusawa/Mochipuyo",
-   "tcgdexPath": "M/M4/110.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Nobusawa/Mochipuyo",
-   "tcgdexPath": "SV/SV7a/091.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    61,
-    84
-   ]
-  },
-  {
-   "artist": "Fumie Kittaka",
-   "tcgdexPath": "SV/SV2a/198.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Tomomi Kaneko",
-   "tcgdexPath": "SV/SV2a/163.ts",
    "reason": "image-unavailable"
   },
   {
    "artist": "DemizuPosuka",
    "tcgdexPath": "SM/SM3p/037.ts",
    "reason": "no-korean-catalog-row"
-  },
-  {
-   "artist": "Emi Ando",
-   "tcgdexPath": "S/S4/095.ts",
-   "reason": "image-unavailable"
   },
   {
    "artist": "Emi Ando",
@@ -8265,7 +7530,7 @@
   {
    "artist": "Jumpei Akasaka",
    "tcgdexPath": "SM/SM12a/197.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "Anderson",
@@ -8283,11 +7548,6 @@
    "reason": "image-unavailable"
   },
   {
-   "artist": "Junsei Kuninobu",
-   "tcgdexPath": "SM/SM12/105.ts",
-   "reason": "image-unavailable"
-  },
-  {
    "artist": "Kazuo Yazawa",
    "tcgdexPath": "ADV/ADV1/055.ts",
    "reason": "image-unavailable"
@@ -8300,17 +7560,12 @@
   {
    "artist": "Nabana Kensaku",
    "tcgdexPath": "SM/SM11a/072.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "Noriko Uono",
    "tcgdexPath": "SM/SM11b/068.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Sakiko Maeda",
-   "tcgdexPath": "SM/SM12/106.ts",
-   "reason": "image-unavailable"
+   "reason": "no-visual-match"
   },
   {
    "artist": "Spike Chunsoft.",
@@ -8320,11 +7575,6 @@
   {
    "artist": "Tetsuo Yajima",
    "tcgdexPath": "S/S-P/106.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Zu-Ka",
-   "tcgdexPath": "SM/SM6b/052.ts",
    "reason": "image-unavailable"
   },
   {
@@ -8343,7 +7593,7 @@
    "reason": "image-unavailable"
   }
  ],
- "nameDictionarySize": 609,
+ "nameDictionarySize": 638,
  "crosscheckAddedCount": 0,
  "crosscheckAdded": {},
  "crosscheckHeldCount": 58,
@@ -8900,7 +8150,7 @@
   "REOspikee",
   "Yusuke Kozaki"
  ],
- "conflictCount": 429,
+ "conflictCount": 466,
  "conflicts": [
   {
    "artist": "5ban Graphics",
@@ -9818,13 +9068,46 @@
   {
    "artist": "Kagemaru Himeno",
    "set": "S5I",
-   "cardNumber": "088/070 HR",
-   "card": "머스타드",
+   "cardNumber": "081/070 SR",
+   "card": "회연",
    "alsoCreditedTo": [
     "Mitsuhiro Arita"
    ],
    "tcgdexPath": "S/S5I/080.ts",
-   "visualDistance": null
+   "visualDistance": 5.18
+  },
+  {
+   "artist": "Kagemaru Himeno",
+   "set": "SM8b",
+   "cardNumber": "155/150 SR",
+   "card": "르마탱",
+   "alsoCreditedTo": [
+    "Megumi Mizutani"
+   ],
+   "tcgdexPath": "SM/SM8b/157.ts",
+   "visualDistance": 6.1
+  },
+  {
+   "artist": "Kagemaru Himeno",
+   "set": "SM8b",
+   "cardNumber": "156/150 SR",
+   "card": "라쥬르네",
+   "alsoCreditedTo": [
+    "Naoki Saito"
+   ],
+   "tcgdexPath": "SM/SM8b/158.ts",
+   "visualDistance": 3.76
+  },
+  {
+   "artist": "Kagemaru Himeno",
+   "set": "SM6b",
+   "cardNumber": "062/066",
+   "card": "규토리장인",
+   "alsoCreditedTo": [
+    "Ken Sugimori"
+   ],
+   "tcgdexPath": "SM/SM6b/063.ts",
+   "visualDistance": 4.21
   },
   {
    "artist": "kantaro",
@@ -9835,7 +9118,40 @@
     "Atsushi Furusawa"
    ],
    "tcgdexPath": "SV/SV8a/170.ts",
-   "visualDistance": null
+   "visualDistance": 8.32
+  },
+  {
+   "artist": "kantaro",
+   "set": "SV8a",
+   "cardNumber": "194/187 SR",
+   "card": "추명",
+   "alsoCreditedTo": [
+    "Akira Komayama"
+   ],
+   "tcgdexPath": "SV/SV8a/191.ts",
+   "visualDistance": 5.92
+  },
+  {
+   "artist": "kantaro",
+   "set": "SV1V",
+   "cardNumber": "105/078 SAR SAR",
+   "card": "페퍼",
+   "alsoCreditedTo": [
+    "Akira Komayama"
+   ],
+   "tcgdexPath": "SV/SV1V/104.ts",
+   "visualDistance": 3.95
+  },
+  {
+   "artist": "kantaro",
+   "set": "S12a",
+   "cardNumber": "238/172",
+   "card": "아크로마의 실험",
+   "alsoCreditedTo": [
+    "Oswaldo KATO"
+   ],
+   "tcgdexPath": "S/S12a/235.ts",
+   "visualDistance": 4.22
   },
   {
    "artist": "Ken Sugimori",
@@ -10455,6 +9771,17 @@
   },
   {
    "artist": "Megumi Mizutani",
+   "set": "SVB",
+   "cardNumber": "022/028",
+   "card": "원규",
+   "alsoCreditedTo": [
+    "Yuu Nishida"
+   ],
+   "tcgdexPath": "SV/SVB/021.ts",
+   "visualDistance": 4.66
+  },
+  {
+   "artist": "Megumi Mizutani",
    "set": "SV8a",
    "cardNumber": "171/187",
    "card": "올림박사의 기백",
@@ -10474,6 +9801,17 @@
    ],
    "tcgdexPath": "SV/SV4K/064.ts",
    "visualDistance": 4.23
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SV4K",
+   "cardNumber": "086/066 SR",
+   "card": "올림박사의 기백",
+   "alsoCreditedTo": [
+    "Hideki Ishikawa"
+   ],
+   "tcgdexPath": "SV/SV4K/085.ts",
+   "visualDistance": 6.37
   },
   {
    "artist": "Megumi Mizutani",
@@ -10543,6 +9881,28 @@
   },
   {
    "artist": "Megumi Mizutani",
+   "set": "SM12",
+   "cardNumber": "089/095",
+   "card": "레드&그린",
+   "alsoCreditedTo": [
+    "Ken Sugimori"
+   ],
+   "tcgdexPath": "SM/SM12/090.ts",
+   "visualDistance": 2.44
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM12a",
+   "cardNumber": "154/173",
+   "card": "이슬&칸나",
+   "alsoCreditedTo": [
+    "Naoki Saito"
+   ],
+   "tcgdexPath": "SM/SM12a/147.ts",
+   "visualDistance": 3.91
+  },
+  {
+   "artist": "Megumi Mizutani",
    "set": "SM12a",
    "cardNumber": "146/173",
    "card": "레드의 도전",
@@ -10550,7 +9910,40 @@
     "Sanosuke Sakuma"
    ],
    "tcgdexPath": "SM/SM12a/159.ts",
-   "visualDistance": null
+   "visualDistance": 5.86
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM11",
+   "cardNumber": "085/094",
+   "card": "그린의 전략",
+   "alsoCreditedTo": [
+    "Hideki Ishikawa"
+   ],
+   "tcgdexPath": "SM/SM11/087.ts",
+   "visualDistance": 5.61
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM11a",
+   "cardNumber": "057/064",
+   "card": "오박사의 세팅",
+   "alsoCreditedTo": [
+    "Sanosuke Sakuma"
+   ],
+   "tcgdexPath": "SM/SM11a/056.ts",
+   "visualDistance": 4.88
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM10",
+   "cardNumber": "086/095",
+   "card": "비주기의 추방",
+   "alsoCreditedTo": [
+    "Sanosuke Sakuma"
+   ],
+   "tcgdexPath": "SM/SM10/085.ts",
+   "visualDistance": 6.69
   },
   {
    "artist": "Megumi Mizutani",
@@ -10577,6 +9970,17 @@
   {
    "artist": "Megumi Mizutani",
    "set": "SM8b",
+   "cardNumber": "131/150",
+   "card": "르마탱",
+   "alsoCreditedTo": [
+    "Ken Sugimori"
+   ],
+   "tcgdexPath": "SM/SM8b/137.ts",
+   "visualDistance": 4.55
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM8b",
    "cardNumber": "132/150",
    "card": "라쥬르네",
    "alsoCreditedTo": [
@@ -10595,6 +9999,50 @@
    ],
    "tcgdexPath": "SM/SM8b/139.ts",
    "visualDistance": 4.88
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM7",
+   "cardNumber": "092/096",
+   "card": "풍&란",
+   "alsoCreditedTo": [
+    "Sanosuke Sakuma"
+   ],
+   "tcgdexPath": "SM/SM7/091.ts",
+   "visualDistance": 5.31
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM7",
+   "cardNumber": "089/096",
+   "card": "루티아",
+   "alsoCreditedTo": [
+    "Masakazu Fukuda"
+   ],
+   "tcgdexPath": "SM/SM7/093.ts",
+   "visualDistance": 3.06
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM7a",
+   "cardNumber": "066/060 SR",
+   "card": "카일리",
+   "alsoCreditedTo": [
+    "Sanosuke Sakuma"
+   ],
+   "tcgdexPath": "SM/SM7a/065.ts",
+   "visualDistance": 8.29
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM6a",
+   "cardNumber": "050/053",
+   "card": "피아나",
+   "alsoCreditedTo": [
+    "kodama"
+   ],
+   "tcgdexPath": "SM/SM6a/049.ts",
+   "visualDistance": 2.85
   },
   {
    "artist": "Megumi Mizutani",
@@ -10707,6 +10155,138 @@
    "visualDistance": 4.72
   },
   {
+   "artist": "nagimiso",
+   "set": "S8b",
+   "cardNumber": "262/184",
+   "card": "멜론",
+   "alsoCreditedTo": [
+    "Ryuta Fuse"
+   ],
+   "tcgdexPath": "S/S8b/274.ts",
+   "visualDistance": 2.1
+  },
+  {
+   "artist": "nagimiso",
+   "set": "SM6",
+   "cardNumber": "102/094 SR",
+   "card": "카르네",
+   "alsoCreditedTo": [
+    "Hideki Ishikawa"
+   ],
+   "tcgdexPath": "SM/SM6/101.ts",
+   "visualDistance": 6.51
+  },
+  {
+   "artist": "nagimiso",
+   "set": "SM6b",
+   "cardNumber": "073/066 SR",
+   "card": "TV 리포터",
+   "alsoCreditedTo": [
+    "Kagemaru Himeno"
+   ],
+   "tcgdexPath": "SM/SM6b/074.ts",
+   "visualDistance": 4.87
+  },
+  {
+   "artist": "Naoki Saito",
+   "set": "M2a",
+   "cardNumber": "169/193",
+   "card": "로켓단의 랜스",
+   "alsoCreditedTo": [
+    "Yuu Nishida"
+   ],
+   "tcgdexPath": "M/M2a/180.ts",
+   "visualDistance": null
+  },
+  {
+   "artist": "Naoki Saito",
+   "set": "SV10",
+   "cardNumber": "092/098",
+   "card": "로켓단의 랜스",
+   "alsoCreditedTo": [
+    "Hideki Ishikawa"
+   ],
+   "tcgdexPath": "SV/SV10/095.ts",
+   "visualDistance": 4.06
+  },
+  {
+   "artist": "Naoki Saito",
+   "set": "SV10",
+   "cardNumber": "120/098 SR",
+   "card": "로켓단의 랜스",
+   "alsoCreditedTo": [
+    "Hideki Ishikawa"
+   ],
+   "tcgdexPath": "SV/SV10/123.ts",
+   "visualDistance": 4.89
+  },
+  {
+   "artist": "Naoki Saito",
+   "set": "SV7",
+   "cardNumber": "098/102",
+   "card": "브라이어",
+   "alsoCreditedTo": [
+    "Sanosuke Sakuma"
+   ],
+   "tcgdexPath": "SV/SV7/100.ts",
+   "visualDistance": 5.92
+  },
+  {
+   "artist": "Naoki Saito",
+   "set": "SV7",
+   "cardNumber": "124/102 SR",
+   "card": "브라이어",
+   "alsoCreditedTo": [
+    "Sanosuke Sakuma"
+   ],
+   "tcgdexPath": "SV/SV7/126.ts",
+   "visualDistance": 6.03
+  },
+  {
+   "artist": "Naoki Saito",
+   "set": "SV5a",
+   "cardNumber": "062/066",
+   "card": "세류",
+   "alsoCreditedTo": [
+    "hncl"
+   ],
+   "tcgdexPath": "SV/SV5a/063.ts",
+   "visualDistance": 4.42
+  },
+  {
+   "artist": "Naoki Saito",
+   "set": "SV5a",
+   "cardNumber": "086/066 SR",
+   "card": "세류",
+   "alsoCreditedTo": [
+    "hncl"
+   ],
+   "tcgdexPath": "SV/SV5a/087.ts",
+   "visualDistance": 3.47
+  },
+  {
+   "artist": "Naoki Saito",
+   "set": "SV4M",
+   "cardNumber": "065/066",
+   "card": "리파",
+   "alsoCreditedTo": [
+    "hncl"
+   ],
+   "tcgdexPath": "SV/SV4M/066.ts",
+   "visualDistance": 1.72
+  },
+  {
+   "artist": "Naoki Saito",
+   "set": "SV4M",
+   "cardNumber": "086/066 SR",
+   "card": "리파",
+   "alsoCreditedTo": [
+    "hncl"
+   ],
+   "tcgdexPath": "SV/SV4M/087.ts",
+   "visualDistance": 4.9
+  },
+  {
    "artist": "Naoki Saito",
    "set": "S12a",
    "cardNumber": "155/172",
@@ -10785,6 +10365,17 @@
   },
   {
    "artist": "Naoki Saito",
+   "set": "SM9",
+   "cardNumber": "086/095",
+   "card": "웅의 근성",
+   "alsoCreditedTo": [
+    "Ken Sugimori"
+   ],
+   "tcgdexPath": "SM/SM9/087.ts",
+   "visualDistance": 5.4
+  },
+  {
+   "artist": "Naoki Saito",
    "set": "SM8b",
    "cardNumber": "154/150 SR",
    "card": "등산가",
@@ -10803,7 +10394,7 @@
     "Ken Sugimori"
    ],
    "tcgdexPath": "SM/SM7a/056.ts",
-   "visualDistance": null
+   "visualDistance": 3.59
   },
   {
    "artist": "Oswaldo KATO",
@@ -13029,6 +12620,17 @@
   },
   {
    "artist": "Studio Bora Inc.",
+   "set": "SVAL",
+   "cardNumber": "013/021",
+   "card": "이상한사탕",
+   "alsoCreditedTo": [
+    "Ayaka Yoshida"
+   ],
+   "tcgdexPath": "SV/SVAL/014.ts",
+   "visualDistance": 4.0
+  },
+  {
+   "artist": "Studio Bora Inc.",
    "set": "SVAM",
    "cardNumber": "014/023",
    "card": "에너지 갈아 달기",
@@ -13040,6 +12642,17 @@
   },
   {
    "artist": "Studio Bora Inc.",
+   "set": "SV5a",
+   "cardNumber": "054/066",
+   "card": "러브러브볼",
+   "alsoCreditedTo": [
+    "Eske Yoshinob"
+   ],
+   "tcgdexPath": "SV/SV5a/058.ts",
+   "visualDistance": 4.49
+  },
+  {
+   "artist": "Studio Bora Inc.",
    "set": "SV4K",
    "cardNumber": "061/066",
    "card": "기술머신 데볼루션",
@@ -13047,7 +12660,7 @@
     "5ban Graphics"
    ],
    "tcgdexPath": "SV/SV4K/063.ts",
-   "visualDistance": null
+   "visualDistance": 3.81
   },
   {
    "artist": "Studio Bora Inc.",
@@ -13611,6 +13224,39 @@
    "visualDistance": 3.7
   },
   {
+   "artist": "Kinu Nishimura",
+   "set": "S12a",
+   "cardNumber": "250/172",
+   "card": "히스이의 동료들",
+   "alsoCreditedTo": [
+    "Mitsuhiro Arita"
+   ],
+   "tcgdexPath": "S/S12a/249.ts",
+   "visualDistance": 5.41
+  },
+  {
+   "artist": "Nobusawa/Mochipuyo",
+   "set": "SV7a",
+   "cardNumber": "090/064 SAR",
+   "card": "루티아의 어필",
+   "alsoCreditedTo": [
+    "DOM"
+   ],
+   "tcgdexPath": "SV/SV7a/091.ts",
+   "visualDistance": 3.3
+  },
+  {
+   "artist": "Emi Ando",
+   "set": "S4",
+   "cardNumber": "094/100",
+   "card": "리그 스태프",
+   "alsoCreditedTo": [
+    "Ken Sugimori"
+   ],
+   "tcgdexPath": "S/S4/095.ts",
+   "visualDistance": 3.71
+  },
+  {
    "artist": "Ken Ikuji",
    "set": "SM6b",
    "cardNumber": "055/066",
@@ -13619,7 +13265,18 @@
     "Ryo Ueda"
    ],
    "tcgdexPath": "SM/SM6b/053.ts",
-   "visualDistance": null
+   "visualDistance": 5.86
+  },
+  {
+   "artist": "Zu-Ka",
+   "set": "SM6b",
+   "cardNumber": "056/066",
+   "card": "에너지 순환장치",
+   "alsoCreditedTo": [
+    "Ryo Ueda"
+   ],
+   "tcgdexPath": "SM/SM6b/052.ts",
+   "visualDistance": 4.7
   }
  ]
 }
