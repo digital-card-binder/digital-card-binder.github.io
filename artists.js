@@ -10,6 +10,16 @@ let statusFilter="all";
 let searchQuery="";
 let sortMode="order";
 let activeArtistCard=null;
+const ALL_KEY="__all__";
+const ALL_LABEL="전체 작가";
+const PAGE_SIZE=120;
+let allArtist=null;
+let artistManual=false;
+let autoSwitchedFrom=null;
+let visibleLimit=PAGE_SIZE;
+const cardArtist=new WeakMap();
+const isAll=()=>Boolean(allArtist)&&selectedArtist===allArtist;
+const artistNameOf=card=>cardArtist.get(card)||selectedArtist?.name||"";
 
 const rate=(owned,total)=>total?Math.round(owned/total*1000)/10:0;
 
@@ -42,6 +52,13 @@ function syncArtistStepButtons(){
   const next=$("artist-next");
   if(!prev||!next||!artistOrder.length||!selectedArtist)return;
 
+  if(isAll()){
+    prev.disabled=true;
+    next.disabled=true;
+    prev.title="이전 작가";
+    next.title="다음 작가";
+    return;
+  }
   const index=artistOrder.findIndex(artist=>artist.name===selectedArtist.name);
   const prevArtist=artistOrder[(index-1+artistOrder.length)%artistOrder.length];
   const nextArtist=artistOrder[(index+1)%artistOrder.length];
@@ -57,13 +74,15 @@ function syncArtistStepButtons(){
 function updateArtistUrl(){
   if(!selectedArtist||typeof window.history?.replaceState!=="function")return;
   const url=new URL(window.location.href);
-  url.searchParams.set("artist",selectedArtist.name);
+  if(isAll())url.searchParams.delete("artist");
+  else url.searchParams.set("artist",selectedArtist.name);
   window.history.replaceState(null,"",`${url.pathname}${url.search}${url.hash}`);
 }
 
 function chooseArtist(artist,{updateUrl=true}={}){
   if(!artist)return;
   selectedArtist=artist;
+  visibleLimit=PAGE_SIZE;
   const select=$("artist-select");
   if(select&&![...select.options].some(option=>option.value===artist.name)){
     const search=$("artist-name-search");
@@ -77,7 +96,8 @@ function chooseArtist(artist,{updateUrl=true}={}){
 }
 
 function stepArtist(offset){
-  if(!artistOrder.length||!selectedArtist)return;
+  if(!artistOrder.length||!selectedArtist||isAll())return;
+  artistManual=true;
   const index=artistOrder.findIndex(artist=>artist.name===selectedArtist.name);
   const current=index>=0?index:0;
   const nextIndex=(current+offset+artistOrder.length)%artistOrder.length;
@@ -93,13 +113,19 @@ function renderArtistOptions(query=""){
   const needle=normalizeArtistQuery(query);
   const list=needle?artistOrder.filter(artist=>normalizeArtistQuery(artist.name).includes(needle)):artistOrder;
   select.textContent="";
+  if(allArtist){
+    const allOption=document.createElement("option");
+    allOption.value=ALL_KEY;
+    allOption.textContent=`${ALL_LABEL} · ${allArtist.cards.length}장`;
+    select.append(allOption);
+  }
   if(!list.length){
     const empty=document.createElement("option");
     empty.value="";
     empty.disabled=true;
     empty.textContent="검색 결과 없음";
     select.append(empty);
-    select.value="";
+    select.value=selectedArtist?selectedArtist.name:ALL_KEY;
     return list;
   }
   list.forEach(artist=>{
@@ -116,26 +142,40 @@ function populateArtists(){
   const select=$("artist-select");
   artistOrder=[...dataset.artists].sort(compareArtistNames);
   const requestedArtist=new URLSearchParams(window.location.search).get("artist")||"";
-  selectedArtist=artistOrder.find(artist=>artist.name===requestedArtist)||artistOrder[0];
+  const seen=new Set();
+  const allCards=[];
+  artistOrder.forEach(artist=>artist.cards.forEach(card=>{
+    const key=card.accountKey||card;
+    if(seen.has(key))return;
+    seen.add(key);
+    cardArtist.set(card,artist.name);
+    allCards.push(card);
+  }));
+  allArtist={name:ALL_KEY,cards:allCards};
+  const requested=artistOrder.find(artist=>artist.name===requestedArtist);
+  artistManual=Boolean(requested);
+  selectedArtist=requested||artistOrder[0];
   renderArtistOptions();
   select.value=selectedArtist.name;
   syncArtistStepButtons();
 
   select.addEventListener("change",()=>{
     if(!select.value)return;
-    chooseArtist(artistOrder.find(artist=>artist.name===select.value)||artistOrder[0]);
+    artistManual=true;
+    autoSwitchedFrom=null;
+    chooseArtist(select.value===ALL_KEY?allArtist:(artistOrder.find(artist=>artist.name===select.value)||artistOrder[0]));
   });
   const search=$("artist-name-search");
   if(search){
     search.addEventListener("input",()=>{
       const list=renderArtistOptions(search.value);
-      if(list.length===1&&list[0].name!==selectedArtist.name)chooseArtist(list[0]);
+      if(list.length===1&&list[0].name!==selectedArtist.name){artistManual=true;autoSwitchedFrom=null;chooseArtist(list[0]);}
     });
     search.addEventListener("keydown",event=>{
       if(event.key!=="Enter")return;
       event.preventDefault();
       const list=renderArtistOptions(search.value);
-      if(list.length)chooseArtist(list[0]);
+      if(list.length){artistManual=true;autoSwitchedFrom=null;chooseArtist(list[0]);}
     });
   }
   $("artist-prev")?.addEventListener("click",()=>stepArtist(-1));
@@ -187,8 +227,8 @@ function updateDialog(card){
   badge.textContent=card.owned?"보유":"미보유";
   badge.className=`status-badge ${card.owned?"is-owned":"is-missing"}`;
   $("artist-dialog-name").textContent=card.name;
-  $("artist-dialog-artist").textContent=selectedArtist.name.toUpperCase();
-  $("artist-dialog-artist-detail").textContent=selectedArtist.name;
+  $("artist-dialog-artist").textContent=artistNameOf(card).toUpperCase();
+  $("artist-dialog-artist-detail").textContent=artistNameOf(card);
   $("artist-dialog-set").textContent=card.set||"—";
   $("artist-dialog-rarity").textContent=card.rarity||"—";
   $("artist-dialog-card-number").textContent=card.cardNumber||"—";
@@ -201,7 +241,7 @@ function openDialog(card){
   updateDialog(card);
   void window.DigitalCardBinder?.relatedDex?.render?.(dialog,card,{
     currentCollectionId:"artist",
-    currentGroupKey:selectedArtist?.name||"",
+    currentGroupKey:artistNameOf(card),
     name:card.name,
   });
   if(typeof dialog.showModal==="function")dialog.showModal();
@@ -313,7 +353,7 @@ function createCard(card){
 
   const artist=document.createElement("span");
   artist.className="card-name-en";
-  artist.textContent=selectedArtist.name;
+  artist.textContent=artistNameOf(card);
 
   const meta=document.createElement("span");
   meta.className="card-meta";
@@ -332,27 +372,96 @@ function createCard(card){
   return article;
 }
 
+function renderOwnerChips(filtered){
+  let host=$("artist-owner-chips");
+  if(!host){
+    host=document.createElement("div");
+    host.id="artist-owner-chips";
+    host.className="artist-owner-chips";
+    $("artist-card-grid").before(host);
+  }
+  const active=isAll()&&(statusFilter!=="all"||searchQuery.trim());
+  if(!active||!filtered.length){
+    host.hidden=true;
+    host.replaceChildren();
+    return;
+  }
+  const counts=new Map();
+  filtered.forEach(card=>{
+    const name=cardArtist.get(card);
+    if(name)counts.set(name,(counts.get(name)||0)+1);
+  });
+  const rows=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"en"));
+  const title=document.createElement("strong");
+  const label=statusFilter==="owned"?"보유 카드가 있는 작가":statusFilter==="missing"?"미보유 카드가 있는 작가":"해당 카드가 있는 작가";
+  title.textContent=`${label} ${rows.length}명`;
+  const list=document.createElement("div");
+  list.className="artist-owner-chip-list";
+  rows.slice(0,60).forEach(([name,count])=>{
+    const chip=document.createElement("button");
+    chip.type="button";
+    chip.className="artist-owner-chip";
+    chip.innerHTML="";
+    chip.append(document.createTextNode(name+" "));
+    const b=document.createElement("b");
+    b.textContent=count;
+    chip.append(b);
+    chip.addEventListener("click",()=>{
+      const target=artistOrder.find(artist=>artist.name===name);
+      if(!target)return;
+      artistManual=true;
+      autoSwitchedFrom=null;
+      chooseArtist(target);
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    list.append(chip);
+  });
+  if(rows.length>60){
+    const more=document.createElement("span");
+    more.className="artist-owner-more";
+    more.textContent=`외 ${rows.length-60}명`;
+    list.append(more);
+  }
+  host.replaceChildren(title,list);
+  host.hidden=false;
+}
+
 function render(){
   const cards=selectedArtist.cards;
   ensureRarityFilter()?.update(cards);
   const owned=cards.filter(card=>card.owned).length;
   const completion=rate(owned,cards.length);
-  $("selected-artist-name").textContent=selectedArtist.name;
+  $("selected-artist-name").textContent=isAll()?ALL_LABEL:selectedArtist.name;
   $("selected-owned").textContent=owned;
   $("selected-total").textContent=cards.length;
   $("selected-rate").textContent=completion;
 
   const shown=sortCards(cards.filter(cardMatches));
+  const page=shown.slice(0,visibleLimit);
   const grid=$("artist-card-grid");
-  grid.replaceChildren(...shown.map(createCard));
+  grid.replaceChildren(...page.map(createCard));
   grid.setAttribute("aria-busy","false");
   $("artist-result-count").textContent=shown.length;
   $("artist-empty").hidden=shown.length!==0;
+  renderOwnerChips(shown);
+
+  let more=$("artist-more");
+  if(!more){
+    more=document.createElement("button");
+    more.id="artist-more";
+    more.type="button";
+    more.className="manager-button artist-more";
+    more.addEventListener("click",()=>{visibleLimit+=PAGE_SIZE;render();});
+    grid.after(more);
+  }
+  more.hidden=shown.length<=page.length;
+  more.textContent=`더 보기 (${page.length} / ${shown.length})`;
 }
 
 function initControls(){
   $("artist-search").addEventListener("input",event=>{
     searchQuery=event.target.value;
+    visibleLimit=PAGE_SIZE;
     render();
   });
 
@@ -360,12 +469,22 @@ function initControls(){
     const button=event.target.closest("button");
     if(!button)return;
     statusFilter=button.dataset.status;
+    visibleLimit=PAGE_SIZE;
+    if(statusFilter!=="all"&&!artistManual&&!isAll()){
+      autoSwitchedFrom=selectedArtist;
+      chooseArtist(allArtist,{updateUrl:false});
+    }else if(statusFilter==="all"&&autoSwitchedFrom&&!artistManual){
+      const back=autoSwitchedFrom;
+      autoSwitchedFrom=null;
+      chooseArtist(back,{updateUrl:false});
+    }
     event.currentTarget.querySelectorAll("button").forEach(item=>item.classList.toggle("is-active",item===button));
     render();
   });
 
   $("artist-sort").addEventListener("change",event=>{
     sortMode=event.target.value;
+    visibleLimit=PAGE_SIZE;
     render();
   });
 

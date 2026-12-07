@@ -87,26 +87,6 @@
     document.head.append(style);
   }
 
-  function addPromoShortcut() {
-    const host = document.getElementById("era-filters");
-    const promoPanel = document.querySelector(".promo-catalog-panel");
-    if (!host || !promoPanel || host.querySelector('[data-era="PROMO"]')) return;
-
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "PROMO";
-    button.dataset.era = "PROMO";
-    button.setAttribute("aria-label", "프로모 컬렉션으로 이동");
-    button.addEventListener("click", () => {
-      host.querySelectorAll("button").forEach((item) => {
-        item.classList.toggle("is-active", item === button);
-      });
-      document.getElementById("pack-tab-promo")?.click();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-    host.append(button);
-  }
-
   function searchText(pack) {
     return normalizeSearch([
       pack.name,
@@ -217,7 +197,6 @@
   function init() {
     ensureStormEmeraldaPack();
     addStyles();
-    addPromoShortcut();
     addQuickSearch();
   }
 
