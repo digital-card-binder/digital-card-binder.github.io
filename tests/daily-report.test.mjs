@@ -30,13 +30,13 @@ test("KST date rolls over at 15:00 UTC", () => {
   assert.equal(kstDate(new Date("2026-12-02T15:00:00Z")), "2026-12-03");
 });
 
-test("workflow runs at 22:00 KST with issue + read-only permissions", () => {
+test("workflow runs around 07:00 KST with issue + read-only permissions", () => {
   const yml = readFileSync(new URL("../.github/workflows/daily-report.yml", import.meta.url), "utf8");
-  // 정시 지연에 대비해 22:00(KST) 전후 여러 시각을 두고, 같은 날 리포트는 한 번만 올린다.
-  assert.match(yml, /cron: "47 12 \* \* \*"/);
-  assert.match(yml, /cron: "17 13 \* \* \*"/);
-  assert.match(yml, /cron: "47 13 \* \* \*"/);
-  assert.match(yml, /cron: "47 14 \* \* \*"/);
+  // 정시 지연에 대비해 07:00(KST) 전후 여러 시각을 두고, 같은 날 리포트는 한 번만 올린다.
+  assert.match(yml, /cron: "47 21 \* \* \*"/);
+  assert.match(yml, /cron: "17 22 \* \* \*"/);
+  assert.match(yml, /cron: "47 22 \* \* \*"/);
+  assert.match(yml, /cron: "47 23 \* \* \*"/);
   assert.match(yml, /Skip if today's report already exists/);
   assert.match(yml, /issues: write/);
   assert.doesNotMatch(yml, /contents: write/);

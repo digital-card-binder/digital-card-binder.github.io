@@ -1,4 +1,4 @@
-// 하루 한 번(밤 10시 KST) 사이트 상태·변동·오류를 정리한 리포트 본문을 만든다.
+// 하루 한 번(아침 7시 전후 KST) 사이트 상태·변동·오류를 정리한 리포트 본문을 만든다.
 // 사용: node scripts/daily-report.mjs [--out report.md] [--title-out title.txt]
 // 환경: GH_TOKEN, GITHUB_REPOSITORY (없으면 Actions 실행 내역 항목은 건너뛴다)
 import { execFileSync } from "node:child_process";
@@ -178,7 +178,7 @@ export function renderReport(input) {
   else lines.push("- 반영된 변경 없음");
   if (input.commits?.length > 15) lines.push(`- 외 ${input.commits.length - 15}건`);
   lines.push("");
-  lines.push("_이 메일은 GitHub 자동화(Daily report)가 매일 밤 10시에 보냅니다. 공개 저장소라 비밀 정보는 담지 않습니다._");
+  lines.push("_이 메일은 GitHub 자동화(Daily report)가 매일 아침 7시 전후에 보냅니다. 공개 저장소라 비밀 정보는 담지 않습니다._");
 
   const title = `[일일 리포트] ${input.date} · ${attention.length ? `주의 ${attention.length}건` : "이상 없음"}`;
   return { title, body: lines.join("\n"), attention };
