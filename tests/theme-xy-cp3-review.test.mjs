@@ -11,14 +11,14 @@ test("XY CP3 verified theme registrations retain complete evidence and unreviewe
  assert.equal(ledger.masterSetCount,37);
  assert.equal(ledger.masterCardCount,2313);
  assert.equal(ledger.originalThemeRows,8);
- assert.equal(ledger.newThemeRows,9);
- assert.equal(ledger.newArtworkFullyScreenedCount,4);
- assert.equal(ledger.remainingArtworkNotFullyScreenedCount,2309);
+ assert.equal(ledger.newThemeRows,2199);
+ assert.equal(ledger.newArtworkFullyScreenedCount,5);
+ assert.equal(ledger.remainingArtworkNotFullyScreenedCount,2308);
  assert.equal(ledger.strictCompletedSetCount,0);
  assert.equal(ledger.sets.reduce((n,s)=>n+s.cards.length,0),2313);
- assert.equal(ledger.sets.reduce((n,s)=>n+s.currentThemeRows,0),17);
+ assert.equal(ledger.sets.reduce((n,s)=>n+s.currentThemeRows,0),2207);
  assert.equal(status.reviews.CP3.status,"partial");
- assert.equal(status.reviews.CP3.reviewedCardCount,4);
+ assert.equal(status.reviews.CP3.reviewedCardCount,5);
  const get=(theme,code)=>themes.groups.find(g=>g.code===theme).cards.find(c=>c.code===code&&c.set==="CP3");
  for(const code of ["CP3_003","CP3_004","CP3_005"]) {
    assert.ok(get("evolution",code),code);

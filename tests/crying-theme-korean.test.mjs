@@ -39,7 +39,7 @@ test("site adds supplemental theme before applying existing account ownership", 
   const js = fs.readFileSync(new URL("art-themes.js", root), "utf8");
   assert.ok(js.includes('data/art-themes-crying.json?v=20261108'));
   assert.ok(js.indexOf("dataset.groups.push(extra.group)") < js.indexOf("manager.applyGroups(dataset.groups)"));
-  assert.ok(js.includes('group.code === "crying"'));
+  assert.ok(js.includes('group.code === extra.group.code'));
 });
 
 
