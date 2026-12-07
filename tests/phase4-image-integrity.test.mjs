@@ -37,7 +37,8 @@ test("phase 4 recovery preserves production CDN and does not remove original car
   assert.match(flow,/Recover verified images from existing Cloudflare Pages archives/);
   assert.match(flow,/max-unavailable 600/);
   assert.match(flow,/\.github\/card-image-deploy-request[.]json/);
-  assert.doesNotMatch(flow,/^      - 'data\/[*][.]json'$/m);
+  // 자동 실행(카드 데이터 변경)은 항상 repair_only 이며 기존 CDN 이미지를 지우지 않는다.
+  assert.match(flow,/# 카드 데이터 변경으로 자동 실행된 경우: 항상 누락 이미지만 채운다\.\s+REPAIR_ONLY=true/);
   assert.match(flow,/Validate every expected image before deployment/);
   assert.ok(flow.indexOf("Validate every expected image before deployment")<
     flow.indexOf("Save repaired modern archive"));

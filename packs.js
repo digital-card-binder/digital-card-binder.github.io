@@ -197,6 +197,27 @@ function validHttpUrl(value) {
   }
 }
 
+// 외부 사이트로 트래픽이 나가지 않도록, 내 사이트·내 이미지 저장소(CDN)로 바뀌는 주소만 화면에 쓴다.
+const OWN_IMAGE_HOSTS = new Set([
+  "digital-card-binder.github.io",
+  "cards.image.pokemonkorea.co.kr",
+  "static.tcgexchange.kr",
+  "tcgbox.co.kr",
+  "cdn.collectory.cc",
+  "k-tcgpanda.com",
+  "cdn6966.templcdn.com"
+]);
+
+function ownImageUrl(value) {
+  const href = validHttpUrl(value);
+  if (!href) return "";
+  const host = new URL(href).hostname.toLowerCase();
+  const own = OWN_IMAGE_HOSTS.has(host)
+    || host === location.hostname
+    || /^dcb-card-images-[a-z0-9-]+\.pages\.dev$/.test(host);
+  return own ? href : "";
+}
+
 function sanitizePromoPack(value, custom = false) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const id = safeText(value.id, 100).toLowerCase();
@@ -945,10 +966,11 @@ function createPromoVisual(pack) {
   badge.textContent = pack.kind === "card"
     ? pack.type === "movie" ? "영화 특전 카드" : "배포 카드"
     : pack.type === "movie" ? "미개봉 영화팩" : "프로모팩";
-  if (pack.image) {
+  const safeImage = ownImageUrl(pack.image);
+  if (safeImage) {
     const image = document.createElement("img");
     image.className = "promo-pack-photo";
-    image.src = pack.image;
+    image.src = safeImage;
     image.alt = `${pack.name} 이미지`;
     image.loading = "lazy";
     image.decoding = "async";
@@ -1196,121 +1218,6 @@ function renderPromo() {
   renderPromoResults();
 }
 
-function openPromoCreateDialog() {
-  if (!canEditPackCollection()) {
-    (window.DcbLoginPrompt || window.alert)("Google 로그인 후 새 프로모를 직접 등록할 수 있습니다.");
-    return;
-  }
-  const form = $("promo-create-form");
-  form.reset();
-  $("promo-create-year").value = String(new Date().getFullYear());
-  $("promo-create-message").textContent = "";
-  const dialog = $("promo-create-dialog");
-  if (typeof dialog.showModal === "function") dialog.showModal();
-  else dialog.setAttribute("open", "");
-  $("promo-create-name").focus();
-}
-
-function closePromoCreateDialog() {
-  const dialog = $("promo-create-dialog");
-  if (typeof dialog.close === "function") dialog.close();
-  else dialog.removeAttribute("open");
-}
-
-function createCustomPromoId() {
-  const random = window.crypto?.randomUUID?.().replaceAll("-", "").slice(0, 12)
-    || Math.random().toString(36).slice(2, 14);
-  return `custom-${Date.now().toString(36)}-${random}`.toLowerCase();
-}
-
-function setPromoCreateMessage(message, state = "") {
-  const target = $("promo-create-message");
-  target.textContent = message;
-  target.dataset.state = state;
-}
-
-async function saveCustomPromo(event) {
-  event.preventDefault();
-  if (!canEditPackCollection()) {
-    setPromoCreateMessage("Google 로그인 후 저장할 수 있습니다.", "error");
-    return;
-  }
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-  if (customPromoPacks.length >= 200) {
-    setPromoCreateMessage("직접 등록 프로모는 계정당 최대 200종까지 저장할 수 있습니다.", "error");
-    return;
-  }
-  const draft = sanitizePromoPack({
-    id: createCustomPromoId(),
-    kind: $("promo-create-kind").value,
-    cardNumber: $("promo-create-card-number").value,
-    name: $("promo-create-name").value,
-    era: $("promo-create-era").value,
-    year: $("promo-create-year").value,
-    type: $("promo-create-type").value,
-    image: $("promo-create-image").value,
-    description: $("promo-create-description").value,
-    note: $("promo-create-note").value,
-    keywords: [
-      $("promo-create-name").value,
-      $("promo-create-card-number").value,
-      $("promo-create-description").value
-    ],
-    createdAt: new Date().toISOString()
-  }, true);
-
-  if (!draft) {
-    setPromoCreateMessage("입력 내용을 확인해 주세요.", "error");
-    return;
-  }
-  const draftNumber = normalizeSearch(draft.cardNumber);
-  const duplicate = allPromoPacks().some((pack) => {
-    const sameNumber = draftNumber && normalizeSearch(pack.cardNumber) === draftNumber;
-    const sameUnnumberedItem = !draftNumber && !pack.cardNumber
-      && normalizeSearch(pack.name) === normalizeSearch(draft.name)
-      && pack.era === draft.era
-      && pack.year === draft.year;
-    return sameNumber || sameUnnumberedItem;
-  });
-  if (duplicate) {
-    setPromoCreateMessage("같은 프로모가 이미 있습니다. 검색 결과에서 등록해 주세요.", "error");
-    return;
-  }
-
-  const save = $("promo-create-save");
-  save.disabled = true;
-  save.textContent = "저장 중…";
-  setPromoCreateMessage("내 프로모 컬렉션에 저장하고 있습니다.", "loading");
-  try {
-    await enqueuePackWrite(async () => {
-      const nextCustom = [...customPromoPacks, draft];
-      const nextOwned = new Set(ownedPromoPackIds);
-      nextOwned.add(draft.id);
-      await writePackDocument({
-        ownedCodes: currentOwnedCodes(),
-        ownedPromoPackIds: [...nextOwned],
-        customPromoPacks: nextCustom
-      });
-      customPromoPacks = nextCustom;
-      ownedPromoPackIds = nextOwned;
-      dispatchPackChange(`promo:${draft.id}`);
-    });
-    promoQuery = draft.name;
-    promoVisible = PROMO_PAGE;
-    $("promo-search").value = draft.name;
-    renderPromo();
-    closePromoCreateDialog();
-    $("my-promo-title")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  } catch (error) {
-    console.error(error);
-    setPromoCreateMessage(error.message || "프로모를 저장하지 못했습니다.", "error");
-  } finally {
-    save.disabled = false;
-    save.textContent = "내 컬렉션에 저장";
-  }
-}
-
 function initFilters() {
   const host = $("era-filters");
   const mobileSelect = $("pack-era-mobile");
@@ -1361,17 +1268,6 @@ function initDialogs() {
   $("pack-dialog-close").addEventListener("click", closePackDialog);
   packDialog.addEventListener("click", (event) => {
     if (event.target === packDialog) closePackDialog();
-  });
-
-  const createDialog = $("promo-create-dialog");
-  document.querySelectorAll("[data-open-promo-create]").forEach((button) => {
-    button.addEventListener("click", openPromoCreateDialog);
-  });
-  $("promo-create-close").addEventListener("click", closePromoCreateDialog);
-  $("promo-create-cancel").addEventListener("click", closePromoCreateDialog);
-  $("promo-create-form").addEventListener("submit", saveCustomPromo);
-  createDialog.addEventListener("click", (event) => {
-    if (event.target === createDialog) closePromoCreateDialog();
   });
 }
 

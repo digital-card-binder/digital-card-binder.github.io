@@ -319,13 +319,18 @@ test("MEGA promo energy sources route to stable modern archive paths", () => {
   }
 });
 
-test("card image deployment requires explicit request and verifies MEGA promo energies", () => {
+test("card image deployment is explicit or an automatic repair-only fill of missing images, and verifies MEGA promo energies", () => {
   const workflow = fs.readFileSync(
     path.join(repositoryRoot, ".github/workflows/deploy-card-images.yml"),
     "utf8",
   );
   assert.match(workflow, /- '[.]github\/card-image-deploy-request[.]json'/);
-  assert.doesNotMatch(workflow, /^      - 'data\/\*\.json'$/m);
+  // 카드 데이터 변경은 자동으로 누락 이미지만 채운다: 항상 repair_only, 그리고 내 저장소에 없는 이미지가 있을 때만 실행.
+  assert.match(workflow, /^      - 'data\/\*\.json'$/m);
+  assert.match(workflow, /# 카드 데이터 변경으로 자동 실행된 경우: 항상 누락 이미지만 채운다\.\s+REPAIR_ONLY=true/);
+  assert.match(workflow, /needs\.prepare\.outputs\.needs_sync == 'true'/);
+  assert.match(workflow, /node scripts\/check-missing-card-images\.mjs --github-output/);
+  assert.match(workflow, /request_changed == 'true'/);
   for (const token of ["GRA", "FIR", "WAT"]) {
     assert.ok(
       workflow.includes(`data/wmimages/MEGA/M-P/M-P_${token}.webp`),

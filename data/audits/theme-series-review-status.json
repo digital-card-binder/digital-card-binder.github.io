@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-07",
   "title": "테마 도감 시리즈별 전수검수 상태",
   "policy": {
     "masterSource": "data/series.json + data/series-legacy.json",
@@ -27259,9 +27259,9 @@
     },
     "M-P": {
       "status": "complete",
-      "reviewedAt": "2026-11-27",
-      "note": "M-P 한국어판 68장 12테마 전수검수 완료. 기존 57장 기록 보존, 11장 보류 해소, 이미지 자체 호스팅 확인. 2026-11-27: 번호가 잘못 붙은 에너지 3칸(058~060)은 GRA/FIR/WAT와 동일 그림의 중복으로 확인해 시리즈에서 정리(65장). 실제 058~060은 30th 카드 세트로 등록.",
-      "reviewedCardCount": 65,
+      "reviewedAt": "2026-12-07",
+      "note": "M-P 한국어판 68장 12테마 전수검수 완료. 기존 57장 기록 보존, 11장 보류 해소, 이미지 자체 호스팅 확인. 2026-11-27: 번호가 잘못 붙은 에너지 3칸(058~060)은 GRA/FIR/WAT와 동일 그림의 중복으로 확인해 시리즈에서 정리(65장). 실제 058~060은 30th 카드 세트로 등록. 2026-12-07: 공식 사이트에서 확인한 087~108 22장을 추가해 87장 기준으로 12테마 검수 완료(컬러 테마만 해당, 나머지 테마는 근거 부족으로 미수록).",
+      "reviewedCardCount": 87,
       "reviewedThemes": [
         "sleeping",
         "connected",
@@ -27284,7 +27284,8 @@
         "canonical-order 041-046",
         "canonical-order 047-049",
         "canonical-order 050",
-        "canonical-order 051-057 (7 exact Korean official watermarked artworks visually checked; 12 themes adjudicated)"
+        "canonical-order 051-057 (7 exact Korean official watermarked artworks visually checked; 12 themes adjudicated)",
+        "canonical-order 066-087 / printed 087-108 (22 official Korean watermarked artworks visually checked on pokemoncard.co.kr; 12 themes adjudicated, color only)"
       ],
       "newlyAddedThemeSlotCount": 12,
       "newlyAddedCards": [
@@ -27344,7 +27345,29 @@
         "M-P_054",
         "M-P_055",
         "M-P_056",
-        "M-P_057"
+        "M-P_057",
+        "M-P_087",
+        "M-P_088",
+        "M-P_089",
+        "M-P_090",
+        "M-P_091",
+        "M-P_092",
+        "M-P_093",
+        "M-P_094",
+        "M-P_095",
+        "M-P_096",
+        "M-P_097",
+        "M-P_098",
+        "M-P_099",
+        "M-P_100",
+        "M-P_101",
+        "M-P_102",
+        "M-P_103",
+        "M-P_104",
+        "M-P_105",
+        "M-P_106",
+        "M-P_107",
+        "M-P_108"
       ],
       "existingSkippedCards": [],
       "heldCards": [],
@@ -28535,6 +28558,358 @@
               "catalogClaimedKoreanCardNumber": "505/MP",
               "targetPrintedIdentifier": "060/M-P",
               "note": "Candidate is Korean-language promo 505/MP, not verified target slot; no theme decision."
+            }
+          ]
+        },
+        {
+          "range": "canonical-order 066-087 (printed 087-108)",
+          "cardNumbers": [
+            "087",
+            "088",
+            "089",
+            "090",
+            "091",
+            "092",
+            "093",
+            "094",
+            "095",
+            "096",
+            "097",
+            "098",
+            "099",
+            "100",
+            "101",
+            "102",
+            "103",
+            "104",
+            "105",
+            "106",
+            "107",
+            "108"
+          ],
+          "status": "complete",
+          "checkedCardCount": 22,
+          "imageAudit": {
+            "catalogImageReferenceCount": 22,
+            "selfHostedImageReferenceCountAfter": 22,
+            "externalImageReferenceCountAfter": 0,
+            "newlyInternalizedReferenceCount": 22,
+            "archiveVerificationStatus": "pending_cdn_deploy",
+            "unverifiedImageCount": 22,
+            "brokenReferenceCount": null
+          },
+          "evidenceSource": "Pokémon Korea official card pages (pokemoncard.co.kr) M-P 087-108, official watermarked images visually inspected",
+          "duplicateCount": 0,
+          "invalidCardKeyCount": 0,
+          "brokenReferenceCount": null,
+          "cards": [
+            {
+              "code": "M-P_087",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000080"
+            },
+            {
+              "code": "M-P_088",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000081"
+            },
+            {
+              "code": "M-P_089",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000082"
+            },
+            {
+              "code": "M-P_090",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000063"
+            },
+            {
+              "code": "M-P_091",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000064"
+            },
+            {
+              "code": "M-P_092",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000065"
+            },
+            {
+              "code": "M-P_093",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000066"
+            },
+            {
+              "code": "M-P_094",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000067"
+            },
+            {
+              "code": "M-P_095",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000068"
+            },
+            {
+              "code": "M-P_096",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000069"
+            },
+            {
+              "code": "M-P_097",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000083"
+            },
+            {
+              "code": "M-P_098",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000084"
+            },
+            {
+              "code": "M-P_099",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000070"
+            },
+            {
+              "code": "M-P_100",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000071"
+            },
+            {
+              "code": "M-P_101",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000072"
+            },
+            {
+              "code": "M-P_102",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000073"
+            },
+            {
+              "code": "M-P_103",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000074"
+            },
+            {
+              "code": "M-P_104",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000075"
+            },
+            {
+              "code": "M-P_105",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000076"
+            },
+            {
+              "code": "M-P_106",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000077"
+            },
+            {
+              "code": "M-P_107",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000078"
+            },
+            {
+              "code": "M-P_108",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000079"
             }
           ]
         }

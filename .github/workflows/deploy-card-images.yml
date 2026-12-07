@@ -7,6 +7,16 @@ on:
     # healthy public image archive when the temporary GitHub cache has expired.
     paths:
       - '.github/card-image-deploy-request.json'
+      # 카드 데이터가 바뀌면 내 CDN에 없는 이미지만 자동으로 채운다(repair_only).
+      # 새 이미지는 항상 내 저장소(Cloudflare Pages)로 복사되고, 외부 주소로는 연결되지 않는다.
+      - 'data/*.json'
+      - 'mega-latest.js'
+      - 'scripts/card-image-source-repairs.json'
+      - '!data/update-watch.json'
+      - '!data/card-visual-fingerprints.json'
+      - '!data/dashboard-catalog-summary.json'
+      - '!data/card-related-dex-index.json'
+      - '!data/pokemon-search-index.json'
   workflow_dispatch:
     inputs:
       repair_only:
@@ -39,6 +49,8 @@ jobs:
     timeout-minutes: 10
     outputs:
       repair_only: ${{ steps.mode.outputs.repair_only }}
+      request_changed: ${{ steps.mode.outputs.request_changed }}
+      needs_sync: ${{ steps.gate.outputs.needs_sync }}
       sv: ${{ steps.plan.outputs.sv }}
       mega: ${{ steps.plan.outputs.mega }}
       s: ${{ steps.plan.outputs.s }}
@@ -47,26 +59,41 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Select recovery mode
         id: mode
         env:
           EVENT_NAME: ${{ github.event_name }}
           DISPATCH_REPAIR: ${{ inputs.repair_only }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -euo pipefail
+          REQUEST_CHANGED=false
           if [ "$EVENT_NAME" = "push" ]; then
-            REQUEST_MODE="$(node -e "const fs=require('fs'); const x=JSON.parse(fs.readFileSync('.github/card-image-deploy-request.json','utf8')); process.stdout.write(String(x.mode||'repair_only'))")"
-            if [ "$REQUEST_MODE" = "full" ]; then
-              REPAIR_ONLY=false
+            if [ -n "${BEFORE_SHA:-}" ] && ! echo "$BEFORE_SHA" | grep -Eq '^0+$' && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+              if git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" | grep -qx '.github/card-image-deploy-request.json'; then
+                REQUEST_CHANGED=true
+              fi
+            fi
+            if [ "$REQUEST_CHANGED" = "true" ]; then
+              REQUEST_MODE="$(node -e "const fs=require('fs'); const x=JSON.parse(fs.readFileSync('.github/card-image-deploy-request.json','utf8')); process.stdout.write(String(x.mode||'repair_only'))")"
+              if [ "$REQUEST_MODE" = "full" ]; then
+                REPAIR_ONLY=false
+              else
+                REPAIR_ONLY=true
+              fi
             else
+              # 카드 데이터 변경으로 자동 실행된 경우: 항상 누락 이미지만 채운다.
               REPAIR_ONLY=true
             fi
           else
             REPAIR_ONLY="${DISPATCH_REPAIR:-false}"
           fi
           echo "repair_only=$REPAIR_ONLY" >> "$GITHUB_OUTPUT"
-          echo "Selected image deployment mode: $([ "$REPAIR_ONLY" = "true" ] && echo repair_only || echo full)"
+          echo "request_changed=$REQUEST_CHANGED" >> "$GITHUB_OUTPUT"
+          echo "Selected image deployment mode: $([ "$REPAIR_ONLY" = "true" ] && echo repair_only || echo full) (request file changed: $REQUEST_CHANGED)"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -75,6 +102,30 @@ jobs:
 
       - name: Build card image manifest
         run: node scripts/build-card-image-manifest.mjs
+
+      - name: Decide whether the image archive needs syncing
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REQUEST_CHANGED: ${{ steps.mode.outputs.request_changed }}
+          MODERN_PROJECT_OVERRIDE: ${{ vars.CLOUDFLARE_PAGES_MODERN_PROJECT }}
+          LEGACY_PROJECT_OVERRIDE: ${{ vars.CLOUDFLARE_PAGES_LEGACY_PROJECT }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "push" ] || [ "$REQUEST_CHANGED" = "true" ]; then
+            echo "needs_sync=true" >> "$GITHUB_OUTPUT"
+            echo "Manual or explicit request: sync."
+          else
+            node scripts/check-missing-card-images.mjs --github-output
+            MISSING="$(grep '^missing=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2)"
+            if [ "${MISSING:-0}" -gt 0 ]; then
+              echo "needs_sync=true" >> "$GITHUB_OUTPUT"
+              echo "$MISSING image(s) are not in our own storage yet: sync."
+            else
+              echo "needs_sync=false" >> "$GITHUB_OUTPUT"
+              echo "All images already live in our own storage: nothing to sync."
+            fi
+          fi
 
       - name: Create checkpoint plan
         id: plan
@@ -92,7 +143,7 @@ jobs:
   download-sv:
     name: SV batch ${{ matrix.batch }}
     needs: prepare
-    if: needs.prepare.outputs.repair_only != 'true'
+    if: needs.prepare.outputs.repair_only != 'true' && needs.prepare.outputs.needs_sync == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
@@ -182,6 +233,7 @@ jobs:
     needs: [prepare, download-remaining]
     if: >-
       always() && needs.prepare.result == 'success' &&
+      needs.prepare.outputs.needs_sync == 'true' &&
       (needs.download-remaining.result == 'success' ||
        (needs.prepare.outputs.repair_only == 'true' && needs.download-remaining.result == 'skipped'))
     runs-on: ubuntu-latest
@@ -265,7 +317,7 @@ jobs:
             --project legacy --workers 8 --timeout 14 --max-unavailable 600
 
       - name: Refresh requested M6a Korean base images
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && needs.prepare.outputs.request_changed == 'true'
         run: |
           set -euo pipefail
           REFRESH_M6A_BASE="$(node -e "const fs=require('fs'); const x=JSON.parse(fs.readFileSync('.github/card-image-deploy-request.json','utf8')); process.stdout.write(x.refreshM6aBase===true?'true':'false')")"
@@ -280,7 +332,7 @@ jobs:
           fi
 
       - name: Refresh specifically requested Korean cards
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && needs.prepare.outputs.request_changed == 'true'
         run: |
           set -euo pipefail
           node scripts/refresh-requested-card-images.mjs
