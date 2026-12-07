@@ -692,6 +692,11 @@ img {
   min-width: 0;
 }
 
+/* AR 도감 레어도 칩이 좁은 화면에서 페이지를 가로로 넓히지 않도록 줄바꿈한다. */
+.ar-rarity-chips {
+  flex-wrap: wrap;
+}
+
 .pill-group button,
 .segmented-control button {
   border: 1px solid #e0e3eb;
