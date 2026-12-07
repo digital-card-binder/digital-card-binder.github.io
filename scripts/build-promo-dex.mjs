@@ -21,7 +21,9 @@ export function buildPromoDex(series, previousDate) {
     if (!source) continue;
     const cards = (source.cards || []).map((card, index) => {
       const match = String(card.code || "").match(/_(\d+)\//);
-      const number = match ? pad(match[1]) : pad(card.order || index + 1);
+      // 공식 사이트가 숫자 번호 대신 GRA/FIR/WAT 같은 표기를 쓰는 카드(기본 에너지 등)는 그 표기를 그대로 쓴다.
+      const token = String(card.code || "").match(/^[^_]+_([A-Za-z]{2,5})(?:\/|$)/);
+      const number = match ? pad(match[1]) : token ? token[1].toUpperCase() : pad(card.order || index + 1);
       return {
         series: def.series,
         set: def.source,
