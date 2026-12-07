@@ -75,6 +75,12 @@ def main() -> int:
     unknown_artist: Counter = Counter()
     other_owner: list = []
     unverified: list = []
+    # 이미지는 다른 곳이어도, 공식 카드 상세 페이지의 번호·이름·작가를 직접 대조한 카드는 검증된 것으로 본다.
+    verified_path = ROOT / "data" / "audits" / "promo-official-illustrator-verified.json"
+    verified_cards = set()
+    if verified_path.exists():
+        for item in json.loads(verified_path.read_text(encoding="utf-8")).get("cards", []):
+            verified_cards.add((str(item["set"]), item["order"]))
     for group in series:
         for card in group.get("cards", []):
             illustrator = str(card.get("illustrator") or "").strip()
@@ -103,7 +109,8 @@ def main() -> int:
                 continue
             # 검증 규칙: 공식 이미지이거나 공식 카드 상세(pokemoncard.co.kr) 출처가 있는 카드만 추가한다.
             source = str(card.get("source") or "")
-            if not (image.startswith(OFFICIAL_IMAGE_PREFIX) or "pokemoncard.co.kr" in source or "pokemonkorea.co.kr" in image):
+            official_checked = (str(group["code"]), card.get("order")) in verified_cards
+            if not (official_checked or image.startswith(OFFICIAL_IMAGE_PREFIX) or "pokemoncard.co.kr" in source or "pokemonkorea.co.kr" in image):
                 unverified.append({"set": group["code"], "card": card.get("code"), "name": card.get("name"),
                                    "officialIllustrator": name, "source": source})
                 continue
@@ -119,7 +126,10 @@ def main() -> int:
                 "rarity": rarity,
                 "image": image,
                 "imageBw": "",
-                "source": str(card.get("source") or OFFICIAL_CARDS_URL),
+                # 공식 이미지가 아닌 카드는 공식 카드 검색 주소를 출처로 쓴다(작가 데이터 검증 규칙).
+                "source": (str(card.get("source"))
+                           if "pokemoncard.co.kr" in str(card.get("source") or "")
+                           else OFFICIAL_CARDS_URL),
                 "cardNumber": number,
             }
             if not entry["name"]:
