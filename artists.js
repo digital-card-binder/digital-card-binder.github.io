@@ -154,7 +154,7 @@ function populateArtists(){
   allArtist={name:ALL_KEY,cards:allCards};
   const requested=artistOrder.find(artist=>artist.name===requestedArtist);
   artistManual=Boolean(requested);
-  selectedArtist=requested||artistOrder[0];
+  selectedArtist=requested||allArtist;
   renderArtistOptions();
   select.value=selectedArtist.name;
   syncArtistStepButtons();
