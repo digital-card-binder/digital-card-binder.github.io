@@ -23,7 +23,7 @@ assert.equal(closure.proofDetails.changeToOwnedCardIdentity,0);
 assert.equal(closure.proofDetails.changedMasterCardRecords,0);
 assert.equal(coverage.summary.strictCompleteSetCount,121);
 assert.equal(coverage.summary.baselineRemainingSetCount,164);
-assert.equal(coverage.summary.themeCardSlots,24425);
+assert.equal(coverage.summary.themeCardSlots,24446);
 assert.equal(coverage.sets.find(x=>x.code.toLowerCase()==="sm2l")?.status,"complete");
 assert.equal(cards.length,62);
 const fought=cards.find(x=>String(x.code).toUpperCase()==="SM2L_062/050");

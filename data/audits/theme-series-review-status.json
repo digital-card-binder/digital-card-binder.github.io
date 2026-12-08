@@ -62435,15 +62435,54 @@
     },
     "SGG": {
       "status": "in_progress",
-      "reviewedCardCount": 0,
-      "reviewedThemes": [],
+      "reviewedCardCount": 20,
+      "reviewedThemes": [
+        "sleeping",
+        "connected",
+        "evolution",
+        "night",
+        "season",
+        "color",
+        "sunset",
+        "reflections",
+        "food",
+        "street",
+        "work",
+        "cameo"
+      ],
       "verifiedSelfHostedImageCount": 21,
       "heldCards": [
         "SGG_020"
       ],
       "fullSetEvidence": "data/audits/theme-sgi-sgg-print-variant-holds-20261014.json",
       "archiveVerificationStatus": "all_Korean_images_decoded_variant_identity_hold_not_theme_complete",
-      "note": "한국판 자체 CDN 원본 21장 이미지 검증. 팬텀 VMAX 별도 관리번호가 기존 카드 인쇄번호의 다른 프린트일 가능성 있어 신규 기본 카드/테마 중복을 방지하기 위해 보류. 이 세트는 전수 테마검수 완료로 표시하지 않음. 수집 상태 불변."
+      "note": "한국판 자체 CDN 원본 21장 이미지 검증. 팬텀 VMAX 별도 관리번호가 기존 카드 인쇄번호의 다른 프린트일 가능성 있어 신규 기본 카드/테마 중복을 방지하기 위해 보류. 이 세트는 전수 테마검수 완료로 표시하지 않음. 수집 상태 불변. | 2026-12-08 한국판 카드 이미지 20장(SGG_020 제외)을 12개 테마 기준으로 직접 시각 검수. SGG_020은 인쇄번호 보류 정책에 따라 제외했으므로 complete 로 표시하지 않음.",
+      "reviewedAt": "2026-12-08",
+      "newlyAddedThemeSlotCount": 21,
+      "newlyAddedCards": [
+        "SGG_001",
+        "SGG_002",
+        "SGG_003",
+        "SGG_004",
+        "SGG_005",
+        "SGG_006",
+        "SGG_007",
+        "SGG_008",
+        "SGG_009",
+        "SGG_010",
+        "SGG_011",
+        "SGG_012",
+        "SGG_013",
+        "SGG_014",
+        "SGG_015",
+        "SGG_016",
+        "SGG_017",
+        "SGG_018",
+        "SGG_019",
+        "SGG_021"
+      ],
+      "existingSkippedCards": [],
+      "reviewEvidence": "data/audits/theme-sgg-review-20261208.json"
     },
     "SP4": {
       "status": "complete",
