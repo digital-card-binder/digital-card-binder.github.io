@@ -36,8 +36,8 @@
     "masterSetCount": 285,
     "masterCardCount": 20350,
     "themeCount": 12,
-    "themeCardSlots": 24394,
-    "uniqueThemeCards": 15914,
+    "themeCardSlots": 24425,
+    "uniqueThemeCards": 15937,
     "strictCompleteSetCount": 121,
     "baselineSetCount": 273,
     "baselineRemainingSetCount": 164,
@@ -115,8 +115,8 @@
     {
       "code": "night",
       "name": "밤 · 달빛",
-      "cardSlots": 549,
-      "setCount": 122,
+      "cardSlots": 550,
+      "setCount": 123,
       "rarities": [
         "AR",
         "C",
@@ -132,8 +132,8 @@
     {
       "code": "season",
       "name": "계절 · 풍경",
-      "cardSlots": 6397,
-      "setCount": 165,
+      "cardSlots": 6404,
+      "setCount": 166,
       "rarities": [
         "AR",
         "C",
@@ -154,8 +154,8 @@
     {
       "code": "color",
       "name": "컬러 도감",
-      "cardSlots": 14969,
-      "setCount": 211,
+      "cardSlots": 14992,
+      "setCount": 212,
       "rarities": [
         "A",
         "AR",
@@ -295,7 +295,7 @@
       "cardCount": 4800,
       "completeSetCount": 44,
       "remainingSetCount": 17,
-      "currentThemeSlots": 6982
+      "currentThemeSlots": 7013
     },
     {
       "era": "SM",
@@ -3308,8 +3308,12 @@
       "origin": "baseline",
       "changedSinceBaseline": false,
       "status": "in_progress",
-      "reviewedAt": "",
-      "themeHits": {}
+      "reviewedAt": "2026-12-08",
+      "themeHits": {
+        "night": 1,
+        "season": 7,
+        "color": 23
+      }
     },
     {
       "era": "S",

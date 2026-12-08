@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-08",
   "title": "테마 도감 시리즈별 전수검수 상태",
   "policy": {
     "masterSource": "data/series.json + data/series-legacy.json",
@@ -62381,15 +62381,57 @@
     },
     "SGI": {
       "status": "in_progress",
-      "reviewedCardCount": 0,
-      "reviewedThemes": [],
+      "reviewedCardCount": 23,
+      "reviewedThemes": [
+        "sleeping",
+        "connected",
+        "evolution",
+        "night",
+        "season",
+        "color",
+        "sunset",
+        "reflections",
+        "food",
+        "street",
+        "work",
+        "cameo"
+      ],
       "verifiedSelfHostedImageCount": 24,
       "heldCards": [
         "SGI_023"
       ],
       "fullSetEvidence": "data/audits/theme-sgi-sgg-print-variant-holds-20261014.json",
       "archiveVerificationStatus": "all_Korean_images_decoded_variant_identity_hold_not_theme_complete",
-      "note": "한국판 자체 CDN 원본 24장 이미지 검증. 인텔리레온 VMAX 별도 관리번호가 기존 카드 인쇄번호의 다른 프린트일 가능성 있어 신규 기본 카드/테마 중복을 방지하기 위해 보류. 이 세트는 전수 테마검수 완료로 표시하지 않음. 수집 상태 불변."
+      "note": "한국판 자체 CDN 원본 24장 이미지 검증. 인텔리레온 VMAX 별도 관리번호가 기존 카드 인쇄번호의 다른 프린트일 가능성 있어 신규 기본 카드/테마 중복을 방지하기 위해 보류. 이 세트는 전수 테마검수 완료로 표시하지 않음. 수집 상태 불변. | 2026-12-08 한국판 카드 이미지 23장(SGI_023 제외)을 12개 테마 기준으로 직접 시각 검수해 테마 도감에 31칸 반영. SGI_023은 인쇄번호 보류 정책에 따라 제외했으므로 complete 로 표시하지 않음.",
+      "reviewedAt": "2026-12-08",
+      "newlyAddedThemeSlotCount": 31,
+      "newlyAddedCards": [
+        "SGI_001",
+        "SGI_002",
+        "SGI_003",
+        "SGI_004",
+        "SGI_005",
+        "SGI_006",
+        "SGI_007",
+        "SGI_008",
+        "SGI_009",
+        "SGI_010",
+        "SGI_011",
+        "SGI_012",
+        "SGI_013",
+        "SGI_014",
+        "SGI_015",
+        "SGI_016",
+        "SGI_017",
+        "SGI_018",
+        "SGI_019",
+        "SGI_020",
+        "SGI_021",
+        "SGI_022",
+        "SGI_024"
+      ],
+      "existingSkippedCards": [],
+      "reviewEvidence": "data/audits/theme-sgi-review-20261208.json"
     },
     "SGG": {
       "status": "in_progress",

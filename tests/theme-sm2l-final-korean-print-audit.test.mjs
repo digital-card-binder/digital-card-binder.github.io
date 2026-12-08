@@ -25,8 +25,8 @@ test("SM2L prints 001-062 visually checked, one printed name/master alias remain
  assert.equal(current.strictSetCompletion,false);
  assert.equal(current.completeSeriesCountUnchanged,108);
  assert.equal(current.themeSlotTotalUnchanged,18011);
- assert.equal(themes.groups.reduce((n,g)=>n+g.cards.length,0),24394);
- assert.equal(coverage.summary.themeCardSlots,24394);
+ assert.equal(themes.groups.reduce((n,g)=>n+g.cards.length,0),24425);
+ assert.equal(coverage.summary.themeCardSlots,24425);
  assert.equal(coverage.summary.strictCompleteSetCount,121);
  const closure=load("data/audits/theme-sm2l-strict-closure-20261019.json");
  assert.equal(closure.status,"complete");
