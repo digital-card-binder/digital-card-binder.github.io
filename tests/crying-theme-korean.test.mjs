@@ -6,6 +6,7 @@ const read = (path) => JSON.parse(fs.readFileSync(new URL(path, root), "utf8"));
 const data = read("data/art-themes-crying.json");
 const sources = read("data/audits/crying-theme-reference-pool-20261108.json");
 const audit = read("data/audits/crying-theme-korean-matches-20261108.json");
+const overrides = read("data/series-image-overrides.json");
 const master = [...read("data/series.json"), ...read("data/series-legacy.json")];
 test("archived reference sets and fully decoded 95 Illudex scores are distinguished", () => {
   assert.deepEqual(sources.sources.map((s) => s.list.length), [35,31,42]);
@@ -31,7 +32,8 @@ test("crying theme only includes unique identified Korean master prints", () => 
     });
     assert.equal(exact.length, 1, card.code + " unique print");
     assert.equal(card.name, exact[0].name, card.code + " Korean name");
-    assert.equal(card.image, exact[0].image, card.code + " own master image");
+    const koOverride = overrides.sets?.[card.set.toLowerCase()]?.[exact[0].code]?.replace(/^\.\//, "/");
+    assert.equal(card.image, koOverride || exact[0].image, card.code + " own master image (Korean override preferred)");
   }
   assert.equal(audit.importedKoreanCards, data.group.cards.length);
 });

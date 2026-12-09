@@ -135,6 +135,9 @@ def supplement_from_series(
     if not series_path.exists():
         return result
     rarity_by_image = ar_rarity_map(ar_path)
+    # 한국 공식 이미지 보정(series-image-overrides)이 있으면 일본판 스캔 대신 그것을 쓴다.
+    ov_path = Path("data/series-image-overrides.json")
+    overrides = load_json(ov_path).get("sets", {}) if ov_path.exists() else {}
 
     for group in load_json(series_path):
         release = str(group.get("release") or "")
@@ -148,7 +151,9 @@ def supplement_from_series(
             if not match:
                 continue
             dex_number, species = match
-            image = normalize_image(card.get("image", ""))
+            image = normalize_image(overrides.get(set_code.lower(), {}).get(card.get("code", "")) or card.get("image", ""))
+            if image.startswith("./"):
+                image = image[1:]
             if not image:
                 continue
             number, denominator = parse_series_number(card.get("code", ""))
