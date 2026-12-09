@@ -609,7 +609,7 @@ test("theme dex public projection leaves out hidden themes", async () => {
   const groups = await registry.themeGroups();
   const eeveeGroup = groups.find((group) => group.code === "eevee");
   assert.equal(groups.length, themeData.groups.length + 1);
-  assert.equal(eeveeGroup.count, 73);
+  assert.equal(eeveeGroup.count, 84);
   assert.equal(
     groups.filter((group) => group.code !== "eevee").reduce((total, group) => total + group.count, 0),
     catalog.items.length,
@@ -630,7 +630,7 @@ test("eevee dex is published only when eeveePublic is on and never mixes into th
 
   const on = await registry.buildProjection("artThemes", source, "abc123def456", { eeveePublic: true });
   assert.deepEqual([...on.eeveeOwnedKeys], [firstKey]);
-  assert.equal(on.eeveeTotalCount, 73);
+  assert.equal(on.eeveeTotalCount, 84);
   assert.equal(on.ownedKeys.includes(firstKey), false);
 
   assert.equal(registry.normalizeSetting("artThemes", { visibility: "public", eeveePublic: true }).eeveePublic, true);

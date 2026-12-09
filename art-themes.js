@@ -2,7 +2,7 @@
 
 (function () {
   const EEVEE_MODE = new URL(window.location.href).searchParams.get("eevee") === "1";
-  const DATA_URL = EEVEE_MODE ? "./data/eevee-dex.json?v=20261014" : "./data/art-themes.json?v=20261005-regular-rarity";
+  const DATA_URL = EEVEE_MODE ? "./data/eevee-dex.json?v=20261209" : "./data/art-themes.json?v=20261005-regular-rarity";
   const THEME_DESCRIPTIONS = Object.freeze({
     crying: "울거나 슬프고, 속상하거나 외로워 보이는 한국판 포켓몬 카드의 일러스트를 모았습니다.",
     sleeping: "잠들거나 느긋하게 쉬는 포켓몬이 등장하는 카드를 모은 테마 도감입니다.",
