@@ -33,15 +33,15 @@
     "data/audits/theme-series-review-status.json"
   ],
   "summary": {
-    "masterSetCount": 285,
-    "masterCardCount": 20350,
+    "masterSetCount": 286,
+    "masterCardCount": 20399,
     "themeCount": 12,
-    "themeCardSlots": 24446,
-    "uniqueThemeCards": 15957,
-    "strictCompleteSetCount": 121,
+    "themeCardSlots": 24506,
+    "uniqueThemeCards": 16006,
+    "strictCompleteSetCount": 122,
     "baselineSetCount": 273,
     "baselineRemainingSetCount": 164,
-    "incrementalSetCount": 12,
+    "incrementalSetCount": 13,
     "incrementalIncompleteSetCount": 0,
     "changedBaselineSetCount": 1,
     "changedBaselineIncompleteSetCount": 0,
@@ -115,8 +115,8 @@
     {
       "code": "night",
       "name": "밤 · 달빛",
-      "cardSlots": 551,
-      "setCount": 124,
+      "cardSlots": 554,
+      "setCount": 125,
       "rarities": [
         "AR",
         "C",
@@ -132,8 +132,8 @@
     {
       "code": "season",
       "name": "계절 · 풍경",
-      "cardSlots": 6404,
-      "setCount": 166,
+      "cardSlots": 6409,
+      "setCount": 167,
       "rarities": [
         "AR",
         "C",
@@ -154,8 +154,8 @@
     {
       "code": "color",
       "name": "컬러 도감",
-      "cardSlots": 15012,
-      "setCount": 213,
+      "cardSlots": 15061,
+      "setCount": 214,
       "rarities": [
         "A",
         "AR",
@@ -240,8 +240,8 @@
     {
       "code": "street",
       "name": "도시 · 스트리트",
-      "cardSlots": 1203,
-      "setCount": 132,
+      "cardSlots": 1204,
+      "setCount": 133,
       "rarities": [
         "AR",
         "C",
@@ -257,8 +257,8 @@
     {
       "code": "cameo",
       "name": "카메오 · 숨은 포켓몬",
-      "cardSlots": 210,
-      "setCount": 80,
+      "cardSlots": 212,
+      "setCount": 81,
       "rarities": [
         "AR",
         "C",
@@ -275,11 +275,11 @@
   "eras": [
     {
       "era": "M",
-      "setCount": 26,
-      "cardCount": 2240,
-      "completeSetCount": 26,
+      "setCount": 27,
+      "cardCount": 2289,
+      "completeSetCount": 27,
       "remainingSetCount": 0,
-      "currentThemeSlots": 3684
+      "currentThemeSlots": 3744
     },
     {
       "era": "SV",
@@ -3786,6 +3786,23 @@
       "reviewedAt": "2026-11-27",
       "themeHits": {
         "color": 3
+      }
+    },
+    {
+      "era": "M",
+      "code": "MF",
+      "name": "30th CELEBRATION 프리미엄 덱 세트 「에브이·블래키」",
+      "cardCount": 49,
+      "origin": "incremental",
+      "changedSinceBaseline": false,
+      "status": "complete",
+      "reviewedAt": "2026-12-09",
+      "themeHits": {
+        "night": 3,
+        "season": 5,
+        "color": 49,
+        "street": 1,
+        "cameo": 2
       }
     },
     {

@@ -12,8 +12,8 @@
       "unit": "종"
     },
     "series": {
-      "itemCount": 20348,
-      "groupCount": 285,
+      "itemCount": 20397,
+      "groupCount": 286,
       "unit": "장"
     },
     "ar": {
@@ -30,7 +30,7 @@
       "promoCardCount": 186
     },
     "pokemon": {
-      "itemCount": 15219,
+      "itemCount": 15248,
       "groupCount": 1025,
       "unit": "장"
     },
@@ -65,7 +65,7 @@
       "unit": "개"
     },
     "artThemes": {
-      "itemCount": 24446,
+      "itemCount": 24506,
       "groupCount": 12,
       "unit": "장"
     }

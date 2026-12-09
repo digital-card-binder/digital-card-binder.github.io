@@ -99,8 +99,8 @@ test("legacy series codes remain compatible after corrected numbering", async ()
 
 test("master inventory retains verified Korean promos and adds three 2026 MEGA starter ex decks", async () => {
   const inventory = JSON.parse(await read("data/series-inventory-audit.json"));
-  assert.equal(inventory.summary.setCount, 285);
-  assert.equal(inventory.summary.cardCount, 20350); // +27 30th 카드 세트, -3 M-P 중복
+  assert.equal(inventory.summary.setCount, 286);
+  assert.equal(inventory.summary.cardCount, 20399); // +27 30th 카드 세트, -3 M-P 중복, +49 프리미엄 덱 세트 MF
   assert.equal(inventory.summary.duplicateSetCodeCount, 0);
   assert.equal(inventory.summary.duplicateCardIdentityCount, 0);
 });

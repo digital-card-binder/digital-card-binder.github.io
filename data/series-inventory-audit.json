@@ -7,8 +7,8 @@
   "mergeRule": "Group code is matched case-insensitively; a legacy group replaces the same base group, otherwise it is appended.",
   "cardIdentityRule": "lowercase(set code) + '::' + lowercase(card code)",
   "summary": {
-    "setCount": 285,
-    "cardCount": 20350,
+    "setCount": 286,
+    "cardCount": 20399,
     "duplicateSetCodeCount": 0,
     "duplicateCardIdentityCount": 0,
     "metadata": {
@@ -17,8 +17,8 @@
       "missingLabel": 0,
       "missingImage": 0,
       "missingSource": 4215,
-      "missingRarity": 16398,
-      "missingIllustrator": 1335,
+      "missingRarity": 16447,
+      "missingIllustrator": 1340,
       "pokemonNameFallback": 0
     }
   },
@@ -105,18 +105,18 @@
     },
     {
       "era": "M",
-      "setCount": 26,
-      "cardCount": 2240,
+      "setCount": 27,
+      "cardCount": 2289,
       "missingName": 0,
       "missingLabel": 0,
       "missingSource": 1018,
-      "missingRarity": 1803,
-      "missingIllustrator": 91
+      "missingRarity": 1852,
+      "missingIllustrator": 96
     }
   ],
   "imageHosts": {
     "(missing)": 15,
-    "cards.image.pokemonkorea.co.kr": 12918,
+    "cards.image.pokemonkorea.co.kr": 12967,
     "cdn.collectory.cc": 57,
     "cdn6966.templcdn.com": 1,
     "dcb-card-images-legacy-2026.pages.dev": 1368,
@@ -130,7 +130,7 @@
     "(missing)": 4215,
     "collec-hub.store": 61,
     "k-tcgpanda.com": 12,
-    "pokemoncard.co.kr": 10449,
+    "pokemoncard.co.kr": 10498,
     "pokemonkorea.co.kr": 1,
     "tcgbox.co.kr": 161,
     "www.dogam.app": 5451
@@ -3670,6 +3670,25 @@
         "source": 0,
         "rarity": 0,
         "illustrator": 0
+      }
+    },
+    {
+      "era": "M",
+      "code": "MF",
+      "title": "30th CELEBRATION 프리미엄 덱 세트 「에브이·블래키」 (49장)",
+      "displayName": "30th CELEBRATION 프리미엄 덱 세트 「에브이·블래키」",
+      "cardCount": 49,
+      "firstCardCode": "mf_001/040",
+      "lastCardCode": "mf_DAR",
+      "pokemonNameFallback": 0,
+      "missing": {
+        "code": 0,
+        "name": 0,
+        "label": 0,
+        "image": 0,
+        "source": 0,
+        "rarity": 49,
+        "illustrator": 5
       }
     },
     {
