@@ -1,7 +1,7 @@
 "use strict";
 
 (function () {
-  const NEWS_DATA_URL = "./news.json?v=20261208-1";
+  const NEWS_DATA_URL = "./news.json?v=20261209-1";
 
   function normalizeNewsItem(item, index) {
     const id = String(item?.id || "").trim();
