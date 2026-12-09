@@ -424,7 +424,7 @@
         document.title = "이브이 카드 도감 | 디지털 카드 바인더";
         el("page-title").textContent = "이브이 도감";
         const hero = document.querySelector(".art-theme-hero .hero-description");
-        if (hero) hero.textContent = "이브이와 8종 진화체 · 6개 하위도감, 73개 보유 항목을 체크합니다.";
+        if (hero) hero.textContent = "이브이와 8종 진화체 · 7개 하위도감, 84개 보유 항목을 체크합니다.";
         const kicker = document.querySelector(".art-theme-kicker");
         if (kicker) kicker.textContent = "EEVEE FAMILY COLLECTION";
         const panel = document.querySelector(".art-theme-catalog");
@@ -434,7 +434,7 @@
           back.style.cssText = "margin:0 0 16px;font-weight:700";
           const link = document.createElement("a");
           link.href = "./eevee.html";
-          link.textContent = "← 6개 이브이 하위도감";
+          link.textContent = "← 7개 이브이 하위도감";
           back.append(link);
           panel.before(back);
         }
