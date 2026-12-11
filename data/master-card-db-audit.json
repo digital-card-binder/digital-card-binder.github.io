@@ -48,12 +48,12 @@
     "data/audits/sv-p-official-detail-audit.json"
   ],
   "summary": {
-    "setCount": 286,
-    "cardCount": 20399,
+    "setCount": 287,
+    "cardCount": 20440,
     "duplicateSetCodeCount": 0,
     "duplicateCardIdentityCount": 0,
     "officialVariantVerifiedSetCount": 119,
-    "officialVariantPendingSetCount": 167,
+    "officialVariantPendingSetCount": 168,
     "officialVariantVerifiedSlotCount": 681,
     "verifiedVariantCounts": {
       "holo": 0,
@@ -62,9 +62,9 @@
     },
     "firstPartyMembershipVerifiedSetCount": 11,
     "firstPartyMembershipPendingSetCount": 3,
-    "koreanMembershipScopedSetCount": 80,
+    "koreanMembershipScopedSetCount": 81,
     "koreanMembershipVerifiedSetCount": 58,
-    "koreanMembershipPendingSetCount": 22,
+    "koreanMembershipPendingSetCount": 23,
     "koreanSupportedSetCount": 67,
     "metadataGaps": {
       "missingCode": 0,
@@ -72,8 +72,8 @@
       "missingLabel": 0,
       "missingImage": 0,
       "missingSource": 4215,
-      "missingRarity": 16447,
-      "missingIllustrator": 1340,
+      "missingRarity": 16488,
+      "missingIllustrator": 1343,
       "pokemonNameFallback": 0
     }
   },
@@ -561,12 +561,12 @@
       }
     },
     "M": {
-      "setCount": 27,
-      "cardCount": 2289,
+      "setCount": 28,
+      "cardCount": 2330,
       "officialVariantAudit": {
         "status": "partial",
         "verifiedSetCount": 2,
-        "pendingSetCount": 25,
+        "pendingSetCount": 26,
         "verifiedSetCodes": [
           "MBD",
           "MBG"
@@ -594,6 +594,7 @@
           "30th-2",
           "30th-1",
           "MF",
+          "MG",
           "MEZ",
           "MEM",
           "MEE"
@@ -608,7 +609,7 @@
       "firstPartyMembershipAudit": {
         "status": "partial",
         "verifiedSetCount": 11,
-        "pendingSetCount": 16,
+        "pendingSetCount": 17,
         "verifiedSetCodes": [
           "m1S",
           "m1L",
@@ -636,6 +637,7 @@
           "30th-2",
           "30th-1",
           "MF",
+          "MG",
           "MEZ",
           "MEM",
           "MEE"
@@ -649,7 +651,7 @@
         "status": "partial",
         "auditedSetCount": 14,
         "verifiedSetCount": 11,
-        "pendingSetCount": 16,
+        "pendingSetCount": 17,
         "verifiedSetCodes": [
           "m1S",
           "m1L",
@@ -677,6 +679,7 @@
           "30th-2",
           "30th-1",
           "MF",
+          "MG",
           "MEZ",
           "MEM",
           "MEE"

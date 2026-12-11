@@ -33,15 +33,15 @@
     "data/audits/theme-series-review-status.json"
   ],
   "summary": {
-    "masterSetCount": 286,
-    "masterCardCount": 20399,
+    "masterSetCount": 287,
+    "masterCardCount": 20440,
     "themeCount": 12,
-    "themeCardSlots": 24506,
-    "uniqueThemeCards": 16006,
-    "strictCompleteSetCount": 122,
+    "themeCardSlots": 24569,
+    "uniqueThemeCards": 16047,
+    "strictCompleteSetCount": 123,
     "baselineSetCount": 273,
     "baselineRemainingSetCount": 164,
-    "incrementalSetCount": 13,
+    "incrementalSetCount": 14,
     "incrementalIncompleteSetCount": 0,
     "changedBaselineSetCount": 1,
     "changedBaselineIncompleteSetCount": 0,
@@ -132,8 +132,8 @@
     {
       "code": "season",
       "name": "계절 · 풍경",
-      "cardSlots": 6409,
-      "setCount": 167,
+      "cardSlots": 6425,
+      "setCount": 168,
       "rarities": [
         "AR",
         "C",
@@ -154,8 +154,8 @@
     {
       "code": "color",
       "name": "컬러 도감",
-      "cardSlots": 15061,
-      "setCount": 214,
+      "cardSlots": 15102,
+      "setCount": 215,
       "rarities": [
         "A",
         "AR",
@@ -224,8 +224,8 @@
     {
       "code": "work",
       "name": "일하는 포켓몬",
-      "cardSlots": 109,
-      "setCount": 56,
+      "cardSlots": 111,
+      "setCount": 57,
       "rarities": [
         "AR",
         "C",
@@ -240,8 +240,8 @@
     {
       "code": "street",
       "name": "도시 · 스트리트",
-      "cardSlots": 1204,
-      "setCount": 133,
+      "cardSlots": 1208,
+      "setCount": 134,
       "rarities": [
         "AR",
         "C",
@@ -275,11 +275,11 @@
   "eras": [
     {
       "era": "M",
-      "setCount": 27,
-      "cardCount": 2289,
-      "completeSetCount": 27,
+      "setCount": 28,
+      "cardCount": 2330,
+      "completeSetCount": 28,
       "remainingSetCount": 0,
-      "currentThemeSlots": 3744
+      "currentThemeSlots": 3807
     },
     {
       "era": "SV",
@@ -392,7 +392,7 @@
     {
       "era": "S",
       "code": "SN",
-      "name": "스타트 덱 100 「피카츄 V & 이브이 V」",
+      "name": "스타트 덱 100 피카츄 V & 이브이 V",
       "cardCount": 26,
       "status": "in_progress"
     },
@@ -546,7 +546,7 @@
     {
       "era": "SM",
       "code": "SMM",
-      "name": "스타터 세트 TAG TEAM GX",
+      "name": "스타터 세트 TAG TEAM GX 「에브이&테오키스 GX」",
       "cardCount": 33,
       "status": "partial"
     },
@@ -1855,7 +1855,7 @@
     {
       "era": "SV",
       "code": "sv2a",
-      "name": "포켓몬카드 151",
+      "name": "포켓몬 카드 151",
       "cardCount": 210,
       "origin": "baseline",
       "changedSinceBaseline": false,
@@ -1963,7 +1963,7 @@
     {
       "era": "SV",
       "code": "sv4a",
-      "name": "샤이니트레져 ex",
+      "name": "샤이니트레저 ex",
       "cardCount": 360,
       "origin": "baseline",
       "changedSinceBaseline": false,
@@ -2445,7 +2445,7 @@
     {
       "era": "S",
       "code": "sD",
-      "name": "sD 도감",
+      "name": "확장팩 세트 V",
       "cardCount": 31,
       "origin": "baseline",
       "changedSinceBaseline": false,
@@ -3178,7 +3178,7 @@
     {
       "era": "S",
       "code": "SN",
-      "name": "스타트 덱 100 「피카츄 V & 이브이 V」",
+      "name": "스타트 덱 100 피카츄 V & 이브이 V",
       "cardCount": 26,
       "origin": "baseline",
       "changedSinceBaseline": false,
@@ -3562,7 +3562,7 @@
     {
       "era": "SM",
       "code": "SMM",
-      "name": "스타터 세트 TAG TEAM GX",
+      "name": "스타터 세트 TAG TEAM GX 「에브이&테오키스 GX」",
       "cardCount": 33,
       "origin": "baseline",
       "changedSinceBaseline": false,
@@ -3791,7 +3791,7 @@
     {
       "era": "M",
       "code": "MF",
-      "name": "30th CELEBRATION 프리미엄 덱 세트 「에브이·블래키」",
+      "name": "30th CELEBRATION 프리미엄 덱 세트 에브이·블래키",
       "cardCount": 49,
       "origin": "incremental",
       "changedSinceBaseline": false,
@@ -3803,6 +3803,22 @@
         "color": 49,
         "street": 1,
         "cameo": 2
+      }
+    },
+    {
+      "era": "M",
+      "code": "MG",
+      "name": "스페셜 덱 세트 MEGA 「메가장크로다일・메가망나뇽・메가팬텀」",
+      "cardCount": 41,
+      "origin": "incremental",
+      "changedSinceBaseline": false,
+      "status": "complete",
+      "reviewedAt": "2026-12-11",
+      "themeHits": {
+        "season": 16,
+        "color": 41,
+        "work": 2,
+        "street": 4
       }
     },
     {
