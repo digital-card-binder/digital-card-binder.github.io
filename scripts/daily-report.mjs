@@ -131,7 +131,7 @@ export function renderReport(input) {
     if (!cards.length) lines.push("- 오늘 새로 들어온 카드 없음");
     else {
       attention.push(`새 카드 ${cards.length}장 — 화석·트레이너 도감 판독 대기`);
-      lines.push(`- 새로 들어온 카드 ${cards.length}장 중 화석·트레이너×포켓몬 해당 여부를 확인해야 합니다. (자동 추가하지 않음, 요청 시에만 반영)`);
+      lines.push(`- 새로 들어온 카드 ${cards.length}장 중 화석·트레이너×포켓몬 해당 여부를 판독해야 합니다. (새 시리즈 추가 때 함께 처리하며, 판독을 마친 세트는 data/audits/extra-dex-review-status.json 에 기록)`);
       const bySet = new Map();
       for (const c of cards) bySet.set(c.set, [...(bySet.get(c.set) || []), c.name || c.code]);
       for (const [set, names] of bySet) lines.push(`  - ${set}: ${names.slice(0, 12).join(", ")}${names.length > 12 ? ` 외 ${names.length - 12}장` : ""}`);
@@ -235,6 +235,11 @@ async function main() {
     const oldSeries = gitShowJson(baseSha, "data/series.json");
     input.series = oldSeries ? diffSeries(oldSeries, nowSeries) : null;
     if (input.series) {
+      // 새 시리즈를 추가할 때 판독을 마친 세트는 판독 대기에서 뺀다.
+      try {
+        const reviewed = new Set(Object.keys(JSON.parse(readFileSync("data/audits/extra-dex-review-status.json", "utf8")).sets || {}).map((c) => c.toLowerCase()));
+        input.series.newCards = input.series.newCards.filter((card) => !reviewed.has(String(card.set).toLowerCase()));
+      } catch { /* 판독 기록이 없으면 전부 대기로 표시 */ }
       const codes = [...input.series.added, ...input.series.grown].map((g) => g.code);
       try {
         input.rarity = findUnknownRarity(nowSeries, JSON.parse(readFileSync("data/rarity-map.json", "utf8")), codes);
