@@ -50,7 +50,7 @@
       "unit": "장"
     },
     "fossil": {
-      "itemCount": 122,
+      "itemCount": 124,
       "groupCount": 26,
       "unit": "장"
     },

@@ -64,7 +64,7 @@ test("generated catalog metrics cover every core and extended dex", () => {
     artist: [artistCardCount, artistGroupCount],
     people: [179, 9],
     trainerPokemon: [245, 172],
-    fossil: [122, 26],
+    fossil: [124, 26],
     world: [198, 9],
     artThemes: [themeSlotCount, 12],
   };
@@ -145,7 +145,7 @@ test("all existing catalogs plus three Korean MEGA starter decks retain their ex
     ar: 2664,
     people: 179,
     trainerPokemon: 245,
-    fossil: 122,
+    fossil: 124,
     world: 198,
     artThemes: themeSlotCount,
   };
@@ -222,7 +222,7 @@ test("fossil and world catalogs are first-class registry collections", async () 
   const fossil = await registry.loadCatalog("fossil");
   const world = await registry.loadCatalog("world");
 
-  assert.equal(fossil.items.length, 122);
+  assert.equal(fossil.items.length, 124);
   assert.equal(fossil.groups.length, 26);
   assert.equal(world.items.length, 198);
   assert.equal(world.groups.length, 9);

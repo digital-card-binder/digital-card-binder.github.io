@@ -17,10 +17,10 @@ const cards = fossil.groups.flatMap((group) =>
 test("fossil dex covers the fully reviewed S, SV, and MEGA scope", () => {
   assert.equal(fossil.version, 3);
   assert.equal(fossil.scope, "S / SV / MEGA");
-  assert.equal(fossil.total, 122);
+  assert.equal(fossil.total, 124);
   assert.equal(cards.length, fossil.total);
   assert.equal(fossil.groups.length, 26);
-  assert.deepEqual(fossil.seriesCounts, { S: 60, SV: 38, MEGA: 24 });
+  assert.deepEqual(fossil.seriesCounts, { S: 62, SV: 38, MEGA: 24 });
 
   const actualSeriesCounts = Object.fromEntries(
     ["S", "SV", "MEGA"].map((series) => [
@@ -40,12 +40,14 @@ test("fossil dex exposes all three required categories and exact counts", () => 
   }, {});
 
   assert.deepEqual(actualCategoryCounts, {
-    "화석 포켓몬": 71,
+    "화석 포켓몬": 73,
     "화석 아이템": 17,
     "일러스트 속 화석": 34,
   });
   assert.deepEqual(actualCategoryCounts, fossil.categoryCounts);
 });
+
+const COMMUNITY_SOURCED = new Set(["S5a-072", "S5a-087"]);
 
 test("every included card has official image evidence and stable unique identity", () => {
   assert.equal(new Set(cards.map((card) => card.meta)).size, cards.length);
@@ -56,8 +58,14 @@ test("every included card has official image evidence and stable unique identity
 
   for (const card of cards) {
     assert.match(card.groupCode, /^FOSSIL-/);
-    assert.match(card.image, /^https:\/\/cards\.image\.pokemonkorea\.co\.kr\/data\/wmimages\//);
-    assert.match(card.source, /^https:\/\/pokemoncard\.co\.kr\/cards\/detail\//);
+    if (COMMUNITY_SOURCED.has(card.meta)) {
+      // 공식 카드 검색에 시크릿 카드(071~096)가 올라오지 않아 시리즈 도감과 같은 이미지·출처를 쓴다.
+      assert.match(card.image, /^https:\/\/static\.tcgexchange\.kr\//);
+      assert.match(card.source, /^https:\/\/www\.dogam\.app\/cards\//);
+    } else {
+      assert.match(card.image, /^https:\/\/cards\.image\.pokemonkorea\.co\.kr\/data\/wmimages\//);
+      assert.match(card.source, /^https:\/\/pokemoncard\.co\.kr\/cards\/detail\//);
+    }
     assert.ok(card.evidence.length >= 15);
     assert.equal(card.owned, false);
     assert.doesNotMatch(card.image, /_m\./);
@@ -139,7 +147,8 @@ test("fossil page renders dataset-driven totals, categories, and evidence", () =
 
 test("published audit report lists every included card and reviewed exclusion", () => {
   assert.equal(auditReport.match(/\| \[확인\]\(https:\/\/pokemoncard\.co\.kr\/cards\/detail\//g)?.length, 122);
-  assert.match(auditReport, /\| \*\*전체\*\* \| \*\*122\*\* \|/);
+  assert.equal(auditReport.match(/\| \[확인\]\(https:\/\/www\.dogam\.app\/cards\//g)?.length, 2);
+  assert.match(auditReport, /\| \*\*전체\*\* \| \*\*124\*\* \|/);
   for (const excluded of fossil.excluded) {
     assert.ok(
       auditReport.includes(`| ${excluded.series} | ${excluded.set} ${excluded.setName} | ${excluded.name} | ${excluded.cardNumber} |`),

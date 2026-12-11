@@ -1,19 +1,19 @@
 {
   "version": 3,
-  "updatedAt": "2026-09-16",
+  "updatedAt": "2026-12-11",
   "scope": "S / SV / MEGA",
-  "total": 122,
+  "total": 124,
   "seriesCounts": {
-    "S": 60,
+    "S": 62,
     "SV": 38,
     "MEGA": 24
   },
   "categoryCounts": {
-    "화석 포켓몬": 71,
+    "화석 포켓몬": 73,
     "화석 아이템": 17,
     "일러스트 속 화석": 34
   },
-  "rule": "S·SV·MEGA 공식 카드 이미지를 기준으로 화석 포켓몬 71장, 화석 아이템 17장, 일러스트 속 화석 34장을 수록합니다. 카드번호가 같은 단순 미러는 별도 집계하지 않고, 번호가 다른 정식 재수록·AR·SR·SAR 등은 별도 카드로 집계합니다.",
+  "rule": "S·SV·MEGA 공식 카드 이미지를 기준으로 화석 포켓몬 73장, 화석 아이템 17장, 일러스트 속 화석 34장을 수록합니다. 카드번호가 같은 단순 미러는 별도 집계하지 않고, 번호가 다른 정식 재수록·AR·SR·SAR 등은 별도 카드로 집계합니다.",
   "auditMethod": "포켓몬코리아 공식 카드 검색에서 S·SV·MEGA 전 범위(확장팩·강화팩·하이클래스팩·덱·프로모)의 화석 포켓몬명, 화석 아이템명, 뼈·골격·박물관·발굴·채굴·연구 관련 후보를 대조하고 각 공식 카드 이미지를 직접 확인했습니다.",
   "groups": [
     {
@@ -389,6 +389,38 @@
           "source": "https://pokemoncard.co.kr/cards/detail/BS2021003024",
           "owned": false,
           "accountIndex": 1
+        },
+        {
+          "series": "S",
+          "meta": "S5a-072",
+          "name": "파치래곤 V",
+          "set": "S5a",
+          "setName": "쌍벽의 파이터",
+          "cardNumber": "072/070",
+          "rarity": "SR",
+          "category": "화석 포켓몬",
+          "evidence": "화석에서 복원되는 포켓몬이 카드 일러스트에 직접 보임.",
+          "illustrator": "PLANETA Mochizuki",
+          "image": "https://static.tcgexchange.kr/91e8c0efe08dc8640277c6e215e49290.jpg",
+          "source": "https://www.dogam.app/cards/01KW1C62H464CD46DQP7ST4P6Y",
+          "owned": false,
+          "accountIndex": 2
+        },
+        {
+          "series": "S",
+          "meta": "S5a-087",
+          "name": "파치래곤 VMAX",
+          "set": "S5a",
+          "setName": "쌍벽의 파이터",
+          "cardNumber": "087/070",
+          "rarity": "HR",
+          "category": "화석 포켓몬",
+          "evidence": "화석에서 복원되는 포켓몬이 카드 일러스트에 직접 보임.",
+          "illustrator": "5ban Graphics",
+          "image": "https://static.tcgexchange.kr/0e7b340d528d683fb4d0a75301ef4578.png",
+          "source": "https://www.dogam.app/cards/01KW1C62H53NSSV0ZHF56WXHMW",
+          "owned": false,
+          "accountIndex": 3
         }
       ]
     },
