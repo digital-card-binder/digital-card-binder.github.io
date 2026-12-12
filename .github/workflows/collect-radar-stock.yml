@@ -1,0 +1,47 @@
+name: Collect card radar stock snapshot
+
+# 카드 레이더 재고를 미리 수집해 data/card-radar-stock-snapshot.json에 저장한다.
+# 화면은 이 파일을 먼저 읽어 즉시 결과를 보여 주고, 필요하면 실시간 재조회를 덧붙인다.
+# 한 번에 격자 일부만 조회하고 돌아가며 전국을 채운다(무료 Actions, 외부 서버 없음).
+on:
+  schedule:
+    # 정시를 피해 2시간 간격(UTC). 예약 실행은 밀리거나 건너뛸 수 있다.
+    - cron: "23 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      points:
+        description: "이번 실행에서 조회할 격자 지점 수"
+        default: "14"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-radar-stock
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Collect stock readings
+        run: node scripts/collect-radar-stock.mjs --points=${{ github.event.inputs.points || '14' }}
+      - name: Commit snapshot
+        run: |
+          if git diff --quiet -- data/card-radar-stock-snapshot.json && [ -z "$(git ls-files --others --exclude-standard data/card-radar-stock-snapshot.json)" ]; then
+            echo "변경 없음"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/card-radar-stock-snapshot.json
+          git commit -m "카드 레이더 재고 스냅샷 갱신"
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

@@ -77,7 +77,7 @@
   const state = {
     center: { ...DEFAULT_CENTER }, locationLabel: "서울시청 (기본 지도)", region: null,
     radiusKm: 10, kind: "all", martBrand: "all", convenienceBrand: "all", pack: "", view: "list", onlyInStock: false,
-    shops: [], curatedShops: [], retailerShops: [], masterShops: [], publicShops: [], vendingShops: [], vendingLoadedAt:0, inventory: [], martInventory: [], martProviders: {}, providerNotes: [], providerOutcomes: {}, map: null, radiusCircle: null, pinLayer: null,
+    shops: [], curatedShops: [], retailerShops: [], masterShops: [], publicShops: [], vendingShops: [], vendingLoadedAt:0, inventory: [], martInventory: [], snapshotInventory: [], snapshotGeneratedAt: "", martProviders: {}, providerNotes: [], providerOutcomes: {}, map: null, radiusCircle: null, pinLayer: null,
     mapLocationError:false, searching: false, hasSearched:false, packRefreshPending:false, locationChosen: false, mapChecked: false,
     progress: { completed: 0, total: 0, successes: 0, failures: 0, active: false }
   };
@@ -1124,6 +1124,46 @@
     } catch(_) {state.martInventory=[];}
     render();
   }
+  // 주기적으로 수집해 둔 재고 파일(data/card-radar-stock-snapshot.json)을 읽는다.
+  // 검색 즉시 결과를 보여 주고, 실시간 조회가 같은 상품을 확인하면 그 값이 우선한다.
+  function parseStockSnapshot(data,now=Date.now()) {
+    if(!data || data.schemaVersion!==1 || !Array.isArray(data.stores))return [];
+    return data.stores.slice(0,6000).flatMap((record)=>{
+      if(!record || !record.id || !record.name || record.kind!=="convenience" ||
+        !validCoord(Number(record.lat),Number(record.lng)) ||
+        Number(record.lat)<33 || Number(record.lat)>38.9 ||
+        Number(record.lng)<124 || Number(record.lng)>132)return [];
+      const items=(Array.isArray(record.items)?record.items:[]).slice(0,40).flatMap((item)=>{
+        if(!item || typeof item.name!=="string" || !isCardProduct(item.name) ||
+          !Number.isSafeInteger(item.quantity) || item.quantity<=0 ||
+          !Number.isFinite(Date.parse(item.checkedAt)))return [];
+        const age=now-Date.parse(item.checkedAt);
+        if(age< -60000 || age>=SNAPSHOT_MAX_MS)return [];
+        return [{code:String(item.code||"").slice(0,25),name:item.name.slice(0,90),
+          quantity:item.quantity,retailerSku:/^[A-Za-z0-9_-]{1,72}$/.test(String(item.retailerSku||""))?String(item.retailerSku):"",
+          checkedAt:item.checkedAt,provider:String(item.provider||record.chain||"").slice(0,20),
+          inventorySource:"public-aggregator",snapshot:true,
+          packageUnit:stockProductUnit(item.name)}];
+      });
+      if(!items.length)return [];
+      return [{id:String(record.id).slice(0,90),retailerId:String(record.retailerId||"").slice(0,20),
+        chain:String(record.chain||"").slice(0,20),name:String(record.name).slice(0,90),
+        address:String(record.address||"").slice(0,120),kind:"convenience",
+        lat:Number(record.lat),lng:Number(record.lng),
+        inventorySource:"public-aggregator",items}];
+    });
+  }
+  let stockSnapshotLoading=null;
+  function loadStockSnapshot(force=false) {
+    if(stockSnapshotLoading&&!force)return stockSnapshotLoading;
+    stockSnapshotLoading=fetchJson("./data/card-radar-stock-snapshot.json",{cache:"no-cache"},10000)
+      .then((feed)=>{
+        state.snapshotInventory=parseStockSnapshot(feed);
+        state.snapshotGeneratedAt=Number.isFinite(Date.parse(feed&&feed.generatedAt))?feed.generatedAt:"";
+      }).catch(()=>{state.snapshotInventory=[];state.snapshotGeneratedAt="";})
+      .then(()=>{render();});
+    return stockSnapshotLoading;
+  }
   // A coincidentally similar shop name/location cannot transfer stock
   // between competing chains. Retailer store codes are stronger evidence.
   function sameRetailerForStock(candidate,source){
@@ -1144,7 +1184,7 @@
   function mergeInventory(shops) {
     // Only records supplied by this site's separately maintained authorized feed are stock records.
     // OpenStreetMap entries are location candidates, never evidence of inventory or card sales.
-    const known = [...state.inventory,...state.martInventory].filter((s) => {
+    const known = [...(state.snapshotInventory||[]),...state.inventory,...state.martInventory].filter((s) => {
       return selectedKind(s) && validCoord(s.lat,s.lng) && withinSearchArea(s);
     });
     const merged = storeCandidates(shops);
@@ -1263,12 +1303,21 @@
     if(/(?:확장팩|강화팩|하이클래스팩|부스터팩|카드팩|\bpack\b|(?:^|\s)팩(?:$|\s))/i.test(value))return "팩";
     return "단위 미확인";
   }
+  // 미리 수집한 스냅샷 값은 수집 시각 기준 12시간까지만 쓰고, 화면에는 수집 시각을 그대로 보여 준다.
+  // 실시간 조회값은 기존대로 15분 안의 값만 현재 재고로 취급한다.
+  const SNAPSHOT_MAX_MS=12*3600*1000;
+  function stockFreshLimitMs(item){return item&&item.snapshot===true?SNAPSHOT_MAX_MS:15*60000;}
+  function snapshotAgeLabel(checkedAt,now=Date.now()){
+    const minutes=Math.max(0,Math.round((now-Date.parse(checkedAt))/60000));
+    if(minutes<60)return Math.max(1,minutes)+"분 전";
+    return Math.round(minutes/60)+"시간 전";
+  }
   function inventoryLabel(store) {
     const cardItems = (store.verifiedInventory || []).filter((p) =>
       isCardProduct(p.name) && (!state.pack || String(p.code || "").toLowerCase() === state.pack.toLowerCase()));
     const fresh = cardItems.filter((p) => {
       const age = Date.now() - Date.parse(p.checkedAt);
-      return p.previousLookup !== true && Number.isFinite(age) && age >= -60000 && age < 15 * 60000;
+      return p.previousLookup !== true && Number.isFinite(age) && age >= -60000 && age < stockFreshLimitMs(p);
     });
     const available = fresh.filter((p) => Number.isSafeInteger(p.quantity) && p.quantity > 0)
       .sort((a,b) => Date.parse(b.checkedAt) - Date.parse(a.checkedAt) || b.quantity - a.quantity);
@@ -1277,6 +1326,11 @@
       const when = new Date(item.checkedAt).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
       const publicResponse=item.inventorySource==="public-aggregator";
       const unit=stockProductUnit(item.name);
+      if(item.snapshot===true)return { message: item.name + " · 수집 당시 수량 " + item.quantity + "개" +
+        (unit==="단위 미확인" ? " · 판매 단위 미확인" : " · "+unit+" 상품"), known: true,
+        checked: true, detail: (item.provider ? item.provider + " · " : "") +
+          "미리 수집한 재고 · " + when + " 확인(" + snapshotAgeLabel(item.checkedAt) + ")" +
+          " · 판매처 원본 갱신시각 미확인 · 방문 전 재확인 권장" };
       return { message: item.name + " · 조회 수량 " + item.quantity + "개" +
         (unit==="단위 미확인" ? " · 판매 단위 미확인" : " · "+unit+" 상품"), known: true,
         checked: true, detail: (item.provider ? item.provider + " · " : "") +
@@ -1378,7 +1432,7 @@
           const age=Date.now()-Date.parse(item.checkedAt);
           if(!isCardProduct(item.name)||item.previousLookup===true||
             !Number.isSafeInteger(item.quantity)||item.quantity<=0||
-            !Number.isFinite(age)||age< -60000||age>=15*60000)continue;
+            !Number.isFinite(age)||age< -60000||age>=stockFreshLimitMs(item))continue;
           const key=stockProductIdentity(item),previous=seen.get(key);
           if(!previous||Date.parse(previous.checkedAt)<Date.parse(item.checkedAt))
             seen.set(key,item);
@@ -1474,7 +1528,7 @@
       if(!isCardProduct(item.name) ||
         (state.pack && String(item.code||"").toLowerCase()!==state.pack.toLowerCase()) ||
         !Number.isSafeInteger(item.quantity) || item.quantity<=0 ||
-        !Number.isFinite(age) || age < -60000 || age >= 15*60000)continue;
+        !Number.isFinite(age) || age < -60000 || age >= stockFreshLimitMs(item))continue;
       seen.add(stockProductIdentity(item));
     }
     return seen.size;
@@ -1486,7 +1540,7 @@
       return isCardProduct(item.name)&&item.previousLookup!==true&&
         (!state.pack||String(item.code||"").toLowerCase()===state.pack.toLowerCase())&&
         Number.isSafeInteger(item.quantity)&&item.quantity>0&&
-        Number.isFinite(age)&&age>=-60000&&age<15*60000;
+        Number.isFinite(age)&&age>=-60000&&age<stockFreshLimitMs(item);
     });
     const unique=new Map();
     for(const item of items){
@@ -1752,9 +1806,11 @@
     });
     const areaTask=jobs.some(task=>["seveneleven","emart24"].includes(task.provider))
       ? resolveRetailerArea() : Promise.resolve("");
+    // 미리 수집한 재고는 실시간 조회를 기다리지 않고 바로 화면에 올린다.
+    const snapshotTask = loadStockSnapshot();
     const stockTask = fetchLiveInventory(jobs,areaTask);
     const martFeedTask = loadMartInventory();
-    const [mapOK,cuOK,dbOK,govOK] = await Promise.all([mapTask,cuStoreTask,dbTask,govTask,stockTask,martFeedTask]);
+    const [mapOK,cuOK,dbOK,govOK] = await Promise.all([mapTask,cuStoreTask,dbTask,govTask,stockTask,martFeedTask,snapshotTask]);
     state.progress.active = false;
     rememberRadarSnapshot(snapshotKey);
     updateProgress("검색 종료");
@@ -1775,6 +1831,8 @@
       "재고 1개 이상 조회 "+positive+"곳 · 상품별 조회 "+stockAttempted+
       "/"+stockRequested+"건. "+
       (partial?"일부 상품 또는 매장은 조회가 완료되지 않았습니다. ":"")+
+      (state.snapshotGeneratedAt?"미리 수집한 재고 "+state.snapshotInventory.length+"곳(수집 "+
+        snapshotAgeLabel(state.snapshotGeneratedAt)+" 기준)을 함께 표시합니다. ":"")+
       "외부 조회 수량은 공식 실재고를 보장하지 않으며, 미확인은 품절이 아닙니다."+
       (regionSearchActive()?" 이 지역에서 공개 지도에 등록되지 않은 마트는 누락될 수 있습니다.":"");
     setStatus(state.kind==="mart" && state.mapLocationError && !candidates.length
@@ -2368,7 +2426,7 @@
     try { savedStockOnly = localStorage.getItem("digitalCardBinderRadarOnlyInStockV1") === "1"; }
     catch (_) {}
     setStockOnly(savedStockOnly);
-    void Promise.all([loadInventory(),loadStoreCatalog(),loadMartProviders(),loadMartInventory()]).then(render);
+    void Promise.all([loadInventory(),loadStoreCatalog(),loadMartProviders(),loadMartInventory(),loadStockSnapshot()]).then(render);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initialize,{once:true});
   else initialize();
