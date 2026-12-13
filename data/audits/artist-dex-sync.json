@@ -1,14 +1,14 @@
 {
  "tcgdexRef": "110917524aefd6eee70d40e008e73bf629c227ff",
  "artistCount": 307,
- "cardCount": 19132,
+ "cardCount": 19140,
  "addedCount": 0,
  "added": {},
- "heldCount": 1283,
+ "heldCount": 1278,
  "heldByReason": {
   "image-unavailable": 819,
-  "name-mismatch": 226,
-  "no-visual-match": 75,
+  "name-mismatch": 222,
+  "no-visual-match": 74,
   "no-korean-catalog-row": 138,
   "name-ambiguous": 24,
   "unknown-species": 1
@@ -160,11 +160,6 @@
    "artist": "5ban Graphics",
    "tcgdexPath": "SV/SV-P/288.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "5ban Graphics",
-   "tcgdexPath": "SV/SV3a/075.ts",
-   "reason": "no-visual-match"
   },
   {
    "artist": "5ban Graphics",
@@ -613,17 +608,6 @@
     428
    ],
    "catalogNames": []
-  },
-  {
-   "artist": "AKIRA EGAWA",
-   "tcgdexPath": "SM/SM11a/022.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    489
-   ],
-   "catalogNames": [
-    "마나피"
-   ]
   },
   {
    "artist": "Akira Komayama",
@@ -3552,17 +3536,6 @@
   },
   {
    "artist": "Saya Tsuruta",
-   "tcgdexPath": "SV/SV5M/021.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    726
-   ],
-   "catalogNames": [
-    "나오하트"
-   ]
-  },
-  {
-   "artist": "Saya Tsuruta",
    "tcgdexPath": "S/S-P/107.ts",
    "reason": "image-unavailable"
   },
@@ -3589,17 +3562,6 @@
    ],
    "catalogNames": [
     "모노두"
-   ]
-  },
-  {
-   "artist": "Sekio",
-   "tcgdexPath": "SV/SV2a/043.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    43
-   ],
-   "catalogNames": [
-    "뚜벅초"
    ]
   },
   {
@@ -4188,17 +4150,6 @@
     872
    ],
    "catalogNames": []
-  },
-  {
-   "artist": "Yukiko Baba",
-   "tcgdexPath": "SV/SV8/073.ts",
-   "reason": "name-mismatch",
-   "dexIds": [
-    944
-   ],
-   "catalogNames": [
-    "딴쭈르"
-   ]
   },
   {
    "artist": "Yukiko Baba",
@@ -7624,12 +7575,59 @@
   }
  ],
  "nameDictionarySize": 638,
- "crosscheckAddedCount": 0,
- "crosscheckAdded": {},
- "crosscheckHeldCount": 58,
+ "crosscheckAddedCount": 8,
+ "crosscheckAdded": {
+  "5ban Graphics": [
+   {
+    "set": "sm6b",
+    "cardNumber": "079/066 HR",
+    "name": "붐볼 GX"
+   },
+   {
+    "set": "sm6b",
+    "cardNumber": "081/066 HR",
+    "name": "다크펫 GX"
+   },
+   {
+    "set": "sm6b",
+    "cardNumber": "082/066 HR",
+    "name": "핫삼 GX"
+   },
+   {
+    "set": "sm6b",
+    "cardNumber": "083/066 HR",
+    "name": "보만다 GX"
+   },
+   {
+    "set": "sm8a",
+    "cardNumber": "059/052 HR",
+    "name": "전룡 GX"
+   },
+   {
+    "set": "sm8a",
+    "cardNumber": "062/052 HR",
+    "name": "코바르온 GX"
+   }
+  ],
+  "Yoshinobu Saito": [
+   {
+    "set": "sm9a",
+    "cardNumber": "068/055 UR",
+    "name": "전자레이더"
+   }
+  ],
+  "PLANETA Igarashi": [
+   {
+    "set": "sm7b",
+    "cardNumber": "058/050 HR",
+    "name": "심보러 GX"
+   }
+  ]
+ },
+ "crosscheckHeldCount": 50,
  "crosscheckHeldByReason": {
   "credited-to-other": 22,
-  "image-credited-to-other": 36
+  "image-credited-to-other": 28
  },
  "crosscheckHeld": [
   {
@@ -7639,60 +7637,6 @@
    "reason": "credited-to-other",
    "alsoCreditedTo": [
     "Ken Sugimori"
-   ]
-  },
-  {
-   "artist": "5ban Graphics",
-   "set": "sm6b",
-   "number": 79,
-   "reason": "image-credited-to-other",
-   "alsoCreditedTo": [
-    "Miki Tanaka"
-   ]
-  },
-  {
-   "artist": "5ban Graphics",
-   "set": "sm6b",
-   "number": 81,
-   "reason": "image-credited-to-other",
-   "alsoCreditedTo": [
-    "Sachiko Adachi"
-   ]
-  },
-  {
-   "artist": "5ban Graphics",
-   "set": "sm6b",
-   "number": 82,
-   "reason": "image-credited-to-other",
-   "alsoCreditedTo": [
-    "Atsuko Nishida"
-   ]
-  },
-  {
-   "artist": "5ban Graphics",
-   "set": "sm6b",
-   "number": 83,
-   "reason": "image-credited-to-other",
-   "alsoCreditedTo": [
-    "Atsuko Nishida"
-   ]
-  },
-  {
-   "artist": "5ban Graphics",
-   "set": "sm8a",
-   "number": 59,
-   "reason": "image-credited-to-other",
-   "alsoCreditedTo": [
-    "sui"
-   ]
-  },
-  {
-   "artist": "5ban Graphics",
-   "set": "sm8a",
-   "number": 62,
-   "reason": "image-credited-to-other",
-   "alsoCreditedTo": [
-    "Shibuzoh"
    ]
   },
   {
@@ -7993,15 +7937,6 @@
    ]
   },
   {
-   "artist": "Yoshinobu Saito",
-   "set": "sm9a",
-   "number": 68,
-   "reason": "image-credited-to-other",
-   "alsoCreditedTo": [
-    "Yuka Morii"
-   ]
-  },
-  {
    "artist": "Taira Akitsu",
    "set": "s8a",
    "number": 26,
@@ -8017,15 +7952,6 @@
    "reason": "credited-to-other",
    "alsoCreditedTo": [
     "Hitoshi Ariga"
-   ]
-  },
-  {
-   "artist": "PLANETA Igarashi",
-   "set": "sm7b",
-   "number": 58,
-   "reason": "image-credited-to-other",
-   "alsoCreditedTo": [
-    "Atsuko Nishida"
    ]
   },
   {
