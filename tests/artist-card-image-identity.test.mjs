@@ -53,4 +53,8 @@ test("SM7B 059 알로라나인테일 GX is not credited to Komiya as a C card", 
   assert.equal(card.name, "알로라나인테일 GX");
   assert.notEqual(card.illustrator, "Tomokazu Komiya");
   assert.equal(card.rarity, "HR");
+  // 057~063번 공식 상세 글도 001~008번 카드의 글이 섞여 있어, 심보러 GX(058)도 U·니시다로 적히면 안 된다.
+  const nidoking = series.flatMap((s) => s.cards).find((c) => String(c.image).endsWith("/SM7B_058.png"));
+  assert.equal(nidoking.rarity, "HR");
+  assert.notEqual(nidoking.illustrator, "Atsuko Nishida");
 });
