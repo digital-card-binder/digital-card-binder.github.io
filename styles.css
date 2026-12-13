@@ -3196,6 +3196,8 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
   --rc-pink: #c93a72; --rc-pink-bg: #ffe6ef;
   --rc-orange: #c2570c; --rc-orange-bg: #ffe9d8;
   --rc-slate: #55657d; --rc-slate-bg: #e9edf4;
+  --rc-green: #2f8a4b; --rc-green-bg: #e3f5e8;
+  --rc-indigo: #4b55c9; --rc-indigo-bg: #e8eaff;
 }
 .pill-group button[data-rarity],
 .art-theme-card-badges .is-rarity[data-rarity] {
@@ -3207,7 +3209,9 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
 [data-rarity="AR"] { --rc: var(--rc-teal) !important; --rc-bg: var(--rc-teal-bg) !important; }
 [data-rarity="HR"], [data-rarity="ACE"] { --rc: var(--rc-pink) !important; --rc-bg: var(--rc-pink-bg) !important; }
 [data-rarity="RRR"], [data-rarity="TR"] { --rc: var(--rc-orange) !important; --rc-bg: var(--rc-orange-bg) !important; }
-[data-rarity="RR"], [data-rarity="R"] { --rc: var(--rc-slate) !important; --rc-bg: var(--rc-slate-bg) !important; }
+[data-rarity="R"] { --rc: var(--rc-slate) !important; --rc-bg: var(--rc-slate-bg) !important; }
+[data-rarity="RR"] { --rc: var(--rc-indigo) !important; --rc-bg: var(--rc-indigo-bg) !important; }
+[data-rarity="U"] { --rc: var(--rc-green) !important; --rc-bg: var(--rc-green-bg) !important; }
 .pill-group button[data-rarity]:not([data-rarity="all"]) {
   color: var(--rc) !important;
   background: var(--rc-bg) !important;
@@ -3230,4 +3234,10 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
   --rc: var(--rc-default); --rc-bg: var(--rc-default-bg);
   color: var(--rc) !important; background: var(--rc-bg) !important;
   border-color: color-mix(in srgb, var(--rc) 35%, #fff) !important;
+}
+
+/* 시리즈·고레어 도감 카드의 번호 배지도 희귀도 색으로 구분한다. */
+.number-badge[data-rarity] {
+  --rc: var(--rc-default); --rc-bg: var(--rc-default-bg);
+  color: var(--rc) !important; background: var(--rc-bg) !important;
 }

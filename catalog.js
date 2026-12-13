@@ -1942,6 +1942,12 @@ function makeCard(card) {
   const number = document.createElement("span");
   number.className = "number-badge";
   number.textContent = card.code || card.meta;
+  try {
+    const resolved = window.DigitalCardBinder?.rarityFilter?.resolve?.(card, selected?.code);
+    if (resolved && resolved !== "N") number.dataset.rarity = resolved;
+  } catch (error) {
+    /* 희귀도 색은 꾸밈 요소라 실패해도 카드 표시는 그대로 둔다. */
+  }
   top.append(number, badge(card.owned));
 
   const tag = document.createElement("span");
