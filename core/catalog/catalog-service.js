@@ -35,7 +35,7 @@
       "unit": "장"
     },
     "artist": {
-      "itemCount": 19147,
+      "itemCount": 19148,
       "groupCount": 307,
       "unit": "장"
     },

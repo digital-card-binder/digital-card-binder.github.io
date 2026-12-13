@@ -1,16 +1,27 @@
 {
  "tcgdexRef": "110917524aefd6eee70d40e008e73bf629c227ff",
  "artistCount": 307,
- "cardCount": 19147,
- "addedCount": 0,
- "added": {},
- "heldCount": 1277,
+ "cardCount": 19148,
+ "addedCount": 1,
+ "added": {
+  "Mana Ibe": [
+   {
+    "set": "SM11b",
+    "cardNumber": "066/049 SR",
+    "name": "N의 각오",
+    "tcgdexPath": "SM/SM11b/066.ts",
+    "visualDistance": null,
+    "nameMatch": "N의각오"
+   }
+  ]
+ },
+ "heldCount": 1266,
  "heldByReason": {
   "image-unavailable": 819,
   "name-mismatch": 222,
-  "no-visual-match": 73,
+  "no-visual-match": 61,
   "no-korean-catalog-row": 138,
-  "name-ambiguous": 24,
+  "name-ambiguous": 25,
   "unknown-species": 1
  },
  "held": [
@@ -1277,16 +1288,6 @@
   },
   {
    "artist": "Hideki Ishikawa",
-   "tcgdexPath": "S/S11/123.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    96,
-    114,
-    122
-   ]
-  },
-  {
-   "artist": "Hideki Ishikawa",
    "tcgdexPath": "S/S8/112.ts",
    "reason": "name-ambiguous",
    "candidates": [
@@ -1302,16 +1303,6 @@
     115,
     124
    ]
-  },
-  {
-   "artist": "Hideki Ishikawa",
-   "tcgdexPath": "SM/SM12a/199.ts",
-   "reason": "no-visual-match"
-  },
-  {
-   "artist": "Hideki Ishikawa",
-   "tcgdexPath": "SM/SM9a/062.ts",
-   "reason": "no-visual-match"
   },
   {
    "artist": "Hitoshi Ariga",
@@ -1394,25 +1385,6 @@
    "artist": "Hitoshi Ariga",
    "tcgdexPath": "S/SCD/144.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "Hitoshi Ariga",
-   "tcgdexPath": "S/S9a/090.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    66,
-    82,
-    90
-   ]
-  },
-  {
-   "artist": "Hitoshi Ariga",
-   "tcgdexPath": "SM/SM7/088.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    91,
-    103
-   ]
   },
   {
    "artist": "Hitoshi Ariga",
@@ -1565,11 +1537,6 @@
     144
    ],
    "catalogNames": []
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "tcgdexPath": "SM/SM6b/075.ts",
-   "reason": "no-visual-match"
   },
   {
    "artist": "Kagemaru Himeno",
@@ -1824,24 +1791,6 @@
    "artist": "Ken Sugimori",
    "tcgdexPath": "S/SJ/027.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "Ken Sugimori",
-   "tcgdexPath": "SM/SM6/086.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    89,
-    102
-   ]
-  },
-  {
-   "artist": "Ken Sugimori",
-   "tcgdexPath": "SM/SM6a/048.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    47,
-    58
-   ]
   },
   {
    "artist": "Ken Sugimori",
@@ -2272,20 +2221,6 @@
    "reason": "image-unavailable"
   },
   {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM10/088.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    85,
-    105
-   ]
-  },
-  {
-   "artist": "Megumi Mizutani",
-   "tcgdexPath": "SM/SM8b/155.ts",
-   "reason": "no-visual-match"
-  },
-  {
    "artist": "Midori Harada",
    "tcgdexPath": "BW/BW8a/010.ts",
    "reason": "no-korean-catalog-row"
@@ -2640,13 +2575,12 @@
   },
   {
    "artist": "Naoki Saito",
-   "tcgdexPath": "SM/SM9b/061.ts",
-   "reason": "no-visual-match"
-  },
-  {
-   "artist": "Naoki Saito",
-   "tcgdexPath": "SM/SM7/104.ts",
-   "reason": "no-visual-match"
+   "tcgdexPath": "S/S5R/087.ts",
+   "reason": "name-ambiguous",
+   "candidates": [
+    79,
+    86
+   ]
   },
   {
    "artist": "Naoki Saito",
@@ -3113,6 +3047,24 @@
    ]
   },
   {
+   "artist": "Ryuta Fuse",
+   "tcgdexPath": "S/S6H/088.ts",
+   "reason": "name-ambiguous",
+   "candidates": [
+    81,
+    89
+   ]
+  },
+  {
+   "artist": "Ryuta Fuse",
+   "tcgdexPath": "S/S5I/086.ts",
+   "reason": "name-ambiguous",
+   "candidates": [
+    80,
+    87
+   ]
+  },
+  {
    "artist": "Saboteri",
    "tcgdexPath": "M/M-P/019.ts",
    "reason": "name-mismatch",
@@ -3497,8 +3449,12 @@
   },
   {
    "artist": "Sanosuke Sakuma",
-   "tcgdexPath": "SM/SM12a/198.ts",
-   "reason": "no-visual-match"
+   "tcgdexPath": "S/S6H/089.ts",
+   "reason": "name-ambiguous",
+   "candidates": [
+    82,
+    90
+   ]
   },
   {
    "artist": "Sanosuke Sakuma",
@@ -4333,6 +4289,15 @@
    ]
   },
   {
+   "artist": "Yuu Nishida",
+   "tcgdexPath": "S/S5R/088.ts",
+   "reason": "name-ambiguous",
+   "candidates": [
+    80,
+    87
+   ]
+  },
+  {
    "artist": "Mizue",
    "tcgdexPath": "SV/SV-P/052.ts",
    "reason": "image-unavailable"
@@ -4975,6 +4940,24 @@
    "artist": "Taira Akitsu",
    "tcgdexPath": "S/SI/405.ts",
    "reason": "image-unavailable"
+  },
+  {
+   "artist": "Taira Akitsu",
+   "tcgdexPath": "S/S6H/091.ts",
+   "reason": "name-ambiguous",
+   "candidates": [
+    80,
+    88
+   ]
+  },
+  {
+   "artist": "Taira Akitsu",
+   "tcgdexPath": "S/S5R/086.ts",
+   "reason": "name-ambiguous",
+   "candidates": [
+    81,
+    88
+   ]
   },
   {
    "artist": "sadaji",
@@ -6965,11 +6948,6 @@
    "catalogNames": []
   },
   {
-   "artist": "Kazuma Koda",
-   "tcgdexPath": "SM/SM12a/189.ts",
-   "reason": "no-visual-match"
-  },
-  {
    "artist": "Nobuhiro Imagawa",
    "tcgdexPath": "SV/SV-P/050.ts",
    "reason": "image-unavailable"
@@ -7337,11 +7315,6 @@
   },
   {
    "artist": "Kanako Eo",
-   "tcgdexPath": "SM/SM6/100.ts",
-   "reason": "no-visual-match"
-  },
-  {
-   "artist": "Kanako Eo",
    "tcgdexPath": "SM/SM3p/068.ts",
    "reason": "no-korean-catalog-row"
   },
@@ -7455,11 +7428,6 @@
   },
   {
    "artist": "Mana Ibe",
-   "tcgdexPath": "SM/SM11b/066.ts",
-   "reason": "no-visual-match"
-  },
-  {
-   "artist": "Mana Ibe",
    "tcgdexPath": "SM/SM10b/053.ts",
    "reason": "no-visual-match"
   },
@@ -7534,16 +7502,6 @@
    "reason": "image-unavailable"
   },
   {
-   "artist": "Nabana Kensaku",
-   "tcgdexPath": "SM/SM11a/072.ts",
-   "reason": "no-visual-match"
-  },
-  {
-   "artist": "Noriko Uono",
-   "tcgdexPath": "SM/SM11b/068.ts",
-   "reason": "no-visual-match"
-  },
-  {
    "artist": "Spike Chunsoft.",
    "tcgdexPath": "S/S-P/036.ts",
    "reason": "image-unavailable"
@@ -7572,9 +7530,9 @@
  "nameDictionarySize": 638,
  "crosscheckAddedCount": 0,
  "crosscheckAdded": {},
- "crosscheckHeldCount": 50,
+ "crosscheckHeldCount": 51,
  "crosscheckHeldByReason": {
-  "credited-to-other": 22,
+  "credited-to-other": 23,
   "image-credited-to-other": 28
  },
  "crosscheckHeld": [
@@ -7885,6 +7843,15 @@
    ]
   },
   {
+   "artist": "Yoshinobu Saito",
+   "set": "sm9a",
+   "number": 68,
+   "reason": "credited-to-other",
+   "alsoCreditedTo": [
+    "Yuka Morii"
+   ]
+  },
+  {
    "artist": "Taira Akitsu",
    "set": "s8a",
    "number": 26,
@@ -8051,7 +8018,7 @@
   "REOspikee",
   "Yusuke Kozaki"
  ],
- "conflictCount": 467,
+ "conflictCount": 439,
  "conflicts": [
   {
    "artist": "5ban Graphics",
@@ -8594,39 +8561,6 @@
   },
   {
    "artist": "Hideki Ishikawa",
-   "set": "SM8",
-   "cardNumber": "101/095 SR",
-   "card": "공박사의강연",
-   "alsoCreditedTo": [
-    "Sanosuke Sakuma"
-   ],
-   "tcgdexPath": "SM/SM8/102.ts",
-   "visualDistance": null
-  },
-  {
-   "artist": "Hideki Ishikawa",
-   "set": "SM8a",
-   "cardNumber": "057/052 SR",
-   "card": "규리",
-   "alsoCreditedTo": [
-    "Hitoshi Ariga"
-   ],
-   "tcgdexPath": "SM/SM8a/058.ts",
-   "visualDistance": 7.58
-  },
-  {
-   "artist": "Hideki Ishikawa",
-   "set": "SM7",
-   "cardNumber": "104/096 SR",
-   "card": "풍&란",
-   "alsoCreditedTo": [
-    "Naoki Saito"
-   ],
-   "tcgdexPath": "SM/SM7/103.ts",
-   "visualDistance": 8.3
-  },
-  {
-   "artist": "Hideki Ishikawa",
    "set": "SM6",
    "cardNumber": "087/094",
    "card": "유리카",
@@ -8635,17 +8569,6 @@
    ],
    "tcgdexPath": "SM/SM6/090.ts",
    "visualDistance": 3.67
-  },
-  {
-   "artist": "Hideki Ishikawa",
-   "set": "SM6",
-   "cardNumber": "101/094 SR",
-   "card": "유리카",
-   "alsoCreditedTo": [
-    "nagimiso"
-   ],
-   "tcgdexPath": "SM/SM6/102.ts",
-   "visualDistance": 7.59
   },
   {
    "artist": "Hitoshi Ariga",
@@ -8759,17 +8682,6 @@
   },
   {
    "artist": "Hitoshi Ariga",
-   "set": "SM12",
-   "cardNumber": "107/095 SR",
-   "card": "레드&그린",
-   "alsoCreditedTo": [
-    "kirisAki"
-   ],
-   "tcgdexPath": "SM/SM12/108.ts",
-   "visualDistance": 8.24
-  },
-  {
-   "artist": "Hitoshi Ariga",
    "set": "SM12a",
    "cardNumber": "152/173",
    "card": "용접공",
@@ -8778,17 +8690,6 @@
    ],
    "tcgdexPath": "SM/SM12a/157.ts",
    "visualDistance": 3.99
-  },
-  {
-   "artist": "Hitoshi Ariga",
-   "set": "SM10",
-   "cardNumber": "107/095 SR",
-   "card": "용접공",
-   "alsoCreditedTo": [
-    "Naoki Saito"
-   ],
-   "tcgdexPath": "SM/SM10/106.ts",
-   "visualDistance": 7.85
   },
   {
    "artist": "Hitoshi Ariga",
@@ -8803,17 +8704,6 @@
   },
   {
    "artist": "Hitoshi Ariga",
-   "set": "SM10b",
-   "cardNumber": "062/054 SR",
-   "card": "포켓몬 매니아",
-   "alsoCreditedTo": [
-    "Megumi Mizutani"
-   ],
-   "tcgdexPath": "SM/SM10b/061.ts",
-   "visualDistance": 8.17
-  },
-  {
-   "artist": "Hitoshi Ariga",
    "set": "SM9",
    "cardNumber": "089/095",
    "card": "초련의 암시",
@@ -8825,25 +8715,14 @@
   },
   {
    "artist": "Hitoshi Ariga",
-   "set": "SM8a",
-   "cardNumber": "058/052 SR",
-   "card": "나누",
-   "alsoCreditedTo": [
-    "Hideki Ishikawa"
-   ],
-   "tcgdexPath": "SM/SM8a/057.ts",
-   "visualDistance": 7.45
-  },
-  {
-   "artist": "Hitoshi Ariga",
    "set": "SM7",
-   "cardNumber": "103/096 SR",
+   "cardNumber": "091/096",
    "card": "성호의 결단",
    "alsoCreditedTo": [
-    "Hideki Ishikawa"
+    "Megumi Mizutani"
    ],
-   "tcgdexPath": "SM/SM7/102.ts",
-   "visualDistance": 7.89
+   "tcgdexPath": "SM/SM7/088.ts",
+   "visualDistance": null
   },
   {
    "artist": "hncl",
@@ -8968,17 +8847,6 @@
   },
   {
    "artist": "Kagemaru Himeno",
-   "set": "S5I",
-   "cardNumber": "081/070 SR",
-   "card": "회연",
-   "alsoCreditedTo": [
-    "Mitsuhiro Arita"
-   ],
-   "tcgdexPath": "S/S5I/080.ts",
-   "visualDistance": 5.18
-  },
-  {
-   "artist": "Kagemaru Himeno",
    "set": "SM8b",
    "cardNumber": "155/150 SR",
    "card": "르마탱",
@@ -8994,10 +8862,32 @@
    "cardNumber": "156/150 SR",
    "card": "라쥬르네",
    "alsoCreditedTo": [
-    "Naoki Saito"
+    "Megumi Mizutani"
    ],
    "tcgdexPath": "SM/SM8b/158.ts",
    "visualDistance": 3.76
+  },
+  {
+   "artist": "Kagemaru Himeno",
+   "set": "SM8b",
+   "cardNumber": "157/150 SR",
+   "card": "르수아르",
+   "alsoCreditedTo": [
+    "Megumi Mizutani"
+   ],
+   "tcgdexPath": "SM/SM8b/159.ts",
+   "visualDistance": 7.31
+  },
+  {
+   "artist": "Kagemaru Himeno",
+   "set": "SM8b",
+   "cardNumber": "158/150 SR",
+   "card": "라뉴이",
+   "alsoCreditedTo": [
+    "Megumi Mizutani"
+   ],
+   "tcgdexPath": "SM/SM8b/160.ts",
+   "visualDistance": 8.33
   },
   {
    "artist": "Kagemaru Himeno",
@@ -9053,6 +8943,17 @@
    ],
    "tcgdexPath": "S/S12a/235.ts",
    "visualDistance": 4.22
+  },
+  {
+   "artist": "kawayoo",
+   "set": "SM9",
+   "cardNumber": "101/095 SR",
+   "card": "피카츄&제크로무 GX",
+   "alsoCreditedTo": [
+    "5ban Graphics"
+   ],
+   "tcgdexPath": "SM/SM9/101.ts",
+   "visualDistance": null
   },
   {
    "artist": "Ken Sugimori",
@@ -9251,6 +9152,17 @@
    ],
    "tcgdexPath": "SM/SM7a/055.ts",
    "visualDistance": 4.37
+  },
+  {
+   "artist": "Ken Sugimori",
+   "set": "SM6",
+   "cardNumber": "089/094",
+   "card": "카르네",
+   "alsoCreditedTo": [
+    "Hitoshi Ariga"
+   ],
+   "tcgdexPath": "SM/SM6/086.ts",
+   "visualDistance": null
   },
   {
    "artist": "Ken Sugimori",
@@ -9583,17 +9495,6 @@
    "visualDistance": 4.93
   },
   {
-   "artist": "kirisAki",
-   "set": "SM12",
-   "cardNumber": "108/095 SR",
-   "card": "마오&수련",
-   "alsoCreditedTo": [
-    "Hitoshi Ariga"
-   ],
-   "tcgdexPath": "SM/SM12/107.ts",
-   "visualDistance": 7.6
-  },
-  {
    "artist": "kodama",
    "set": "SM11b",
    "cardNumber": "045/049",
@@ -9603,17 +9504,6 @@
    ],
    "tcgdexPath": "SM/SM11b/049.ts",
    "visualDistance": 2.13
-  },
-  {
-   "artist": "kodama",
-   "set": "SM5S",
-   "cardNumber": "070/066 SR",
-   "card": "마스",
-   "alsoCreditedTo": [
-    "You Iribi"
-   ],
-   "tcgdexPath": "SM/SM5S/072.ts",
-   "visualDistance": 7.28
   },
   {
    "artist": "Masakazu Fukuda",
@@ -9636,28 +9526,6 @@
    ],
    "tcgdexPath": "SM/SM9b/047.ts",
    "visualDistance": 3.69
-  },
-  {
-   "artist": "Masakazu Fukuda",
-   "set": "SM9b",
-   "cardNumber": "061/054 SR",
-   "card": "멀레인",
-   "alsoCreditedTo": [
-    "Naoki Saito"
-   ],
-   "tcgdexPath": "SM/SM9b/062.ts",
-   "visualDistance": 7.61
-  },
-  {
-   "artist": "Masakazu Fukuda",
-   "set": "SM8b",
-   "cardNumber": "152/150 SR",
-   "card": "낚시꾼",
-   "alsoCreditedTo": [
-    "Hitoshi Ariga"
-   ],
-   "tcgdexPath": "SM/SM8b/154.ts",
-   "visualDistance": 7.56
   },
   {
    "artist": "Masakazu Fukuda",
@@ -9859,17 +9727,6 @@
   },
   {
    "artist": "Megumi Mizutani",
-   "set": "SM10b",
-   "cardNumber": "061/054 SR",
-   "card": "로사와 로이",
-   "alsoCreditedTo": [
-    "Hitoshi Ariga"
-   ],
-   "tcgdexPath": "SM/SM10b/062.ts",
-   "visualDistance": 8.14
-  },
-  {
-   "artist": "Megumi Mizutani",
    "set": "SM8b",
    "cardNumber": "131/150",
    "card": "르마탱",
@@ -9900,6 +9757,17 @@
    ],
    "tcgdexPath": "SM/SM8b/139.ts",
    "visualDistance": 4.88
+  },
+  {
+   "artist": "Megumi Mizutani",
+   "set": "SM8b",
+   "cardNumber": "159/150 SR",
+   "card": "상행&하행",
+   "alsoCreditedTo": [
+    "Yusuke Ohmura"
+   ],
+   "tcgdexPath": "SM/SM8b/155.ts",
+   "visualDistance": null
   },
   {
    "artist": "Megumi Mizutani",
@@ -9946,15 +9814,15 @@
    "visualDistance": 2.85
   },
   {
-   "artist": "Megumi Mizutani",
-   "set": "SM1M",
-   "cardNumber": "065/060 SR",
-   "card": "릴리에",
+   "artist": "Midori Harada",
+   "set": "SM9",
+   "cardNumber": "103/095 SR",
+   "card": "팬텀&따라큐 GX",
    "alsoCreditedTo": [
-    "Sanosuke Sakuma"
+    "5ban Graphics"
    ],
-   "tcgdexPath": "SM/SM1M/066.ts",
-   "visualDistance": 7.87
+   "tcgdexPath": "SM/SM9/103.ts",
+   "visualDistance": null
   },
   {
    "artist": "Mitsuhiro Arita",
@@ -9977,17 +9845,6 @@
    ],
    "tcgdexPath": "S/S5I/068.ts",
    "visualDistance": 7.26
-  },
-  {
-   "artist": "Mitsuhiro Arita",
-   "set": "S5I",
-   "cardNumber": "079/070 SR",
-   "card": "마스터드 일격의 태세",
-   "alsoCreditedTo": [
-    "Ryuta Fuse"
-   ],
-   "tcgdexPath": "S/S5I/081.ts",
-   "visualDistance": 5.1
   },
   {
    "artist": "nagimiso",
@@ -10065,28 +9922,6 @@
    ],
    "tcgdexPath": "S/S8b/274.ts",
    "visualDistance": 2.1
-  },
-  {
-   "artist": "nagimiso",
-   "set": "SM6",
-   "cardNumber": "102/094 SR",
-   "card": "카르네",
-   "alsoCreditedTo": [
-    "Hideki Ishikawa"
-   ],
-   "tcgdexPath": "SM/SM6/101.ts",
-   "visualDistance": 6.51
-  },
-  {
-   "artist": "nagimiso",
-   "set": "SM6b",
-   "cardNumber": "073/066 SR",
-   "card": "TV 리포터",
-   "alsoCreditedTo": [
-    "Kagemaru Himeno"
-   ],
-   "tcgdexPath": "SM/SM6b/074.ts",
-   "visualDistance": 4.87
   },
   {
    "artist": "Naoki Saito",
@@ -10255,17 +10090,6 @@
   },
   {
    "artist": "Naoki Saito",
-   "set": "SM11",
-   "cardNumber": "104/094 SR",
-   "card": "그린의 전략",
-   "alsoCreditedTo": [
-    "Hideki Ishikawa"
-   ],
-   "tcgdexPath": "SM/SM11/106.ts",
-   "visualDistance": 5.72
-  },
-  {
-   "artist": "Naoki Saito",
    "set": "SM9",
    "cardNumber": "086/095",
    "card": "웅의 근성",
@@ -10277,17 +10101,6 @@
   },
   {
    "artist": "Naoki Saito",
-   "set": "SM8b",
-   "cardNumber": "154/150 SR",
-   "card": "등산가",
-   "alsoCreditedTo": [
-    "Masakazu Fukuda"
-   ],
-   "tcgdexPath": "SM/SM8b/156.ts",
-   "visualDistance": 8.56
-  },
-  {
-   "artist": "Naoki Saito",
    "set": "SM7a",
    "cardNumber": "055/060",
    "card": "관광객",
@@ -10296,6 +10109,17 @@
    ],
    "tcgdexPath": "SM/SM7a/056.ts",
    "visualDistance": 3.59
+  },
+  {
+   "artist": "OOYAMA",
+   "set": "SM9",
+   "cardNumber": "099/095 SR",
+   "card": "잉어킹&고래왕 GX",
+   "alsoCreditedTo": [
+    "5ban Graphics"
+   ],
+   "tcgdexPath": "SM/SM9/099.ts",
+   "visualDistance": null
   },
   {
    "artist": "Oswaldo KATO",
@@ -10552,39 +10376,6 @@
   },
   {
    "artist": "Ryuta Fuse",
-   "set": "S6H",
-   "cardNumber": "081/070 SR",
-   "card": "민지",
-   "alsoCreditedTo": [
-    "Sanosuke Sakuma"
-   ],
-   "tcgdexPath": "S/S6H/080.ts",
-   "visualDistance": 3.51
-  },
-  {
-   "artist": "Ryuta Fuse",
-   "set": "S5I",
-   "cardNumber": "080/070 SR",
-   "card": "시바",
-   "alsoCreditedTo": [
-    "Kagemaru Himeno"
-   ],
-   "tcgdexPath": "S/S5I/079.ts",
-   "visualDistance": 4.01
-  },
-  {
-   "artist": "Ryuta Fuse",
-   "set": "SM12a",
-   "cardNumber": "198/173 SR",
-   "card": "이슬&칸나",
-   "alsoCreditedTo": [
-    "Sanosuke Sakuma"
-   ],
-   "tcgdexPath": "SM/SM12a/191.ts",
-   "visualDistance": 8.6
-  },
-  {
-   "artist": "Ryuta Fuse",
    "set": "SM11b",
    "cardNumber": "044/049",
    "card": "N의 각오",
@@ -10838,28 +10629,6 @@
   },
   {
    "artist": "Sanosuke Sakuma",
-   "set": "S6H",
-   "cardNumber": "082/070 SR",
-   "card": "의사",
-   "alsoCreditedTo": [
-    "Hitoshi Ariga"
-   ],
-   "tcgdexPath": "S/S6H/081.ts",
-   "visualDistance": 2.84
-  },
-  {
-   "artist": "Sanosuke Sakuma",
-   "set": "S6H",
-   "cardNumber": "090/070 HR",
-   "card": "피오니",
-   "alsoCreditedTo": [
-    "Hitoshi Ariga"
-   ],
-   "tcgdexPath": "S/S6H/089.ts",
-   "visualDistance": null
-  },
-  {
-   "artist": "Sanosuke Sakuma",
    "set": "S6K",
    "cardNumber": "067/070",
    "card": "카틀레야",
@@ -10879,17 +10648,6 @@
    ],
    "tcgdexPath": "SM/SM12a/146.ts",
    "visualDistance": 4.7
-  },
-  {
-   "artist": "Sanosuke Sakuma",
-   "set": "SM12a",
-   "cardNumber": "200/173 SR",
-   "card": "주즈베&담죽맨",
-   "alsoCreditedTo": [
-    "Hitoshi Ariga"
-   ],
-   "tcgdexPath": "SM/SM12a/194.ts",
-   "visualDistance": 8.72
   },
   {
    "artist": "Sanosuke Sakuma",
@@ -10915,17 +10673,6 @@
   },
   {
    "artist": "Sanosuke Sakuma",
-   "set": "SM8",
-   "cardNumber": "102/095 SR",
-   "card": "꼭두",
-   "alsoCreditedTo": [
-    "Hideki Ishikawa"
-   ],
-   "tcgdexPath": "SM/SM8/101.ts",
-   "visualDistance": 6.73
-  },
-  {
-   "artist": "Sanosuke Sakuma",
    "set": "SM7a",
    "cardNumber": "056/060",
    "card": "저지맨",
@@ -10945,17 +10692,6 @@
    ],
    "tcgdexPath": "SM/SM7a/066.ts",
    "visualDistance": 7.52
-  },
-  {
-   "artist": "Sanosuke Sakuma",
-   "set": "SM7b",
-   "cardNumber": "056/050 SR",
-   "card": "유빈",
-   "alsoCreditedTo": [
-    "You Iribi"
-   ],
-   "tcgdexPath": "SM/SM7b/055.ts",
-   "visualDistance": 5.64
   },
   {
    "artist": "Sanosuke Sakuma",
@@ -10980,26 +10716,15 @@
    "visualDistance": 3.42
   },
   {
-   "artist": "Sanosuke Sakuma",
-   "set": "SM5S",
-   "cardNumber": "072/066 SR",
-   "card": "포켓몬애호가클럽",
+   "artist": "Shin Nagasawa",
+   "set": "SM9",
+   "cardNumber": "097/095 SR",
+   "card": "세레비&이상해꽃 GX",
    "alsoCreditedTo": [
-    "kodama"
+    "5ban Graphics"
    ],
-   "tcgdexPath": "SM/SM5S/071.ts",
+   "tcgdexPath": "SM/SM9/097.ts",
    "visualDistance": null
-  },
-  {
-   "artist": "Sanosuke Sakuma",
-   "set": "SM1M",
-   "cardNumber": "066/060 SR",
-   "card": "스컬단의 조무래기",
-   "alsoCreditedTo": [
-    "Megumi Mizutani"
-   ],
-   "tcgdexPath": "SM/SM1M/065.ts",
-   "visualDistance": 8.91
   },
   {
    "artist": "Souichirou Gunjima",
@@ -11143,28 +10868,6 @@
    ],
    "tcgdexPath": "S/S10a/095.ts",
    "visualDistance": 4.16
-  },
-  {
-   "artist": "You Iribi",
-   "set": "SM7b",
-   "cardNumber": "055/050 SR",
-   "card": "말리화",
-   "alsoCreditedTo": [
-    "Sanosuke Sakuma"
-   ],
-   "tcgdexPath": "SM/SM7b/056.ts",
-   "visualDistance": null
-  },
-  {
-   "artist": "You Iribi",
-   "set": "SM5S",
-   "cardNumber": "071/066 SR",
-   "card": "유채",
-   "alsoCreditedTo": [
-    "Sanosuke Sakuma"
-   ],
-   "tcgdexPath": "SM/SM5S/070.ts",
-   "visualDistance": 7.34
   },
   {
    "artist": "Yuu Nishida",
@@ -11662,17 +11365,6 @@
    "visualDistance": 2.61
   },
   {
-   "artist": "Taira Akitsu",
-   "set": "S6H",
-   "cardNumber": "080/070 SR",
-   "card": "멜론",
-   "alsoCreditedTo": [
-    "Ryuta Fuse"
-   ],
-   "tcgdexPath": "S/S6H/083.ts",
-   "visualDistance": 2.18
-  },
-  {
    "artist": "sadaji",
    "set": "S12a",
    "cardNumber": "133/172",
@@ -11927,39 +11619,6 @@
   },
   {
    "artist": "TOKIYA",
-   "set": "SM12a",
-   "cardNumber": "190/173 SR",
-   "card": "그린의 전략",
-   "alsoCreditedTo": [
-    "kodama"
-   ],
-   "tcgdexPath": "SM/SM12a/193.ts",
-   "visualDistance": null
-  },
-  {
-   "artist": "TOKIYA",
-   "set": "SM12a",
-   "cardNumber": "195/173 SR",
-   "card": "블루의 탐색",
-   "alsoCreditedTo": [
-    "Ryota Murayama"
-   ],
-   "tcgdexPath": "SM/SM12a/196.ts",
-   "visualDistance": null
-  },
-  {
-   "artist": "TOKIYA",
-   "set": "SM12a",
-   "cardNumber": "191/173 SR",
-   "card": "레드의 도전",
-   "alsoCreditedTo": [
-    "Ryuta Fuse"
-   ],
-   "tcgdexPath": "SM/SM12a/201.ts",
-   "visualDistance": 8.38
-  },
-  {
-   "artist": "TOKIYA",
    "set": "SM11",
    "cardNumber": "087/094",
    "card": "주술사",
@@ -11968,28 +11627,6 @@
    ],
    "tcgdexPath": "SM/SM11/086.ts",
    "visualDistance": 3.6
-  },
-  {
-   "artist": "TOKIYA",
-   "set": "SM11",
-   "cardNumber": "106/094 SR",
-   "card": "주술사",
-   "alsoCreditedTo": [
-    "Naoki Saito"
-   ],
-   "tcgdexPath": "SM/SM11/105.ts",
-   "visualDistance": 8.43
-  },
-  {
-   "artist": "TOKIYA",
-   "set": "SM10",
-   "cardNumber": "106/095 SR",
-   "card": "비주기의 추방",
-   "alsoCreditedTo": [
-    "Hitoshi Ariga"
-   ],
-   "tcgdexPath": "SM/SM10/105.ts",
-   "visualDistance": 4.94
   },
   {
    "artist": "TOKIYA",
@@ -12938,17 +12575,6 @@
    "visualDistance": 3.96
   },
   {
-   "artist": "take",
-   "set": "SM8b",
-   "cardNumber": "160/150 SR",
-   "card": "에테르재단 직원",
-   "alsoCreditedTo": [
-    "Kagemaru Himeno"
-   ],
-   "tcgdexPath": "SM/SM8b/151.ts",
-   "visualDistance": 6.59
-  },
-  {
    "artist": "En Morikura",
    "set": "SV7a",
    "cardNumber": "061/064",
@@ -13114,6 +12740,17 @@
    "visualDistance": 2.49
   },
   {
+   "artist": "PLANETA",
+   "set": "SM6",
+   "cardNumber": "099/094 SR",
+   "card": "울트라네크로즈마 GX",
+   "alsoCreditedTo": [
+    "PLANETA Igarashi"
+   ],
+   "tcgdexPath": "SM/SM6/099.ts",
+   "visualDistance": null
+  },
+  {
    "artist": "Hasegawa Saki",
    "set": "S8b",
    "cardNumber": "154/184",
@@ -13178,6 +12815,28 @@
    ],
    "tcgdexPath": "SM/SM6b/053.ts",
    "visualDistance": 5.86
+  },
+  {
+   "artist": "Nabana Kensaku",
+   "set": "SM11a",
+   "cardNumber": "073/064 SR",
+   "card": "오박사의 세팅",
+   "alsoCreditedTo": [
+    "nagimiso"
+   ],
+   "tcgdexPath": "SM/SM11a/072.ts",
+   "visualDistance": null
+  },
+  {
+   "artist": "Noriko Uono",
+   "set": "SM11b",
+   "cardNumber": "067/049 SR",
+   "card": "릴리에의 전력",
+   "alsoCreditedTo": [
+    "kirisAki"
+   ],
+   "tcgdexPath": "SM/SM11b/068.ts",
+   "visualDistance": null
   },
   {
    "artist": "Zu-Ka",
