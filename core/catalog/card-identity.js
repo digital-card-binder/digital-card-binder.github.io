@@ -93,10 +93,19 @@
     if (collectionId === "artist") {
       const number = normalizedPart(card?.cardNumber || "");
       if (!number) return [];
-      return artistSetAliases(card)
-        .map((setCode) => normalizedPart(setCode))
-        .filter(Boolean)
-        .map((setCode) => `artist::${groupId}::${setCode}::${number}`);
+      // 작가가 바로잡혀 다른 작가 도감으로 옮겨진 카드는 예전 작가 이름의 보유 기록도 이어받는다.
+      const groupIds = [
+        groupId,
+        ...(Array.isArray(card?.legacyArtists) ? card.legacyArtists : [])
+          .map(normalizedPart)
+          .filter(Boolean),
+      ];
+      return groupIds.flatMap((id) =>
+        artistSetAliases(card)
+          .map((setCode) => normalizedPart(setCode))
+          .filter(Boolean)
+          .map((setCode) => `artist::${id}::${setCode}::${number}`),
+      );
     }
 
     return [];
