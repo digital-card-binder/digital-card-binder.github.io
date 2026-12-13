@@ -239,7 +239,8 @@ function createCard(card) {
   const set = document.createElement("span");
   set.textContent = card.setName || card.category || "";
   const cardNumber = document.createElement("span");
-  cardNumber.textContent = `${card.cardNumber} · ${card.rarity || "—"}`;
+  if (card.rarity && window.DigitalCardBinder?.rarityInto) window.DigitalCardBinder.rarityInto(cardNumber, card.rarity, card.cardNumber);
+  else cardNumber.textContent = `${card.cardNumber} · ${card.rarity || "—"}`;
   meta.append(set, cardNumber);
   body.append(top, tag, name, category, meta);
   button.append(imageWrap, body);
@@ -263,7 +264,7 @@ function updateDialog(card) {
   promodexEl("promodex-dialog-category").textContent = card.category || "프로모 카드";
   promodexEl("promodex-dialog-set").textContent = `${card.setName || card.category || ""} · ${card.set}`;
   promodexEl("promodex-dialog-card-number").textContent = card.cardNumber || "—";
-  promodexEl("promodex-dialog-rarity").textContent = card.rarity || "—";
+  window.DigitalCardBinder?.rarityInto?.(promodexEl("promodex-dialog-rarity"), card.rarity);
   promodexEl("promodex-dialog-illustrator").textContent = card.illustrator || "확인 중";
 }
 

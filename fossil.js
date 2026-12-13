@@ -280,7 +280,8 @@ function createCard(card) {
   const set = document.createElement("span");
   set.textContent = card.setName;
   const cardNumber = document.createElement("span");
-  cardNumber.textContent = `${card.cardNumber} · ${card.rarity || "—"}`;
+  if (card.rarity && window.DigitalCardBinder?.rarityInto) window.DigitalCardBinder.rarityInto(cardNumber, card.rarity, card.cardNumber);
+  else cardNumber.textContent = `${card.cardNumber} · ${card.rarity || "—"}`;
   meta.append(set, cardNumber);
   body.append(top, tag, name, category, meta);
   button.append(imageWrap, body);
@@ -304,7 +305,7 @@ function updateDialog(card) {
   fossilEl("fossil-dialog-category").textContent = card.category || "화석 카드";
   fossilEl("fossil-dialog-set").textContent = `${card.setName} · ${card.set}`;
   fossilEl("fossil-dialog-card-number").textContent = card.cardNumber || "—";
-  fossilEl("fossil-dialog-rarity").textContent = card.rarity || "—";
+  window.DigitalCardBinder?.rarityInto?.(fossilEl("fossil-dialog-rarity"), card.rarity);
   fossilEl("fossil-dialog-illustrator").textContent = card.illustrator || "확인 중";
   fossilEl("fossil-dialog-evidence").textContent = card.evidence || "공식 카드 이미지 확인";
 }

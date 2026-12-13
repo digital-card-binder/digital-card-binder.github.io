@@ -1176,7 +1176,7 @@
     el("pokemon-search-dialog-set").textContent = item.setName;
     el("pokemon-search-dialog-number").textContent =
       clean(card.cardNumber || card.code || card.meta) || "—";
-    el("pokemon-search-dialog-rarity").textContent = clean(card.rarity) || "—";
+    window.DigitalCardBinder?.rarityInto?.(el("pokemon-search-dialog-rarity"), clean(card.rarity));
     el("pokemon-search-dialog-artist").textContent =
       (card.illustrators || []).join(", ") || "—";
     el("pokemon-search-dialog-trainer").textContent =

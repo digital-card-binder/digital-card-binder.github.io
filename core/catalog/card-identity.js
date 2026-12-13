@@ -166,6 +166,24 @@
     return match ? match[1] : "";
   }
 
+  // 희귀도 글자를 등급 색 배지로 그린다. prefix가 있으면 "prefix · 희귀도" 형태로 붙인다.
+  function rarityInto(el, rarity, prefix) {
+    if (!el) return;
+    const value = cleanPart(rarity);
+    const lead = cleanPart(prefix);
+    el.textContent = "";
+    if (lead) el.append(lead);
+    if (lead) el.append(" · ");
+    const token = document.createElement("span");
+    token.className = "rarity-token";
+    if (value) token.dataset.rarity = value;
+    token.textContent = value || "—";
+    el.append(token);
+    if (!lead) return;
+  }
+
+  root.rarityInto = rarityInto;
+
   root.cardIdentity = Object.freeze({
     cardTag,
     seriesTag,

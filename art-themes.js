@@ -172,7 +172,7 @@
     el("art-theme-dialog-theme").textContent = group?.name || "";
     el("art-theme-dialog-set").textContent = [card.set, card.setName].filter(Boolean).join(" · ");
     el("art-theme-dialog-card-number").textContent = card.cardNumber || "—";
-    el("art-theme-dialog-rarity").textContent = card.rarity || "—";
+    window.DigitalCardBinder?.rarityInto?.(el("art-theme-dialog-rarity"), card.rarity);
     el("art-theme-dialog-category").textContent = card.category || "—";
     el("art-theme-dialog-evidence").textContent = card.evidence || "—";
     void window.DigitalCardBinder?.relatedDex?.render?.(dialog, card, {

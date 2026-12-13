@@ -639,6 +639,7 @@ function makeCard(card) {
   const rarity = document.createElement("span");
   rarity.className = "ar-rarity-badge";
   rarity.textContent = card.rarity || "AR";
+  rarity.dataset.rarity = card.rarity || "AR";
 
   const fallback = document.createElement("span");
   fallback.className = "image-fallback";

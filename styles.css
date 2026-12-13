@@ -3219,3 +3219,15 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
   border-color: var(--rc) !important;
 }
 .art-theme-card-badges .is-rarity[data-rarity] { background: var(--rc-bg); color: var(--rc); }
+
+/* 희귀도 글자(카드 메타·상세창·AR 배지)도 같은 등급 색을 쓴다. */
+.rarity-token[data-rarity] {
+  --rc: var(--rc-default); --rc-bg: var(--rc-default-bg);
+  display: inline-block; padding: 0 7px; border-radius: 999px; line-height: 1.55;
+  font-weight: 800; color: var(--rc) !important; background: var(--rc-bg) !important;
+}
+.ar-rarity-badge[data-rarity] {
+  --rc: var(--rc-default); --rc-bg: var(--rc-default-bg);
+  color: var(--rc) !important; background: var(--rc-bg) !important;
+  border-color: color-mix(in srgb, var(--rc) 35%, #fff) !important;
+}

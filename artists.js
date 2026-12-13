@@ -230,7 +230,7 @@ function updateDialog(card){
   $("artist-dialog-artist").textContent=artistNameOf(card).toUpperCase();
   $("artist-dialog-artist-detail").textContent=artistNameOf(card);
   $("artist-dialog-set").textContent=card.set||"—";
-  $("artist-dialog-rarity").textContent=card.rarity||"—";
+  window.DigitalCardBinder?.rarityInto?.($("artist-dialog-rarity"),card.rarity);
   $("artist-dialog-card-number").textContent=card.cardNumber||"—";
   $("artist-dialog-ownership").textContent=card.owned?"보유 중":"아직 미보유";
 }
@@ -359,7 +359,7 @@ function createCard(card){
   meta.className="card-meta";
   const set=document.createElement("span");
   set.className="card-set";
-  set.textContent=[card.set,card.rarity].filter(Boolean).join(" · ");
+  if(card.rarity&&window.DigitalCardBinder?.rarityInto){window.DigitalCardBinder.rarityInto(set,card.rarity,card.set);}else{set.textContent=[card.set,card.rarity].filter(Boolean).join(" · ");}
   const cardNumber=document.createElement("span");
   cardNumber.className="card-number";
   cardNumber.textContent=card.cardNumber||"";
