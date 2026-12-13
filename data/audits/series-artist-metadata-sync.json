@@ -3,19 +3,19 @@
   "source": "data/artists.json",
   "policy": "Fill only missing series rarity/illustrator metadata when artist-dex evidence resolves to exactly one artist+rarity signature by image, or by normalized set+printed-number fallback. Existing metadata is never overwritten and ambiguous matches are skipped.",
   "artistGroupCount": 307,
-  "artistCardCount": 19146,
+  "artistCardCount": 19147,
   "files": [
     {
       "sourceFile": "data/series.json",
       "groupCount": 188,
       "cardCount": 15768,
-      "matchedByImage": 14110,
+      "matchedByImage": 14111,
       "matchedBySetNumber": 790,
-      "uniqueMatches": 14846,
+      "uniqueMatches": 14847,
       "conflictsSkipped": 54,
       "illustratorFilled": 0,
       "rarityFilled": 0,
-      "unchangedMatches": 14846,
+      "unchangedMatches": 14847,
       "eras": {
         "S": {
           "groupCount": 60,
@@ -28,7 +28,7 @@
         "SM": {
           "groupCount": 49,
           "cardCount": 3950,
-          "uniqueMatches": 3672,
+          "uniqueMatches": 3673,
           "illustratorFilled": 0,
           "rarityFilled": 0,
           "conflictsSkipped": 9
@@ -124,7 +124,7 @@
   ],
   "totals": {
     "cardCount": 20440,
-    "uniqueMatches": 19021,
+    "uniqueMatches": 19022,
     "conflictsSkipped": 54,
     "illustratorFilled": 0,
     "rarityFilled": 0
