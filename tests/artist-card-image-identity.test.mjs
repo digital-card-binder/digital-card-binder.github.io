@@ -44,3 +44,13 @@ for (const file of ["data/artists.json", "data/artists-lite.json"]) {
     assert.deepEqual(wrong, []);
   });
 }
+
+// 공식 사이트의 SM7B 059 상세 페이지는 003/050 나무지기(Tomokazu Komiya, C)의 글을 잘못 싣고 있다.
+// 실제 카드는 알로라나인테일 GX(HR)이므로 코미야·C가 시리즈 도감에 다시 들어오면 안 된다.
+test("SM7B 059 알로라나인테일 GX is not credited to Komiya as a C card", () => {
+  const series = read("data/series.json");
+  const card = series.flatMap((s) => s.cards).find((c) => String(c.image).endsWith("/SM7B_059.png"));
+  assert.equal(card.name, "알로라나인테일 GX");
+  assert.notEqual(card.illustrator, "Tomokazu Komiya");
+  assert.equal(card.rarity, "HR");
+});
