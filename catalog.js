@@ -1469,6 +1469,21 @@ function updateSummary() {
   $("catalog-progress-ring").style.setProperty("--progress", rate);
 }
 
+function syncSelectedProgressBar(owned, total) {
+  const host = $("selected-progress");
+  if (!host) return;
+  let bar = document.querySelector("#selected-progress-bar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "selected-progress-bar";
+    bar.className = "selected-progress-bar";
+    bar.setAttribute("aria-hidden", "true");
+    bar.innerHTML = "<span></span>";
+    host.insertAdjacentElement("afterend", bar);
+  }
+  bar.firstElementChild.style.width = `${total ? Math.round((owned / total) * 1000) / 10 : 0}%`;
+}
+
 function updateSelected() {
   if (mode === "series" && !selected) {
     setText("selected-name", `${activeEra} · 데이터 준비 중`);
@@ -1488,8 +1503,12 @@ function updateSelected() {
       ? `${groupName(selected)} · ${selected.code}`
       : pokemonGroupLabel(selected),
   );
-  const progress = `${owned} / ${cards.length}장 · ${pct(owned, cards.length)}%`;
+  const releaseMonth = mode === "series" && /^\d{4}-\d{2}$/.test(selected?.koRelease || "")
+    ? `${selected.koRelease.replace("-", ".")} 발매 · `
+    : "";
+  const progress = `${releaseMonth}${owned} / ${cards.length}장 · ${pct(owned, cards.length)}%`;
   setText("selected-progress", progress);
+  syncSelectedProgressBar(owned, cards.length);
 }
 
 function setSeriesEditorMessage(message, state = "") {
@@ -1902,6 +1921,12 @@ function openDialog(card) {
   updateMobileCardSheetControls();
 }
 
+// 내부 코드(m6a_104/103)에서 세트 접두어를 떼고 카드에 인쇄된 번호(104/103)만 보여 준다.
+function displayCardNumber(card) {
+  const raw = String(card.code || card.meta || "");
+  return /^[^_\s]+_\d/.test(raw) ? raw.replace(/^[^_\s]+_/, "") : raw;
+}
+
 function makeCard(card) {
   const article = document.createElement("article");
   article.className = `pokemon-card catalog-card${
@@ -1941,7 +1966,8 @@ function makeCard(card) {
   top.className = "card-topline";
   const number = document.createElement("span");
   number.className = "number-badge";
-  number.textContent = card.code || card.meta;
+  number.textContent = displayCardNumber(card);
+  number.title = card.code || card.meta || "";
   try {
     const resolved = window.DigitalCardBinder?.rarityFilter?.resolve?.(card, selected?.code);
     if (resolved && resolved !== "N") number.dataset.rarity = resolved;
@@ -2060,7 +2086,17 @@ function render() {
     : shown;
   renderedCards = visibleCards;
   matchedCardTotal = shown.length;
-  $("catalog-grid").replaceChildren(...visibleCards.map(makeCard));
+  renderedCards = visibleCards;
+  syncCatalogViewSwitches();
+  if (groupByRarity && (mode === "series" || mode === "ar")) {
+    const grouped = groupCardsByRarity(visibleCards);
+    renderedCards = grouped.flatMap((entry) => entry.cards);
+    $("catalog-grid").replaceChildren(
+      ...grouped.flatMap((entry) => [makeRarityGroupHead(entry), ...entry.cards.map(makeCard)]),
+    );
+  } else {
+    $("catalog-grid").replaceChildren(...visibleCards.map(makeCard));
+  }
   if (mode === "pokemon") {
     let moreButton = $("catalog-more");
     if (!moreButton) {
@@ -2090,6 +2126,106 @@ function render() {
         ? "카드 데이터 준비 중입니다"
         : "검색 결과가 없습니다";
   }
+}
+
+/* ---------- 보기 보조: 빠진 카드만 · 희귀도별 묶음 ---------- */
+let groupByRarity = false;
+try {
+  groupByRarity = window.localStorage.getItem("dcb:group-by-rarity") === "1";
+} catch (error) {
+  groupByRarity = false;
+}
+const RARITY_DESC_ORDER = [
+  "MUR", "SAR", "UR", "SSR", "HR", "CSR", "CHR", "SR", "AR", "ACE", "TR", "RRR", "RR", "R", "U", "C",
+];
+
+function rarityOfCard(card) {
+  try {
+    return window.DigitalCardBinder?.rarityFilter?.resolve?.(card, selected?.code) || "";
+  } catch (error) {
+    return "";
+  }
+}
+
+function groupCardsByRarity(list) {
+  const buckets = new Map();
+  for (const card of list) {
+    const key = rarityOfCard(card) || "";
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(card);
+  }
+  const rank = (key) => {
+    const index = RARITY_DESC_ORDER.indexOf(key);
+    if (index !== -1) return index;
+    return key === "" ? 999 : 100;
+  };
+  return [...buckets.entries()]
+    .sort((a, b) => rank(a[0]) - rank(b[0]))
+    .map(([key, cardsInGroup]) => ({ key, cards: cardsInGroup }));
+}
+
+function makeRarityGroupHead(entry) {
+  const head = document.createElement("div");
+  head.className = "rarity-group-head";
+  const label = document.createElement("span");
+  label.className = "rarity-token";
+  if (entry.key) label.dataset.rarity = entry.key;
+  label.textContent = entry.key || "기타";
+  const count = document.createElement("strong");
+  count.textContent = `${entry.cards.length}장`;
+  const mine = document.createElement("small");
+  mine.textContent = `내 ${entry.cards.filter((card) => card.owned).length}장`;
+  head.append(label, count, mine);
+  return head;
+}
+
+function mountCatalogViewSwitches() {
+  if (document.querySelector("#catalog-view-switches")) return;
+  const anchor = document.querySelector(".catalog-filter-row");
+  if (!anchor) return;
+  const bar = document.createElement("div");
+  bar.id = "catalog-view-switches";
+  bar.className = "catalog-view-switches";
+  const make = (id, text) => `
+    <label class="catalog-quick-collect-switch catalog-view-switch">
+      <input id="${id}" type="checkbox" aria-label="${text}" />
+      <span aria-hidden="true"></span>
+      <b>${text}</b>
+    </label>`;
+  bar.innerHTML = make("catalog-missing-only-toggle", "빠진 카드만") +
+    (mode === "series" || mode === "ar" ? make("catalog-group-rarity-toggle", "등급별 묶기") : "");
+  anchor.insertAdjacentElement("beforeend", bar);
+  bar.querySelector("#catalog-missing-only-toggle")?.addEventListener("change", (event) => {
+    status = event.target.checked ? "missing" : "all";
+    if (mode === "pokemon") pokemonVisibleLimit = 96;
+    render();
+    rememberMobileCatalogPreferences();
+  });
+  bar.querySelector("#catalog-group-rarity-toggle")?.addEventListener("change", (event) => {
+    groupByRarity = event.target.checked;
+    try {
+      window.localStorage.setItem("dcb:group-by-rarity", groupByRarity ? "1" : "0");
+    } catch (error) {
+      /* 저장 실패는 무시한다. */
+    }
+    render();
+  });
+}
+
+function syncCatalogViewSwitches() {
+  if (typeof document === "undefined" || typeof document.querySelector !== "function") return;
+  try {
+    mountCatalogViewSwitches();
+  } catch (error) {
+    return;
+  }
+  const missing = $("catalog-missing-only-toggle");
+  if (missing) missing.checked = status === "missing";
+  const group = $("catalog-group-rarity-toggle");
+  if (group) group.checked = groupByRarity;
+  document.querySelectorAll("#catalog-status button[data-status]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.status === status);
+  });
 }
 
 function seriesCardNumber(card) {
