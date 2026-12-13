@@ -1,14 +1,14 @@
 {
  "tcgdexRef": "110917524aefd6eee70d40e008e73bf629c227ff",
  "artistCount": 307,
- "cardCount": 19146,
+ "cardCount": 19147,
  "addedCount": 0,
  "added": {},
- "heldCount": 1278,
+ "heldCount": 1277,
  "heldByReason": {
   "image-unavailable": 819,
   "name-mismatch": 222,
-  "no-visual-match": 74,
+  "no-visual-match": 73,
   "no-korean-catalog-row": 138,
   "name-ambiguous": 24,
   "unknown-species": 1
@@ -4122,11 +4122,6 @@
    "reason": "image-unavailable"
   },
   {
-   "artist": "You Iribi",
-   "tcgdexPath": "SM/SM7b/056.ts",
-   "reason": "no-visual-match"
-  },
-  {
    "artist": "Yuka Morii",
    "tcgdexPath": "M/M6a/102.ts",
    "reason": "image-unavailable"
@@ -8056,7 +8051,7 @@
   "REOspikee",
   "Yusuke Kozaki"
  ],
- "conflictCount": 466,
+ "conflictCount": 467,
  "conflicts": [
   {
    "artist": "5ban Graphics",
@@ -11148,6 +11143,17 @@
    ],
    "tcgdexPath": "S/S10a/095.ts",
    "visualDistance": 4.16
+  },
+  {
+   "artist": "You Iribi",
+   "set": "SM7b",
+   "cardNumber": "055/050 SR",
+   "card": "말리화",
+   "alsoCreditedTo": [
+    "Sanosuke Sakuma"
+   ],
+   "tcgdexPath": "SM/SM7b/056.ts",
+   "visualDistance": null
   },
   {
    "artist": "You Iribi",
