@@ -3209,13 +3209,13 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
 [data-rarity="RRR"], [data-rarity="TR"] { --rc: var(--rc-orange) !important; --rc-bg: var(--rc-orange-bg) !important; }
 [data-rarity="RR"], [data-rarity="R"] { --rc: var(--rc-slate) !important; --rc-bg: var(--rc-slate-bg) !important; }
 .pill-group button[data-rarity]:not([data-rarity="all"]) {
-  color: var(--rc);
-  background: var(--rc-bg);
-  border-color: color-mix(in srgb, var(--rc) 28%, transparent);
+  color: var(--rc) !important;
+  background: var(--rc-bg) !important;
+  border-color: color-mix(in srgb, var(--rc) 28%, transparent) !important;
 }
 .pill-group button[data-rarity]:not([data-rarity="all"]).is-active {
-  color: #fff;
-  background: var(--rc);
-  border-color: var(--rc);
+  color: #fff !important;
+  background: var(--rc) !important;
+  border-color: var(--rc) !important;
 }
 .art-theme-card-badges .is-rarity[data-rarity] { background: var(--rc-bg); color: var(--rc); }
