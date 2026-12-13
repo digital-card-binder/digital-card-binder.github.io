@@ -3219,8 +3219,9 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
 }
 .pill-group button[data-rarity]:not([data-rarity="all"]).is-active {
   color: #fff !important;
-  background: var(--rc) !important;
+  background: var(--rc-grad, var(--rc)) !important;
   border-color: var(--rc) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 .art-theme-card-badges .is-rarity[data-rarity] { background: var(--rc-bg); color: var(--rc); }
 
@@ -3258,3 +3259,29 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
 /* 세트 진행 막대 */
 .selected-progress-bar { height: 6px; margin-top: 6px; border-radius: 999px; background: #dfe7ee; overflow: hidden; }
 .selected-progress-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2f8a9c, #3f9fb0); transition: width 0.25s ease; }
+
+/* 특수 희귀도 색: 복각(반짝이는 노랑)·FUR(무지개)·PR(코랄)·RGB(빨강-초록-파랑) */
+[data-rarity="복각"] {
+  --rc: #8a6500 !important;
+  --rc-bg: linear-gradient(135deg, #fff3b0 0%, #ffe066 45%, #fff6c9 70%, #ffd84a 100%) !important;
+  --rc-grad: linear-gradient(135deg, #f2b705 0%, #ffd84a 45%, #f6c90e 100%);
+}
+[data-rarity="FUR"] {
+  --rc: #6a3fb0 !important;
+  --rc-bg: linear-gradient(90deg, #ffd9dc, #ffe9c7, #e1f6d5, #d3e8ff, #e6dcff) !important;
+  --rc-grad: linear-gradient(90deg, #e8505b, #f0a030, #3fae5b, #3a7bd5, #8a4fd0);
+}
+[data-rarity="PR"], [data-rarity="PROMO"] {
+  --rc: #c8402f !important;
+  --rc-bg: #ffe5e0 !important;
+  --rc-grad: #d9483b;
+}
+[data-rarity="RGB"] {
+  --rc: #2f5d8a !important;
+  --rc-bg: linear-gradient(90deg, #ffdcdc, #dcf5df, #dce8ff) !important;
+  --rc-grad: linear-gradient(90deg, #e04b4b, #3fae5b, #3a6fd5);
+}
+.rarity-token[data-rarity="복각"], .rarity-token[data-rarity="FUR"], .rarity-token[data-rarity="RGB"],
+.number-badge[data-rarity="복각"], .number-badge[data-rarity="FUR"], .number-badge[data-rarity="RGB"] {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
