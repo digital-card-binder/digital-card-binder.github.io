@@ -123,7 +123,10 @@
         : appModule.initializeApp(config.config);
       const auth = authModule.getAuth(app);
 
-      authModule.onAuthStateChanged(auth, (user) => update(user));
+      authModule.onAuthStateChanged(auth, (user) => update(user), (error) => {
+        console.warn("공통 계정 인증 상태 확인 실패", error);
+        update(null, error);
+      });
 
       login?.addEventListener("click", async () => {
         try {
