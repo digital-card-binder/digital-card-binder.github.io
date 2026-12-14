@@ -20,7 +20,8 @@ async function exists(url) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       const response = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(TIMEOUT_MS) });
-      if (response.ok) return true;
+      if (response.ok && /^image\/webp(?:\s*;|$)/i.test(response.headers.get("content-type") || "")) return true;
+      if (response.ok) return false;
       if (response.status === 404) return false;
     } catch { /* 일시 오류는 재시도 */ }
     await new Promise((resolve) => setTimeout(resolve, 600 * (attempt + 1)));
@@ -32,16 +33,18 @@ async function exists(url) {
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 const assets = manifest.assets || [];
 const missing = [];
+const unknownProjects = new Set();
 let cursor = 0;
 async function worker() {
   while (cursor < assets.length) {
     const asset = assets[cursor++];
     const base = bases[asset.project];
-    if (!base) continue;
+    if (!base) { unknownProjects.add(asset.project); continue; }
     if (!(await exists(`${base}/${asset.relativePath}`))) missing.push(`${asset.project}/${asset.relativePath}`);
   }
 }
 await Promise.all(Array.from({ length: WORKERS }, worker));
+if (unknownProjects.size) throw new Error(`Unconfigured image storage projects: ${[...unknownProjects].join(", ")}`);
 missing.sort();
 
 mkdirSync(path.join("tmp", "card-images"), { recursive: true });

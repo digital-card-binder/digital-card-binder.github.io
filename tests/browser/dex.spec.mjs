@@ -110,3 +110,32 @@ test('home and public entry pages respond',async ({page})=>{
     await expect(page.locator('main').first()).toBeVisible();
   }
 });
+
+
+test('wishlist auth observer failure settles without enabling guest writes', async ({page}) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/__wishlist-auth-test.html', route => route.fulfill({
+    contentType: 'text/html',
+    body: '<script>window.POKEMON_DEX_FIREBASE={enabled:true,config:{apiKey:"test",authDomain:"test.invalid",projectId:"test"}}</script><script src="/core/wish/wishlist.js"></script>'
+  }));
+  await page.route('https://www.gstatic.com/firebasejs/**', route => {
+    const url = route.request().url();
+    const body = url.endsWith('/firebase-app.js')
+      ? 'export const getApps=()=>[]; export const initializeApp=()=>({});'
+      : url.endsWith('/firebase-auth.js')
+        ? 'export const getAuth=()=>({}); export function onAuthStateChanged(auth,next,error){queueMicrotask(()=>{const failure=new Error("Firebase: Error (auth/network-request-failed)."); if(error) error(failure); else throw failure;}); return ()=>{};}'
+        : 'export const getFirestore=()=>({});';
+    return route.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body});
+  });
+  await page.goto('/__wishlist-auth-test.html');
+  await page.evaluate(() => { window.DigitalCardBinder.wishlist.ready(); });
+  await expect.poll(() => page.evaluate(() => window.DigitalCardBinder.wishlist.state.status)).toBe('error');
+  const result = await page.evaluate(async () => {
+    const wish = window.DigitalCardBinder.wishlist;
+    await wish.ready();
+    return {toggle:await wish.toggle({name:'test'}), count:wish.list().length};
+  });
+  expect(result).toEqual({toggle:'error',count:0});
+  expect(errors).toEqual([]);
+});

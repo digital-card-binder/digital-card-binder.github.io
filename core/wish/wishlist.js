@@ -153,6 +153,14 @@
             first = false;
             resolve();
           }
+        }, (error) => {
+          console.warn("위시카드 로그인 상태 확인 실패", error);
+          state.status = "error";
+          notify();
+          if (first) {
+            first = false;
+            resolve();
+          }
         });
       });
     } catch (error) {

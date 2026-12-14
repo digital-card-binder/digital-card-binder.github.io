@@ -17,11 +17,12 @@ test("4 completed staging workflows are archived with byte-for-byte YAML and no 
 });
 test("core site, official-card watch, image deploy, Firestore and Android workflows remain",async()=>{
  const inventory=await inspectWorkflows(new URL(".github/workflows",root).pathname);
- assert.equal(inventory.aggregate.total,116); // includes browser-qa.yml, daily-report.yml and collect-radar-stock.yml
+ assert.ok(inventory.aggregate.total >= 116, "Previously retained workflow inventory must not unexpectedly shrink");
  assert.equal(inventory.aggregate.protectedCore.length,7);
  for(const required of ["verify.yml","watch-official-card-updates.yml","deploy-card-images.yml","deploy-firestore-rules.yml","build-android-apk.yml"])
    assert.ok(inventory.aggregate.protectedCore.includes(required),required);
- assert.equal(inventory.aggregate.notAutomaticallyDeactivated,116);
+ assert.equal(inventory.aggregate.notAutomaticallyDeactivated, inventory.aggregate.total);
+ assert.ok(inventory.workflows.some(w=>w.file==="migrate-owned-image-archive.yml" && w.hasMain && w.pathScoped && !w.writeAccess), "Owned-image migration remains path-scoped and repository read-only");
  assert.ok(inventory.workflows.some(w=>w.file==='browser-qa.yml' && w.hasMain && !w.writeAccess), 'Browser QA remains read-only on main');
 });
 

@@ -6,6 +6,7 @@
   const CONFIG = Object.freeze({
     // Cloudflare Pages archives were fully uploaded and verified before cutover.
     active: true,
+    localBase: "https://dcb-card-images-local-2026.pages.dev",
     modernBase: "https://dcb-card-images-modern-2026.pages.dev",
     legacyBase: "https://dcb-card-images-legacy-2026.pages.dev",
     previewParameter: "card-image-cdn-preview",
@@ -116,7 +117,7 @@
   function destinationFor(value) {
     const target = route(value);
     if (!target) return "";
-    if (LOCAL_IMAGES[target.relativePath]) return LOCAL_IMAGES[target.relativePath];
+    if (LOCAL_IMAGES[target.relativePath]) return ownedLocalImage(LOCAL_IMAGES[target.relativePath]);
     const base = String(CONFIG[`${target.project}Base`] || "").replace(/\/+$/, "");
     if (!base) return FALLBACK_IMAGE;
     const revision = REFRESHED_IMAGES[target.relativePath];
@@ -128,10 +129,39 @@
   ) === "1";
   const enabled = CONFIG.active || previewEnabled;
 
+  function ownedLocalImage(value) {
+    const source = String(value || "");
+    try {
+      const site = window.location.href || "https://digital-card-binder.github.io/";
+      const url = new URL(source, site);
+      if (![new URL(site).origin, "https://digital-card-binder.github.io"].includes(url.origin)) return source;
+      if (!/^\/assets\/(?:cards|packs)\/.+\.(?:webp|png|jpe?g|gif|avif|svg)$/i.test(url.pathname)) return source;
+      return CONFIG.localBase + url.pathname + url.search;
+    } catch { return source; }
+  }
+
   function resolve(value) {
-    const source = repairSource(value);
-    if (!enabled) return source;
-    return destinationFor(source) || source;
+    const source = ownedLocalImage(repairSource(value));
+    // Only locally owned image destinations are allowed at runtime.
+    // Keep inline/local assets (including user-generated previews) working.
+    if (!source) return "";
+    const destination = destinationFor(source);
+    if (destination) return destination;
+    if (/^(?:data:image\/|blob:)/i.test(source)) return source;
+    try {
+      const site = window.location.href || "https://digital-card-binder.github.io/";
+      const url = new URL(source, site);
+      const ownedOrigins = new Set([
+        new URL(site).origin,
+        "https://digital-card-binder.github.io",
+        new URL(CONFIG.localBase).origin,
+        new URL(CONFIG.modernBase).origin,
+        new URL(CONFIG.legacyBase).origin,
+      ]);
+      if (/^https?:$/.test(url.protocol) && ownedOrigins.has(url.origin) &&
+          !url.username && !url.password) return source;
+    } catch { /* Invalid URLs must never reach the network. */ }
+    return FALLBACK_IMAGE;
   }
 
   const sourceDescriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
@@ -179,7 +209,7 @@
     if (destination && previousAttempts < RETRY_DELAYS_MS.length) {
       const attempt = previousAttempts + 1;
       retryAttempts.set(image, attempt);
-      const retryUrl = new URL(destination);
+      const retryUrl = new URL(destination, window.location.href || "https://digital-card-binder.github.io/");
       retryUrl.searchParams.set("dcb_image_retry", `${Date.now()}-${attempt}`);
       const timer = window.setTimeout(() => {
         retryTimers.delete(image);
@@ -211,7 +241,7 @@
   }
 
   window.DigitalCardBinderImageCdn = Object.freeze({
-    version: "2026-10-18.2",
+    version: "2026-12-15.2",
     repairSource,
     enabled,
     resolve,
