@@ -139,8 +139,17 @@ function buildManifest() {
     counts.byRoot[asset.root] = (counts.byRoot[asset.root] || 0) + 1;
   }
 
+  const capacity = Object.fromEntries(["modern", "legacy"].map(project => {
+    const used = counts[project] + 3;
+    const limit = 20_000;
+    if (used > limit) throw new Error(`Image archive ${project} exceeds Pages file limit: ${used}/${limit}. Configure a new shard before publishing.`);
+    if (used >= 18_000) console.warn(`Image archive ${project} is nearing capacity: ${used}/${limit}. Plan a new shard.`);
+    return [project, { used, limit, remaining: limit - used }];
+  }));
+
   return {
     schemaVersion: 1,
+    capacity,
     generatedAt: new Date().toISOString(),
     settings: {
       outputWidth: 420,
