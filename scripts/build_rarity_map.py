@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """희귀도 통합 맵(data/rarity-map.json) 생성.
 
-우선순위: 공식 스크랩(data/rarity-official.json) > dogam 신규 세트(data/rarity-dogam-newsets.json) > 카드 이미지 인쇄 표기(data/rarity-printed.json).
-읽기 전용 입력 3개 + series.json 으로 새 파일 1개와 커버리지 리포트를 만든다. 기존 데이터는 수정하지 않는다.
+직접 인쇄 판독 우선, 혼합 추정 자료는 보수적으로 처리한다.
+읽기 전용 희귀도 입력 + series.json 으로 새 파일 1개와 커버리지 리포트를 만든다. 기존 데이터는 수정하지 않는다.
 """
-import json, re
+import argparse, json, re
 from collections import Counter
 from pathlib import Path
+
+parser = argparse.ArgumentParser(description="Build rarity map without touching source catalogs")
+parser.add_argument("--check", action="store_true", help="Compare generated map and audit without writing")
+args = parser.parse_args()
 
 official = json.load(open("data/rarity-official.json", encoding="utf-8"))["sets"]
 dogam = json.load(open("data/rarity-dogam-newsets.json", encoding="utf-8"))["sets"]
@@ -14,12 +18,18 @@ printed = json.load(open("data/rarity-printed.json", encoding="utf-8"))["sets"]
 ruled = json.load(open("data/rarity-rule-assigned.json", encoding="utf-8"))["sets"]
 series = json.load(open("data/series.json", encoding="utf-8"))
 
+# The printed file combines direct readings and inferred holo/Japanese values.
+# Only non-mixed sets may override a contradictory scraped or secondary value.
+# Mixed sets remain conservative until per-card evidence is available.
+MIXED_PRINTED_SETS = {"sv8a", "m2a", "sv4a", "s4a", "sm8b", "sm12a"}
+INVALID = {None, "", "N", "—", "-", "미확인", "미구분", "표기 없음"}
 merged = {k: dict(v) for k, v in official.items()}
+printed_conflicts = []
 dogam_cards = 0
 for code, by_rarity in dogam.items():
     for rarity, nums in by_rarity.items():
         for n in nums:
-            if n not in merged.setdefault(code, {}):
+            if rarity not in INVALID and merged.setdefault(code, {}).get(n) in INVALID:
                 merged[code][n] = rarity
                 dogam_cards += 1
 
@@ -28,7 +38,12 @@ for code, by_num in printed.items():
     for n, rarity in by_num.items():
         cur = merged.setdefault(code, {}).get(n)
         # 공식 자료의 "N"(표기 없음)은 광택/일본 R仕様 대조로 분류한 R·C 값으로 세분화한다.
-        if cur is None or (cur == "N" and rarity in ("R", "C")):
+        if rarity in INVALID:
+            continue
+        direct = code.lower() not in MIXED_PRINTED_SETS
+        if cur not in INVALID and cur != rarity:
+            printed_conflicts.append({"set": code, "number": n, "previous": cur, "printed": rarity, "directSet": direct})
+        if cur in INVALID or direct:
             merged[code][n] = rarity
             printed_cards += 1
 
@@ -36,7 +51,7 @@ ruled_cards = 0
 for code, by_num in ruled.items():
     for n, rarity in by_num.items():
         cur = merged.setdefault(code, {}).get(n)
-        if cur is None or cur == "N":
+        if rarity not in INVALID and cur in INVALID:
             merged[code][n] = rarity
             ruled_cards += 1
 
@@ -105,9 +120,13 @@ for g in series:
         if m and c.get("rarity") not in (None, "", "N", "—"):
             own[(g["code"], m.group(1).zfill(3))] = c["rarity"]
 for code, by_num in merged.items():
-    for n, v in by_num.items():
-        if v == "N":
-            by_num[n] = own.get((code, n)) or ("PROMO" if code in PROMO_SETS else "N")
+    for n, v in list(by_num.items()):
+        if v in INVALID:
+            fallback = own.get((code, n)) or ("PROMO" if code in PROMO_SETS else None)
+            if fallback in INVALID:
+                del by_num[n]
+            else:
+                by_num[n] = fallback
 
 cover, secret_blank = {}, Counter()
 for g in series:
@@ -119,20 +138,31 @@ for g in series:
         if not m:
             continue
         total += 1
-        n = m.group(1)
-        if n in merged.get(g["code"], {}) or c.get("rarity") not in (None, ""):
+        n = m.group(1).zfill(3)
+        if merged.get(g["code"], {}).get(n) not in INVALID or c.get("rarity") not in INVALID:
             known += 1
         elif int(n) > int(m.group(2)):
             secret_blank[g["code"]] += 1
     cover[g["code"]] = [known, total]
 
-Path("data/rarity-map.json").write_text(json.dumps(
-    {"note": "공식 스크랩 우선, 없으면 dogam(신규 세트), 그래도 없으면 카드 이미지 인쇄 표기. 키는 세트코드→3자리 카드번호→희귀도.",
-     "sets": merged}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-Path("data/audits/rarity-map-audit.json").write_text(json.dumps(
-    {"dogamAddedCards": dogam_cards,
-     "printedAddedCards": printed_cards,
-     "ruleAssignedCards": ruled_cards,
-     "setsWithSecretCardsStillBlank": dict(secret_blank.most_common()),
-     "coverageKnownOverTotal": cover}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+outputs = {
+    "data/rarity-map.json": json.dumps(
+        {"note": "한국판 직접 인쇄 판독 우선(광택·일본 자료 혼합 세트는 보수적으로 유지), 공식 스크랩, 보조 자료, 규칙 기반 보완. 키는 세트코드→3자리 카드번호→희귀도.",
+         "sets": merged}, ensure_ascii=False, separators=(",", ":")) + "\n",
+    "data/audits/rarity-map-audit.json": json.dumps(
+        {"dogamAddedCards": dogam_cards,
+         "printedAddedCards": printed_cards,
+         "ruleAssignedCards": ruled_cards,
+         "printedSourceConflicts": printed_conflicts,
+         "setsWithSecretCardsStillBlank": dict(secret_blank.most_common()),
+         "coverageKnownOverTotal": cover}, ensure_ascii=False, indent=2) + "\n",
+}
+if args.check:
+    stale = [name for name, content in outputs.items()
+             if not Path(name).exists() or Path(name).read_text(encoding="utf-8") != content]
+    if stale:
+        raise SystemExit("Rarity outputs out of sync: " + ", ".join(stale))
+else:
+    for name, content in outputs.items():
+        Path(name).write_text(content, encoding="utf-8")
 print(len(merged), sum(len(v) for v in merged.values()), dogam_cards, printed_cards, dict(secret_blank.most_common(12)))
