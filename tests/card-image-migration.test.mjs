@@ -238,10 +238,18 @@ test("browser routing is enabled after cutover and routes supported images to Pa
     image.setAttribute("src", url);
     assert.equal(image.attributes.get("src"), "/assets/card-image-unavailable.svg", url);
   }
+  const localBase = "https://dcb-card-images-local-2026.pages.dev";
+  for (const [source, target] of [
+    ["/assets/cards/M6_071.webp", "/assets/cards/M6_071.webp"],
+    ["./assets/packs/m6.webp", "/assets/packs/m6.webp"],
+    ["https://digital-card-binder.github.io/assets/cards/M6_071.webp?v=20261123", "/assets/cards/M6_071.webp?v=20261123"],
+  ]) {
+    assert.equal(router.resolve(source), localBase + target);
+    const image = new active.HTMLImageElement();
+    image.src = source;
+    assert.equal(image.src, localBase + target);
+  }
   for (const url of [
-    "/assets/cards/M6_071.webp",
-    "./assets/packs/m6.webp",
-    "https://digital-card-binder.github.io/assets/cards/test.webp",
     expected,
     "data:image/png;base64,AA==",
     "blob:https://digital-card-binder.github.io/test",
