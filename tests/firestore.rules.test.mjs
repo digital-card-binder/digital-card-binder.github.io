@@ -1463,12 +1463,13 @@ test("large catalog shards are private, additive and support safe nested card up
 
 
 test("stage 3: actual account shard API persists collection, cancellation, variants and independent dexes across fresh sessions", async () => {
-  const vm = await import("node:vm");
   const sdk = await import("firebase/firestore");
   const source = await readFile(new URL("../core/account/firebase-account.js", import.meta.url), "utf8");
-  const context = { window: {} };
-  vm.runInNewContext(source, context);
-  const account = context.window.DigitalCardBinder.firebaseAccount;
+  // Execute the local browser module in the SDK realm: Firestore rejects objects
+  // constructed in a different VM realm even when their fields are valid.
+  const window = {};
+  new Function("window", source)(window);
+  const account = window.DigitalCardBinder.firebaseAccount;
   const uid = "stage3-roundtrip";
   const email = "stage3-roundtrip@example.com";
   const db = userDb(uid, email);
