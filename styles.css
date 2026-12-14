@@ -2334,21 +2334,14 @@ img {
     font-size: .68rem;
   }
 
-  /* Anchor to the actual scrollable sheet, not an assumed viewport height.
-     Short sheets and sheets resized after card navigation must retain a clickable X. */
-  .card-dialog[open] > .dialog-close {
-    position: sticky;
-    top: 8px;
-    right: auto;
-    bottom: auto;
-    left: auto;
-    align-self: flex-end;
-    justify-self: end;
-    margin: 0 12px -44px auto;
-    width: 44px;
-    height: 44px;
-    z-index: 40;
-    pointer-events: auto;
+  .card-dialog .dialog-close {
+    position: fixed;
+    top: auto;
+    right: 12px;
+    bottom: calc(min(88dvh, 760px) - 54px);
+    width: 42px;
+    height: 42px;
+    z-index: 12;
   }
 
   .mobile-card-sheet-actions {
