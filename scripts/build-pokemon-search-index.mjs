@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const checkOnly = process.argv.includes("--check");
 const OUTPUT = path.join(root, "data/pokemon-search-index.json");
+const PROMO_SETS = new Set(["ADVP", "DPP", "BWP", "XYP", "SMP", "S-P", "S8A-P", "SV-P", "M-P"]);
 const OFFICIAL_IMAGE_BASE = "https://cards.image.pokemonkorea.co.kr";
 
 function clean(value) {
@@ -103,7 +104,18 @@ function buildMetadata(artistsPayload, trainerPayload) {
   return map;
 }
 
-function compactCard(card, group, metadata) {
+function raritySetKey(value) {
+  return clean(value).toLowerCase().replace(/\+/g, "plus").replace(/\s+/g, "");
+}
+
+function lookupRarity(cardCode, setRarities) {
+  const number = clean(cardCode).match(/_(\d+)\//) ||
+    clean(cardCode).match(/^(\d+)\//) ||
+    clean(cardCode).match(/_(\d+)$/);
+  return number ? clean(setRarities?.[number[1].padStart(3, "0")]) : "";
+}
+
+function compactCard(card, group, metadata, setRarities) {
   const entry = metadata.get(
     fingerprint(
       group?.code || group?.name,
@@ -112,7 +124,9 @@ function compactCard(card, group, metadata) {
   );
   const rarity =
     clean(card?.rarity) ||
-    (entry?.rarities?.size === 1 ? [...entry.rarities][0] : [...(entry?.rarities || [])].join("|"));
+    lookupRarity(card?.code, setRarities) ||
+    (PROMO_SETS.has(clean(group?.code).toUpperCase()) ? "PROMO" : "") ||
+    [...(entry?.rarities || [])].join("|");
   const illustrators = [...(entry?.illustrators || [])].sort().join("|");
   const trainers = [...(entry?.trainers || [])].sort().join("|");
 
@@ -135,12 +149,13 @@ function compactCard(card, group, metadata) {
 }
 
 async function generate() {
-  const [seriesRaw, legacyRaw, pokedexRaw, artistsRaw, trainerRaw] = await Promise.all([
+  const [seriesRaw, legacyRaw, pokedexRaw, artistsRaw, trainerRaw, rarityRaw] = await Promise.all([
     readFile(path.join(root, "data/series.json"), "utf8"),
     readFile(path.join(root, "data/series-legacy.json"), "utf8"),
     readFile(path.join(root, "data/pokedex.json"), "utf8"),
     readFile(path.join(root, "data/artists.json"), "utf8"),
     readFile(path.join(root, "data/trainer-pokemon.json"), "utf8"),
+    readFile(path.join(root, "data/rarity-map.json"), "utf8"),
   ]);
   const excludedManifest = JSON.parse(
     await readFile(path.join(root, "data/series-collection-exclusions.json"), "utf8"),
@@ -168,6 +183,9 @@ async function generate() {
     });
   const pokedex = JSON.parse(pokedexRaw);
   const metadata = buildMetadata(JSON.parse(artistsRaw), JSON.parse(trainerRaw));
+  const raritySets = new Map(
+    Object.entries(JSON.parse(rarityRaw).sets).map(([code, cards]) => [raritySetKey(code), cards]),
+  );
 
   return `${JSON.stringify({
     version: 2,
@@ -177,13 +195,16 @@ async function generate() {
       record.nameKo,
       record.nameEn || "",
     ]),
-    groups: groups.map((group) => [
-      group?.code || group?.name || "",
-      group?.title || "",
-      group?.displayName || "",
-      group?.era || "",
-      (group?.cards || []).map((card) => compactCard(card, group, metadata)),
-    ]),
+    groups: groups.map((group) => {
+      const setRarities = raritySets.get(raritySetKey(group?.code));
+      return [
+        group?.code || group?.name || "",
+        group?.title || "",
+        group?.displayName || "",
+        group?.era || "",
+        (group?.cards || []).map((card) => compactCard(card, group, metadata, setRarities)),
+      ];
+    }),
   })}\n`;
 }
 
