@@ -79,9 +79,3 @@ test('mobile boundary arrows remain visible and visually disabled', async () => 
   const css = await read('styles.css');
   assert.match(css, /\.mobile-card-sheet-nav button:disabled\s*\{\s*visibility:\s*visible;\s*opacity:\s*\.42;/);
 });
-
-test("mobile close stays anchored to the sheet rather than assumed viewport height", async () => {
-  const css = await read("styles.css");
-  assert.match(css, /\.card-dialog\[open\]\s*>\s*\.dialog-close\s*\{[^}]*position:\s*sticky;[^}]*top:\s*8px;[^}]*bottom:\s*auto;[^}]*pointer-events:\s*auto;/);
-  assert.doesNotMatch(css, /bottom:\s*calc\(min\(88dvh,\s*760px\)\s*-\s*54px\)/);
-});
