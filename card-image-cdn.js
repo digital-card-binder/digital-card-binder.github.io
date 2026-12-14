@@ -6,6 +6,7 @@
   const CONFIG = Object.freeze({
     // Cloudflare Pages archives were fully uploaded and verified before cutover.
     active: true,
+    localBase: "https://dcb-card-images-local-2026.pages.dev",
     modernBase: "https://dcb-card-images-modern-2026.pages.dev",
     legacyBase: "https://dcb-card-images-legacy-2026.pages.dev",
     previewParameter: "card-image-cdn-preview",
@@ -116,7 +117,7 @@
   function destinationFor(value) {
     const target = route(value);
     if (!target) return "";
-    if (LOCAL_IMAGES[target.relativePath]) return LOCAL_IMAGES[target.relativePath];
+    if (LOCAL_IMAGES[target.relativePath]) return ownedLocalImage(LOCAL_IMAGES[target.relativePath]);
     const base = String(CONFIG[`${target.project}Base`] || "").replace(/\/+$/, "");
     if (!base) return FALLBACK_IMAGE;
     const revision = REFRESHED_IMAGES[target.relativePath];
@@ -128,8 +129,19 @@
   ) === "1";
   const enabled = CONFIG.active || previewEnabled;
 
+  function ownedLocalImage(value) {
+    const source = String(value || "");
+    try {
+      const site = window.location.href || "https://digital-card-binder.github.io/";
+      const url = new URL(source, site);
+      if (![new URL(site).origin, "https://digital-card-binder.github.io"].includes(url.origin)) return source;
+      if (!/^\/assets\/(?:cards|packs)\/.+\.(?:webp|png|jpe?g|gif|avif|svg)$/i.test(url.pathname)) return source;
+      return CONFIG.localBase + url.pathname + url.search;
+    } catch { return source; }
+  }
+
   function resolve(value) {
-    const source = repairSource(value);
+    const source = ownedLocalImage(repairSource(value));
     // Only locally owned image destinations are allowed at runtime.
     // Keep inline/local assets (including user-generated previews) working.
     if (!source) return "";
@@ -142,6 +154,7 @@
       const ownedOrigins = new Set([
         new URL(site).origin,
         "https://digital-card-binder.github.io",
+        new URL(CONFIG.localBase).origin,
         new URL(CONFIG.modernBase).origin,
         new URL(CONFIG.legacyBase).origin,
       ]);
@@ -228,7 +241,7 @@
   }
 
   window.DigitalCardBinderImageCdn = Object.freeze({
-    version: "2026-12-15.1",
+    version: "2026-12-15.2",
     repairSource,
     enabled,
     resolve,
