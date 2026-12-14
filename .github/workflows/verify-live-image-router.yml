@@ -1,0 +1,50 @@
+name: Verify published image router
+on:
+  push:
+    branches: [qa/live-image-verification-20261215]
+    paths:
+      - '.github/workflows/verify-live-image-router.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  published:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare published site, script bytes and page reference against main
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const base = 'https://digital-card-binder.github.io/';
+          const expected = JSON.parse(fs.readFileSync('site-version.json', 'utf8'));
+          const routerHash = expected.assets['card-image-cdn.js'];
+          async function get(path) {
+            const response = await fetch(new URL(path, base), {
+              redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(20000)
+            });
+            if (!response.ok) throw Error(path + ': HTTP ' + response.status);
+            return response;
+          }
+          const published = await (await get('site-version.json?verify=' + Date.now())).json();
+          console.log(JSON.stringify({expectedVersion:expected.version,publishedVersion:published.version,expectedRouter:routerHash,publishedRouter:published.assets['card-image-cdn.js']}));
+          if (published.version !== expected.version || published.assets['card-image-cdn.js'] !== routerHash)
+            throw Error('Published site version differs from checked-out main');
+          const response = await get('card-image-cdn.js?v=' + routerHash);
+          if (!/javascript|ecmascript/i.test(response.headers.get('content-type') || ''))
+            throw Error('Unexpected JavaScript content type');
+          const body = Buffer.from(await response.arrayBuffer());
+          const hash = createHash('sha1').update(Buffer.from('blob ' + body.length + String.fromCharCode(0))).update(body).digest('hex').slice(0,12);
+          if (hash !== routerHash) throw Error('Published router hash mismatch: ' + hash);
+          const html = await (await get('series.html?verify=' + Date.now())).text();
+          if (!html.includes('card-image-cdn.js?v=' + routerHash))
+            throw Error('Published series page references a stale router');
+          console.log(JSON.stringify({publishedVersion:published.version,routerHash:hash,verified:true}));
+          NODE
