@@ -896,3 +896,27 @@ test("promo dex is an independent catalog built from the series promo cards", as
   assert.equal(registry.COLLECTIONS.promo.href, "./promo.html");
   assert.equal(registry.COLLECTIONS.promo.documentId, "pokemonCollectionsDex");
 });
+
+
+test("stage 3: shared collection document namespaces stay independent after ownership changes", async () => {
+  const ids = ["pokemon", "trainerPokemon", "fossil", "promo"];
+  const catalogs = await Promise.all(ids.map(id => registry.loadCatalog(id)));
+  const keys = catalogs.map(catalog => catalog.items[0].key);
+  assert.equal(new Set(keys).size, ids.length);
+  const source = { baseMode: "empty", overrides: {} };
+  for (let i = 0; i < ids.length; i++) {
+    source.overrides[keys[i]] = { owned: true };
+    for (let j = 0; j < ids.length; j++) {
+      const current = await registry.ownershipFor(ids[j], source);
+      assert.equal(current.ownedKeys.includes(keys[j]), j <= i, ids[j]);
+      for (let k = 0; k < ids.length; k++) {
+        if (k !== j) assert.equal(current.ownedKeys.includes(keys[k]), false, ids[j] + " mixed with " + ids[k]);
+      }
+    }
+  }
+  source.overrides[keys[1]] = { owned: false };
+  for (let i = 0; i < ids.length; i++) {
+    const current = await registry.ownershipFor(ids[i], source);
+    assert.equal(current.ownedKeys.includes(keys[i]), i !== 1, ids[i]);
+  }
+});

@@ -1460,3 +1460,53 @@ test("large catalog shards are private, additive and support safe nested card up
   await assertFails(setDoc(doc(alice, "users", ALICE_UID, "collections", "seriesDex", "overrideShards", "sff"), { schemaVersion: 1, overrides: {}, updatedAt: serverTimestamp() }));
   await assertFails(setDoc(reference, { schemaVersion: 1, overrides: [true, false], updatedAt: serverTimestamp() }));
 });
+
+
+test("stage 3: actual account shard API persists collection, cancellation, variants and independent dexes across fresh sessions", async () => {
+  const sdk = await import("firebase/firestore");
+  const source = await readFile(new URL("../core/account/firebase-account.js", import.meta.url), "utf8");
+  // Execute the local browser module in the SDK realm: Firestore rejects objects
+  // constructed in a different VM realm even when their fields are valid.
+  const window = {};
+  new Function("window", source)(window);
+  const account = window.DigitalCardBinder.firebaseAccount;
+  const uid = "stage3-roundtrip";
+  const email = "stage3-roundtrip@example.com";
+  const db = userDb(uid, email);
+  const root = (database, id) => doc(database, "users", uid, "collections", id);
+  const key = "M6a::m6a_R/RGB::165";
+  const neighbor = "M6a::m6a_001::1";
+  const legacyKey = "legacy-untouched";
+  const first = "2026-12-15T00:00:00.000Z";
+  const second = "2026-12-15T00:00:01.000Z";
+  const third = "2026-12-15T00:00:02.000Z";
+  for (const id of ["seriesDex", "arDex"]) {
+    await assertSucceeds(setDoc(root(db, id), {
+      baseMode: "empty", email, overrides: {
+        [legacyKey]: { owned: true, updatedAt: first },
+        [key]: { owned: false, updatedAt: first }
+      }
+    }));
+  }
+  await Promise.all([
+    account.writeOverrideEntry(sdk, root(db, "seriesDex"), key, { owned: true, printVariants: ["normal"], updatedAt: second }),
+    account.writeOverrideEntry(sdk, root(db, "seriesDex"), neighbor, { owned: true, updatedAt: second })
+  ]);
+  const freshDb = userDb(uid, email);
+  const saved = (await account.readCollectionSnapshot(sdk, root(freshDb, "seriesDex"), { preferServer: true })).data();
+  const independent = (await account.readCollectionSnapshot(sdk, root(freshDb, "arDex"), { preferServer: true })).data();
+  assert.equal(saved.overrides[key].owned, true);
+  assert.deepEqual(Array.from(saved.overrides[key].printVariants), ["normal"]);
+  assert.equal(saved.overrides[neighbor].owned, true);
+  assert.equal(saved.overrides[legacyKey].owned, true);
+  assert.equal(independent.overrides[key].owned, false);
+  await account.writeOverrideEntry(sdk, root(freshDb, "seriesDex"), key, { owned: false, printVariants: [], updatedAt: third });
+  const restored = (await account.readCollectionSnapshot(sdk, root(userDb(uid, email), "seriesDex"), { preferServer: true })).data();
+  assert.equal(restored.overrides[key].owned, false);
+  assert.equal(restored.overrides[neighbor].owned, true);
+  assert.equal(restored.overrides[legacyKey].owned, true);
+  const untouched = (await getDoc(root(db, "seriesDex"))).data();
+  assert.equal(untouched.overrides[key].updatedAt, first);
+  await assertFails(account.writeOverrideEntry(sdk, root(bob, "seriesDex"), key, { owned: true, updatedAt: third }));
+  await assertFails(account.readCollectionSnapshot(sdk, root(guest, "seriesDex")));
+});
