@@ -2410,7 +2410,9 @@ img {
   }
 
   .mobile-card-sheet-nav button:disabled {
-    visibility: hidden;
+    visibility: visible;
+    opacity: .42;
+    cursor: not-allowed;
   }
 
   .card-dialog.is-sheet-swipe-left .dialog-card-image img {
