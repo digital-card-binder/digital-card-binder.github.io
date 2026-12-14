@@ -98,7 +98,15 @@ for (const [url,grid,dialog,trigger] of pages) {
     if (await image.count()) {
       await expect.poll(()=>image.evaluate(el=>el.complete && el.naturalWidth>0),{timeout:20000}).toBe(true);
     }
-    await d.locator('.dialog-close').first().click();
+    const close = d.locator('.dialog-close').first();
+    await expect(close).toBeVisible();
+    await expect(close).toBeInViewport({ratio:0.75});
+    if (info.project.name === 'mobile') {
+      // Real touch hit testing: never bypass an obscured close control.
+      await close.tap({timeout:15000});
+    } else {
+      await close.click({timeout:15000});
+    }
     await expect(d).not.toBeVisible();
     expect(errors,'uncaught page errors').toEqual([]);
   });
