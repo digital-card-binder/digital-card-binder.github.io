@@ -130,8 +130,25 @@
 
   function resolve(value) {
     const source = repairSource(value);
-    if (!enabled) return source;
-    return destinationFor(source) || source;
+    // Only locally owned image destinations are allowed at runtime.
+    // Keep inline/local assets (including user-generated previews) working.
+    if (!source) return "";
+    const destination = destinationFor(source);
+    if (destination) return destination;
+    if (/^(?:data:image\/|blob:)/i.test(source)) return source;
+    try {
+      const site = window.location.href || "https://digital-card-binder.github.io/";
+      const url = new URL(source, site);
+      const ownedOrigins = new Set([
+        new URL(site).origin,
+        "https://digital-card-binder.github.io",
+        new URL(CONFIG.modernBase).origin,
+        new URL(CONFIG.legacyBase).origin,
+      ]);
+      if (/^https?:$/.test(url.protocol) && ownedOrigins.has(url.origin) &&
+          !url.username && !url.password) return source;
+    } catch { /* Invalid URLs must never reach the network. */ }
+    return FALLBACK_IMAGE;
   }
 
   const sourceDescriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
@@ -179,7 +196,7 @@
     if (destination && previousAttempts < RETRY_DELAYS_MS.length) {
       const attempt = previousAttempts + 1;
       retryAttempts.set(image, attempt);
-      const retryUrl = new URL(destination);
+      const retryUrl = new URL(destination, window.location.href || "https://digital-card-binder.github.io/");
       retryUrl.searchParams.set("dcb_image_retry", `${Date.now()}-${attempt}`);
       const timer = window.setTimeout(() => {
         retryTimers.delete(image);
@@ -211,7 +228,7 @@
   }
 
   window.DigitalCardBinderImageCdn = Object.freeze({
-    version: "2026-10-18.2",
+    version: "2026-12-15.1",
     repairSource,
     enabled,
     resolve,
