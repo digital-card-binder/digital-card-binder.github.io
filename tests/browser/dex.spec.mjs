@@ -54,11 +54,15 @@ for (const [url,grid,dialog,trigger] of pages) {
     await expect(prev).toBeVisible();
     await expect(next).toBeVisible();
     // Visibility includes actual placement in the viewport, not merely display:block.
+    await expect(prev).toBeInViewport({ratio:0.5});
+    await expect(prev).toBeDisabled();
     await expect(next).toBeInViewport({ratio:0.5});
     await expect(next).toBeEnabled();
     const signature = () => d.evaluate(el => {
       const image = el.querySelector('.dialog-card-image img, .art-theme-dialog-image img, img');
-      return [el.querySelector('h2')?.textContent, el.querySelector('.number-badge')?.textContent, image?.getAttribute('src')].join('|');
+      // Pack covers are CSS sprites, not img elements; their explicit code identifies the pack.
+      const packCode = el.querySelector('#pack-dialog-code')?.textContent;
+      return [el.querySelector('h2')?.textContent, packCode || el.querySelector('.number-badge')?.textContent, image?.getAttribute('src')].join('|');
     });
     const original = await signature();
     await next.click();
@@ -100,7 +104,7 @@ for (const [url,grid,dialog,trigger] of pages) {
   });
 }
 test('home and public entry pages respond',async ({page})=>{
-  for(const path of ['index.html','community.html','custom.html','binder-studio.html','card-radar.html']){
+  for(const path of ['index.html','collectors.html','custom.html','studio.html','card-radar.html']){
     const res=await page.goto(path,{waitUntil:'domcontentloaded'});
     expect(res?.ok(),path).toBeTruthy();
     await expect(page.locator('main').first()).toBeVisible();
