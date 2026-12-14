@@ -1,0 +1,112 @@
+// Anonymous, read-only browser QA. No real account, ownership writes or test fixtures.
+import { test, expect } from '@playwright/test';
+
+const pages = [
+  ['series.html?group=M6a&focus=cards','catalog-grid','catalog-dialog','pokemon-card-button'],
+  ['pokemon-collections.html?group='+encodeURIComponent('피카츄'),'catalog-grid','catalog-dialog','pokemon-card-button'],
+  ['ar.html','catalog-grid','catalog-dialog','pokemon-card-button'],
+  ['national.html','card-grid','card-dialog','pokemon-card-button'],
+  ['fossil.html','fossil-card-grid','fossil-dialog','fossil-card-button'],
+  ['trainer-pokemon.html','tp-card-grid','tp-dialog','pokemon-card-button'],
+  ['pokemon-search.html?q='+encodeURIComponent('피카츄'),'pokemon-search-grid','pokemon-search-dialog','pokemon-card-button'],
+  ['artists.html','artist-card-grid','artist-dialog','artist-card-button'],
+  ['art-themes.html','art-theme-card-grid','art-theme-dialog','art-theme-card-open'],
+  ['people.html','people-grid','people-dialog','pokemon-card-button'],
+  ['world.html','world-binder-content','world-card-dialog','world-card-open'],
+  ['packs.html','pack-groups','pack-dialog','pack-card-detail'],
+];
+
+test.beforeEach(async ({page}) => {
+  // Block cross-origin writes and analytics; no credentials or storage state.
+  await page.route('**/*', async route => {
+    const req = route.request();
+    if (!['GET','HEAD','OPTIONS'].includes(req.method())) return route.abort();
+    return route.continue();
+  });
+});
+
+for (const [url,grid,dialog,trigger] of pages) {
+  test(url+' card navigation', async ({page},info) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const response = await page.goto(url,{waitUntil:'domcontentloaded'});
+    expect(response?.ok()).toBeTruthy();
+    const buttons = page.locator('#'+grid+' article .'+trigger+':visible');
+    await expect(buttons.first()).toBeVisible({timeout:45000});
+    // If default group has one item, choose a populated group where available.
+    if (await buttons.count() < 2) {
+      const select = page.locator('#'+grid).locator('xpath=ancestor::main').locator('select:visible').first();
+      if (await select.count()) {
+        const values = await select.locator('option:not([disabled])').evaluateAll(opts=>opts.map(o=>o.value).filter(Boolean));
+        for (const value of values.slice(0,8)) {
+          await select.selectOption(value);
+          await expect(buttons.first()).toBeVisible();
+          if (await buttons.count() >= 2) break;
+        }
+      }
+    }
+    expect(await buttons.count(),'at least two rendered cards required').toBeGreaterThanOrEqual(2);
+    await buttons.first().click();
+    const d = page.locator('#'+dialog);
+    await expect(d).toBeVisible();
+    const prev = d.locator('[data-detail-prev]:visible, [data-sheet-prev]:visible').first();
+    const next = d.locator('[data-detail-next]:visible, [data-sheet-next]:visible').first();
+    await expect(prev).toBeVisible();
+    await expect(next).toBeVisible();
+    // Visibility includes actual placement in the viewport, not merely display:block.
+    await expect(prev).toBeInViewport({ratio:0.5});
+    await expect(prev).toBeDisabled();
+    await expect(next).toBeInViewport({ratio:0.5});
+    await expect(next).toBeEnabled();
+    const signature = () => d.evaluate(el => {
+      const image = el.querySelector('.dialog-card-image img, .art-theme-dialog-image img, img');
+      // Pack covers are CSS sprites, not img elements; their explicit code identifies the pack.
+      const packCode = el.querySelector('#pack-dialog-code')?.textContent;
+      return [el.querySelector('h2')?.textContent, packCode || el.querySelector('.number-badge')?.textContent, image?.getAttribute('src')].join('|');
+    });
+    const original = await signature();
+    await next.click();
+    await expect(d).toBeVisible();
+    await expect.poll(signature).not.toBe(original);
+    await expect(prev).toBeEnabled();
+    await expect(prev).toBeInViewport({ratio:0.5});
+    await prev.click();
+    await expect.poll(signature).toBe(original);
+    if (info.project.name === 'desktop') {
+      await page.keyboard.press('ArrowRight');
+      await expect.poll(signature).not.toBe(original);
+      await page.keyboard.press('ArrowLeft');
+      await expect.poll(signature).toBe(original);
+    } else {
+      // Chromium touch input (not synthetic click or dispatchEvent).
+      const image = d.locator('.dialog-card-image, .art-theme-dialog-image').first();
+      await image.scrollIntoViewIfNeeded();
+      const b = await image.boundingBox();
+      expect(b).not.toBeNull();
+      const viewport = page.viewportSize();
+      const left = Math.max(8,b.x+8), right = Math.min(viewport.width-8,b.x+b.width-8);
+      const y = Math.max(8,Math.min(viewport.height-8,b.y+b.height/2));
+      expect(right-left).toBeGreaterThan(75);
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:right,y}]});
+      for(let i=1;i<=5;i++) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:right-(right-left)*i/5,y}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await expect.poll(signature).not.toBe(original);
+      await cdp.detach();
+    }
+    const image = d.locator('.dialog-card-image img, .art-theme-dialog-image img').first();
+    if (await image.count()) {
+      await expect.poll(()=>image.evaluate(el=>el.complete && el.naturalWidth>0),{timeout:20000}).toBe(true);
+    }
+    await d.locator('.dialog-close').first().click();
+    await expect(d).not.toBeVisible();
+    expect(errors,'uncaught page errors').toEqual([]);
+  });
+}
+test('home and public entry pages respond',async ({page})=>{
+  for(const path of ['index.html','collectors.html','custom.html','studio.html','card-radar.html']){
+    const res=await page.goto(path,{waitUntil:'domcontentloaded'});
+    expect(res?.ok(),path).toBeTruthy();
+    await expect(page.locator('main').first()).toBeVisible();
+  }
+});

@@ -2344,6 +2344,24 @@ img {
     z-index: 12;
   }
 
+  /* These sheets can be shorter than the maximum height. Anchor the close
+     control to their actual scroll container; leave other dex layouts intact. */
+  body[data-catalog="pokemon"] #catalog-dialog[open] > .dialog-close,
+  #pack-dialog[open] > .dialog-close {
+    position: sticky;
+    top: 8px;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    align-self: flex-end;
+    justify-self: end;
+    margin: 0 12px -44px auto;
+    width: 44px;
+    height: 44px;
+    z-index: 40;
+    pointer-events: auto;
+  }
+
   .mobile-card-sheet-actions {
     position: sticky;
     bottom: 0;
@@ -2410,7 +2428,9 @@ img {
   }
 
   .mobile-card-sheet-nav button:disabled {
-    visibility: hidden;
+    visibility: visible;
+    opacity: .42;
+    cursor: not-allowed;
   }
 
   .card-dialog.is-sheet-swipe-left .dialog-card-image img {

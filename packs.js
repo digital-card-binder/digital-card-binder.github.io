@@ -821,6 +821,28 @@ function updatePackDialog(pack) {
   $("pack-dialog-ownership").textContent = pack.owned ? "보유 중" : "아직 미수집";
 }
 
+// Navigate in rendered pack order without closing and reopening the mobile sheet.
+const packForDetailButton = new WeakMap();
+function visiblePackDetails() {
+  return Array.from($("pack-groups").querySelectorAll(".pack-card-detail"))
+    .filter(button => button.getClientRects().length && !button.closest("[hidden]"))
+    .map(button => packForDetailButton.get(button)).filter(Boolean);
+}
+window.DetailCardNavigationAdapters = window.DetailCardNavigationAdapters || {};
+window.DetailCardNavigationAdapters["#pack-dialog"] = {
+  state() {
+    const items = visiblePackDetails();
+    return { index: items.indexOf(activePack), total: items.length };
+  },
+  step(direction) {
+    const items = visiblePackDetails();
+    const index = items.indexOf(activePack);
+    if (index < 0 || !items[index + direction]) return;
+    activePack = items[index + direction];
+    updatePackDialog(activePack);
+  }
+};
+
 function openPackDialog(pack) {
   const dialog = $("pack-dialog");
   activePack = pack;
@@ -846,6 +868,7 @@ function createCard(pack) {
   const detailButton = document.createElement("button");
   detailButton.type = "button";
   detailButton.className = "pack-card-detail";
+  packForDetailButton.set(detailButton, pack);
   detailButton.setAttribute("aria-label", `${pack.name} 상세 보기`);
 
   const art = document.createElement("div");
