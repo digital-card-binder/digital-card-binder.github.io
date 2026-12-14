@@ -74,3 +74,8 @@ test("series and AR navigation share one position source with the common helper"
     assert.match(js, /window\.DetailCardNavigation\?\.sync\("#catalog-dialog"\)/, `${file}: bar refreshed after a sheet move`);
   }
 });
+
+test('mobile boundary arrows remain visible and visually disabled', async () => {
+  const css = await read('styles.css');
+  assert.match(css, /\.mobile-card-sheet-nav button:disabled\s*\{\s*visibility:\s*visible;\s*opacity:\s*\.42;/);
+});
