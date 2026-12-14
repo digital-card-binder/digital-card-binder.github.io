@@ -64,7 +64,7 @@ test("series dialog prioritizes verified print forms without creating extra card
 test("search index remains one record per canonical series card", async () => {
   const searchBuilder = await read("scripts/build-pokemon-search-index.mjs");
 
-  assert.match(searchBuilder, /\(group\?\.cards \|\| \[\]\)\.map\(\(card\) => compactCard\(card, group, metadata\)\)/);
+  assert.match(searchBuilder, /\(group\?\.cards \|\| \[\]\)\.map\(\(card\) => compactCard\(card, group, metadata, setRarities\)\)/);
   assert.doesNotMatch(searchBuilder, /printVariants/);
 });
 
