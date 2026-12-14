@@ -52,6 +52,14 @@ jobs:
       - name: Prepare generated site state for pull request verification
         if: github.event_name == 'pull_request'
         run: npm run theme-audit:sync && npm run related-dex:sync && npm run search-index:sync && npm run catalog-metrics:sync && npm run shell:sync && npm run versions:sync
+      - name: Preview rarity regeneration (read-only checkout)
+        if: github.event_name == 'pull_request'
+        run: |
+          npm run rarity:sync
+          npm run rarity:check
+          git diff --stat -- data/rarity-map.json data/audits/rarity-map-audit.json
+          python3 -c 'import json,subprocess; p="data/rarity-map.json"; old=json.loads(subprocess.check_output(["git","show","HEAD:"+p]))["sets"]; new=json.load(open(p))["sets"]; changes=[(s,n,old.get(s,{}).get(n),v) for s,cs in new.items() for n,v in cs.items() if old.get(s,{}).get(n)!=v]; removed=[(s,n,v) for s,cs in old.items() for n,v in cs.items() if n not in new.get(s,{})]; print("RARITY_CHANGE_REPORT",json.dumps({"changed":changes,"removed":removed},ensure_ascii=False))'
+          git restore -- data/rarity-map.json data/audits/rarity-map-audit.json
       - name: Run verification suite
         run: npm test
       - name: Read-only card data and image source quality reports
