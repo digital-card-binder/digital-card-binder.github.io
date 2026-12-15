@@ -26,6 +26,10 @@
 
   // Same set/card numbers already present in the existing series catalog.
   const SOURCE_IMAGE_REPAIRS = Object.freeze({
+    // National #0250: same verified 112/SM-P representative and archive
+    // reuse target as scripts/card-image-source-repairs.json.
+    "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3%2B/SM3plus_112.png": "https://static.tcgexchange.kr/74a65106315ae07bedea6003a06fcfc0.png",
+    "https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM3%2B/SM3plus_112.webp": "https://static.tcgexchange.kr/74a65106315ae07bedea6003a06fcfc0.png",
     "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_003.jpg": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_GV_003.jpg",
     "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_017.jpg": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_GV_017.jpg",
     "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_012.jpg": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_TS_012.jpg",

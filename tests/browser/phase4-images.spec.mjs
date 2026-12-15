@@ -123,3 +123,15 @@ test('AR stays read-only through simultaneous Auth and partial image outage',asy
   expect(leaks).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('national 250 uses the verified Korean SM-P 112 asset for old and direct paths',async({page})=>{
+  const r=await harness(page,ok);
+  const paths=await page.evaluate(()=>[
+    'https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3%2B/SM3plus_112.png?w=512',
+    'https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM3%2B/SM3plus_112.webp'
+  ].map(s=>window.DigitalCardBinderImageCdn.resolve(s)));
+  const expected='https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/7476608cc5df0a35.webp';
+  expect(paths).toEqual([expected,expected]);
+  expect(r.external).toEqual([]);
+  expect(r.errors).toEqual([]);
+});
