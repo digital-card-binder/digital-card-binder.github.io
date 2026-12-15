@@ -203,3 +203,8 @@ body[data-catalog="ar"] .ar-card .collection-complete-button {
 body[data-catalog="ar"] .ar-card.has-completion-action .card-body {
   padding-bottom: 12px;
 }
+
+/* Reserve space for the first results while loading, never for empty searches. */
+body[data-catalog="ar"] #catalog-grid[aria-busy="true"] {
+  min-height: 100vh;
+}

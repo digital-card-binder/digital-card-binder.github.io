@@ -209,7 +209,7 @@ function rarityRepresentative(record) {
       setCode: pick.s || "",
       cardName: pick.n || "",
       cardCode: pick.c || "",
-      imageUrl: pick.i,
+      imageUrl: window.DigitalCardBinderImageCdn?.reviewedSource?.(pick.c, pick.i) || pick.i,
     };
   }
   if (!row && !ownedHere) return { ownedHere: false, count: 0, none: true, key: null };
@@ -798,7 +798,8 @@ function renderPickSection(record) {
   elements.pickReset.hidden = !view?.picked;
 }
 
-function pickedImage(source, base) {
+function pickedImage(source, base, code) {
+  source = window.DigitalCardBinderImageCdn?.reviewedSource?.(code, source) || source;
   const value = String(source || "");
   return value.startsWith("@/") ? `${base || ""}${value.slice(1)}` : value;
 }
@@ -858,18 +859,18 @@ async function openPickPanel() {
       const thumb = document.createElement("img");
       thumb.loading = "lazy";
       thumb.alt = name;
-      thumb.src = pickedImage(image, data.imageBase);
+      thumb.src = pickedImage(image, data.imageBase, code);
       const caption = document.createElement("span");
       caption.textContent = `${rarityLabel(rarity)} · ${setTitle}`;
       button.append(thumb, caption);
       button.addEventListener("click", () => {
         const savable = state.rarity !== "all" || nationalAccount().canPick;
         if (!savable) {
-          elements.dialogImage.src = pickedImage(image, data.imageBase);
+          elements.dialogImage.src = pickedImage(image, data.imageBase, code);
           for (const item of elements.pickGrid.children) item.classList.toggle("is-current", item === button);
           return;
         }
-        savePick(record, { c: code, i: pickedImage(image, data.imageBase), n: name, r: rarity, s: setTitle });
+        savePick(record, { c: code, i: pickedImage(image, data.imageBase, code), n: name, r: rarity, s: setTitle });
       });
       fragment.append(button);
     }

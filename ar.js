@@ -828,6 +828,7 @@ function render() {
     if (end < shown.length) window.requestAnimationFrame(() => appendBatch(end));
   }
   if (shown.length > firstBatch) window.requestAnimationFrame(() => appendBatch(firstBatch));
+  grid.removeAttribute("aria-busy");
   setText("result-count", shown.length);
 
   const empty = $("catalog-empty");
@@ -919,6 +920,7 @@ function bindUi() {
 }
 
 function showFatalError(error) {
+  $("catalog-grid")?.removeAttribute("aria-busy");
   console.error("AR 초기화 실패", error);
   const errorBox = $("catalog-error");
   if (!errorBox) return;
@@ -965,6 +967,8 @@ async function applyAccountState() {
 async function init() {
   try {
     // 1) 카드 데이터는 일반 fetch만 사용한다. 보충 데이터 실패 시 기본 목록으로라도 연다.
+    installViewTabs();
+    applyViewMode();
     const dexRequest = fetchJson(NATIONAL_DEX_URL, false);
     const [baseData, supplementData] = await Promise.all([
       fetchJson(DATA_URL, true),
@@ -976,8 +980,6 @@ async function init() {
 
     // 2) 목록/필터를 먼저 만든다. 이후 부가 기능이 실패해도 빈 화면이 되지 않는다.
     buildSelect();
-    installViewTabs();
-    applyViewMode();
     refreshCounts();
     bindUi();
 

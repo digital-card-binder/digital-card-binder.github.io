@@ -9,11 +9,14 @@ try {
   const ctx=await browser.newContext({...devices[profile==='desktop'?'Desktop Chrome':'Pixel 7'],serviceWorkers:'block'});
   const page=await ctx.newPage();
   const errors=[];
+  page.on('console',m=>{if(m.text().startsWith('shift'))console.log(profile,m.text())});
   page.on('pageerror',e=>errors.push(e.message));
   const cdp=await ctx.newCDPSession(page);
   await cdp.send('Network.enable');
   if(profile==='slow')await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:90000});
   const transfers=new Map();
+  const catalogRequests=[];
+  page.on('request',req=>{if(/\/data\/(ar|ar-supplement|pokedex)\.json/.test(req.url()))catalogRequests.push(req.url())});
   cdp.on('Network.responseReceived',e=>{if(e.type==='Image')transfers.set(e.requestId,{url:e.response.url,bytes:0})});
   cdp.on('Network.loadingFinished',e=>{if(transfers.has(e.requestId))transfers.get(e.requestId).bytes=e.encodedDataLength});
   await page.route('**/*',route=>{
@@ -26,7 +29,7 @@ try {
   await page.addInitScript(()=>{
     window.measurements={lcp:0,cls:0,first:0};
     new PerformanceObserver(list=>{for(const e of list.getEntries())measurements.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});
-    new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)measurements.cls+=e.value}).observe({type:'layout-shift',buffered:true});
+    new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput){measurements.cls+=e.value;if(e.value>0.02)console.log('shift',e.startTime,e.value,e.sources.map(s=>s.node?.className).join(','))}}).observe({type:'layout-shift',buffered:true});
     document.addEventListener('load',e=>{
       if(!e.target.matches?.('#catalog-grid .card-image')||!e.target.naturalWidth||measurements.first)return;
       requestAnimationFrame(()=>requestAnimationFrame(()=>{measurements.first ||= performance.now()}));
@@ -60,6 +63,7 @@ try {
     data.scrollFrame=frames.reduce((a,b)=>a+b,0)/frames.length;
     return data;
   });
+  console.log('CATALOG',profile,catalogRequests,await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>/\/data\/(ar|ar-supplement|pokedex)\.json/.test(e.name)).map(e=>[e.name,e.startTime,e.responseEnd,e.transferSize])));
   const images=[...transfers.values()].filter(e=>e.url.includes('dcb-card-images-'));
   assert.deepEqual(errors,[]);
   const item={profile,run,...metrics,requests:images.length,duplicates:images.length-new Set(images.map(e=>e.url)).size,bytes:images.reduce((n,e)=>n+e.bytes,0)};
