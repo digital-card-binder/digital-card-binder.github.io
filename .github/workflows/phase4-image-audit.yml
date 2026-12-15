@@ -1,0 +1,40 @@
+name: Public image inventory and decode
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/phase4-inventory.mjs'
+      - 'scripts/phase4-decode.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'qa/phase4-image-inventory-20261215'
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python -m pip install --quiet 'Pillow==12.3.0' requests
+      - run: node scripts/build-card-image-manifest.mjs && node scripts/phase4-inventory.mjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'pull_request'
+        with:
+          path: tmp/phase4/checked.jsonl
+          key: phase4-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: phase4-${{ github.run_id }}-
+      - run: python scripts/phase4-decode.py
+      - uses: actions/cache/save@v4
+        if: failure() && github.event_name == 'pull_request'
+        with:
+          path: tmp/phase4/checked.jsonl
+          key: phase4-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: image-inventory
+          path: tmp/phase4/
+          retention-days: 14
