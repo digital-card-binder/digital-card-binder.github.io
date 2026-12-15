@@ -65,6 +65,7 @@
   }
 
   const collectionCards = (group) => reviewedCards(group).flatMap((card) => variantsOf(card, group));
+  const reviewedImage = (card) => repairedImage(window.DigitalCardBinderImageCdn?.reviewedSource?.(card.code, card.image) || card.image);
   const repairedImage = (source) => window.DigitalCardBinderImageCdn?.resolve?.(source) || window.DigitalCardBinderImageCdn?.repairSource?.(source) || source || "";
 
   function requestedTheme() {
@@ -160,7 +161,7 @@
     activeCard = card;
     const group = currentGroup();
     const dialog = el("art-theme-dialog");
-    el("art-theme-dialog-image").src = repairedImage(card.image);
+    el("art-theme-dialog-image").src = reviewedImage(card);
     el("art-theme-dialog-image").alt = card.name || "카드 이미지";
     el("art-theme-dialog-image").classList.toggle("is-missing", !card.owned);
     el("art-theme-dialog-number").textContent = card.cardNumber || card.code || "";
@@ -296,7 +297,7 @@
       article.classList.toggle("is-owned", anyOwned);
       article.classList.toggle("is-missing", !anyOwned);
       article.classList.toggle("eevee-variant-card", isVariantGroup(group));
-      const image = repairedImage(card.image);
+      const image = reviewedImage(card);
       article.innerHTML = `
         <div class="art-theme-card-image"><img alt="" loading="lazy" decoding="async" /></div>
         <div class="art-theme-card-body">

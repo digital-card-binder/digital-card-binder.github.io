@@ -179,7 +179,9 @@ test('known mismatches keep distinct wishlist identities without requesting the 
     });
   },sources);
   const notice='/assets/card-image-unavailable.svg';
-  for(const row of result.slice(0,3))expect(row.slice(0,4)).toEqual([notice,notice,true,notice]);
+  const dragonite='/assets/verified-cards/sm6a_062.avif';
+  expect(result[0].slice(0,4)).toEqual([dragonite,dragonite,true,dragonite]);
+  for(const row of result.slice(1,3))expect(row.slice(0,4)).toEqual([notice,notice,true,notice]);
   const fire='https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/XY/XYD/XYD_020.webp';
   expect(await page.evaluate(src=>window.DigitalCardBinderImageCdn.resolve(src,'/artists.html'),sources[3]))
     .toBe('https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/XY/XYD/XYD_019.webp');
@@ -201,5 +203,28 @@ test('repaired XYD artwork retries the Fire scan without changing its wishlist i
   await expect.poll(()=>decoded(page)).toBe(true);
   expect(seen).toEqual(Array(2).fill('/data/wmimages/XY/XYD/XYD_020.webp'));
   expect(await page.locator('img').evaluate(img=>window.DigitalCardBinderImageCdn.canonicalSource(img))).toBe(old);
+  expect(r.errors).toEqual([]);
+});
+
+test('Classic artwork matches the series override in theme and national slots', async ({page})=>{
+  const r=await harness(page,ok);
+  const check=await page.evaluate(async ()=>{
+    const {sets}=await (await fetch('/data/series-image-overrides.json')).json();
+    const placeholder='/assets/cards/classic-korean-original-pending.svg';
+    const {reviewedSource,resolve}=window.DigitalCardBinderImageCdn;
+    const keys=[];
+    for(const group of ['clf','clk','cll']){
+      for(const [code,path] of Object.entries(sets[group])){
+        if(!path.startsWith('/assets/verified-cards/'))continue;
+        const key=code.split('/')[0];
+        if(reviewedSource(key.toUpperCase(),placeholder)!==path ||
+           reviewedSource(code,placeholder)!==path || !path.endsWith('/'+key+'.avif'))throw Error(code);
+        keys.push(key);
+      }
+    }
+    return [keys.length,reviewedSource('CLF_020',placeholder),reviewedSource('CLF_004','own.webp'),
+      resolve('https://cards.image.pokemonkorea.co.kr/data/wmimages/S/S-P/S-P_115.png')];
+  });
+  expect(check).toEqual([31,'/assets/cards/classic-korean-original-pending.svg','own.webp','/assets/verified-cards/sp_115.avif']);
   expect(r.errors).toEqual([]);
 });

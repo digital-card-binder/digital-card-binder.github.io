@@ -18,11 +18,14 @@ const cached=new Map(), bases={};
 function add(src,file,key,card={},set=''){
   if(typeof src==="string"&&src.startsWith("@/")&&bases[file])src=bases[file]+src.slice(1);
   if(!src||typeof src!=='string'||src.length>2048||!/\.(webp|png|jpe?g|gif|avif|svg)(?:[?#]|$)/i.test(src))return;
-  if(!/^(https?:\/\/|(?:\.?\/)?assets\/(?:(?:cards|packs)\/|card-image-unavailable\.svg$))/i.test(src))return;
+  if(!/^(https?:\/\/|(?:\.?\/)?assets\/(?:(?:cards|packs|verified-cards)\/|card-image-unavailable\.svg$))/i.test(src))return;
   if(key.toString().endsWith('/sourceImage') || src.includes('/assets/brand/')){
     sources.push({file,key,src});return;
   }
   const page=/^data\/artists(?:-lite)?\.json$/.test(file)?'/artists.html':'/';
+  if (/^data\/(art-themes(-lite)?|national-cards)\.json$/.test(file)) {
+    src=router.reviewedSource(Array.isArray(card)?card[2]:card.code,src);
+  }
   const keyForPage=page+':'+src;
   if(!cached.has(keyForPage))cached.set(keyForPage,new URL(router.resolve(src,page),origin));
   const u=cached.get(keyForPage);
@@ -55,7 +58,7 @@ for(const file of tracked){
       }
     }
   }else if(/^(?:core\/.*|[^/]+)\.(?:js|html|css)$/.test(file)){
-    if(file!=='card-image-cdn.js')for(const m of read(file).matchAll(/["'(\x60]((?:\.?\/)?assets\/(?:cards|packs)\/[^"'\x60(){}$\s]+|https:\/\/[^'"\x60(){}$\s]+\.(?:png|webp|jpe?g|avif)(?:\?[^'"\x60()\s]*)?)["')\x60]/gi))
+    if(file!=='card-image-cdn.js')for(const m of read(file).matchAll(/["'(\x60]((?:\.?\/)?assets\/(?:cards|packs|verified-cards)\/[^"'\x60(){}$\s]+|https:\/\/[^'"\x60(){}$\s]+\.(?:png|webp|jpe?g|avif)(?:\?[^'"\x60()\s]*)?)["')\x60]/gi))
       add(m[1],file,m.index);
   }
 }
@@ -101,7 +104,7 @@ for(const a of manifest.assets){
 }
 save('archive-aliases.json',redirected);
 save('metadata-only.json',sources);
-const local=tracked.filter(f=>/^assets\/(?:cards|packs)\/.*\.(?:webp|png|jpe?g|gif|avif|svg)$/i.test(f));
+const local=tracked.filter(f=>/^assets\/(?:cards|packs|verified-cards)\/.*\.(?:webp|png|jpe?g|gif|avif|svg)$/i.test(f));
 for(const f of local){
   targets.add(new URL(router.resolve('/'+f),origin).href);
   if(f.startsWith('assets/packs/'))targets.add(new URL(f,origin).href);

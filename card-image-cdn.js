@@ -148,14 +148,31 @@
   // Keep each archive identity for wishlist matching. Retire an entry only
   // after verifying the Korean replacement against the printed set and number.
   const pendingArtwork = new Set([
-    "SM/SM6A/SM6A_062",    // Dragonite GX shows Water Energy
     "XY/XY8/XY8_BLUE_004", // Simisage shows Chespin
     "XY/XY8/XY8_BLUE_016", // Panpour shows Simipour
   ].map(path => CONFIG.legacyBase + "/data/wmimages/" + path + ".webp"));
 
+  // Classic slots share one placeholder, so the slot code is essential.
+  const verifiedClassic = new Set([
+    "clf_004", "clf_005", "clf_007", "clf_008", "clf_009", "clf_011", "clf_012", "clf_013", "clf_014", "clf_016", "clf_018", "clf_023",
+    "clk_004", "clk_005", "clk_008", "clk_009", "clk_011", "clk_012", "clk_016", "clk_017", "clk_018", "clk_023", "clk_030",
+    "cll_004", "cll_005", "cll_006", "cll_012", "cll_015", "cll_016", "cll_017", "cll_024",
+  ]);
+  function reviewedSource(code, source) {
+    if (!/\/classic-korean-original-pending\.svg$/.test(source)) return source;
+    const key = String(code || "").toLowerCase().replace(/\/032$/, "");
+    return verifiedClassic.has(key) ? "/assets/verified-cards/" + key + ".avif" : source;
+  }
+
   function displaySource(url, page = window.location.pathname) {
+    if (url && url.split(/[?#]/, 1)[0] === CONFIG.modernBase + "/data/wmimages/S/S-P/S-P_115.webp") {
+      return "/assets/verified-cards/sp_115.avif";
+    }
     if (!url || !url.startsWith(CONFIG.legacyBase + "/")) return url;
     const path = url.split(/[?#]/, 1)[0];
+    if (path === CONFIG.legacyBase + "/data/wmimages/SM/SM6A/SM6A_062.webp") {
+      return "/assets/verified-cards/sm6a_062.avif";
+    }
     if (pendingArtwork.has(path)) return FALLBACK_IMAGE;
     // XYD energy cards have no printed collector number. The legacy index
     // assigns Fire to 019, but the Korean Fire scan is archived as 020.
@@ -225,7 +242,7 @@
       return FALLBACK_IMAGE;
     }
     if (enabled && destination && destination !== FALLBACK_IMAGE &&
-        (destination !== original || archiveOrigins.some(base => destination.startsWith(base + "/")))) {
+        (destination !== original || destination.startsWith("/assets/verified-cards/") || archiveOrigins.some(base => destination.startsWith(base + "/")))) {
       originalSources.set(image, original);
       archiveSources.set(image, identity);
       fallbackAttempts.delete(image);
@@ -286,9 +303,10 @@
   }
 
   window.DigitalCardBinderImageCdn = Object.freeze({
-    version: "2026-12-15.4",
+    version: "2026-12-15.5",
     canonicalSource: image => archiveSources.get(image) || "",
     repairSource,
+    reviewedSource,
     enabled,
     resolve,
     destinationFor,
