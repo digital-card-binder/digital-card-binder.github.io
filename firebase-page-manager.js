@@ -381,7 +381,7 @@
       const app = appModule.getApps().length
         ? appModule.getApp()
         : appModule.initializeApp(CONFIG.config);
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
       const db = firestoreModule.getFirestore(app);
 
       try {
@@ -452,7 +452,7 @@
     provider.setCustomParameters({ prompt: "select_account" });
 
     try {
-      await authModule.signInWithPopup(auth, provider);
+      await authModule.signInWithPopup(auth, provider, authModule.browserPopupRedirectResolver);
       window.location.reload();
     } catch (error) {
       if (login) {

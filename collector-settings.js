@@ -1265,7 +1265,7 @@
     if (!firebase) return;
     const provider = new firebase.authModule.GoogleAuthProvider();
     try {
-      await firebase.authModule.signInWithPopup(firebase.auth, provider);
+      await firebase.authModule.signInWithPopup(firebase.auth, provider, firebase.authModule.browserPopupRedirectResolver);
       window.location.reload();
     } catch (error) {
       if (error.code === "auth/popup-closed-by-user") return;
@@ -1314,7 +1314,7 @@
       const app = appModule.getApps().length
         ? appModule.getApp()
         : appModule.initializeApp(CONFIG.config);
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
       try {
         await authModule.setPersistence(auth, authModule.browserLocalPersistence);
       } catch (error) {

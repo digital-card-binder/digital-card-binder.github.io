@@ -121,7 +121,7 @@
       const app = appModule.getApps().length
         ? appModule.getApp()
         : appModule.initializeApp(config.config);
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
 
       authModule.onAuthStateChanged(auth, (user) => update(user), (error) => {
         console.warn("공통 계정 인증 상태 확인 실패", error);
@@ -131,7 +131,7 @@
       login?.addEventListener("click", async () => {
         try {
           const provider = new authModule.GoogleAuthProvider();
-          await authModule.signInWithPopup(auth, provider);
+          await authModule.signInWithPopup(auth, provider, authModule.browserPopupRedirectResolver);
         } catch (error) {
           console.warn("Google 로그인 실패", error);
           update(auth.currentUser, error);

@@ -128,7 +128,7 @@
       ]);
       const config = window.POKEMON_DEX_FIREBASE.config;
       const app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp(config);
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
       firebase = { auth, db: firestoreModule.getFirestore(app), firestoreModule };
       await new Promise((resolve) => {
         let first = true;
@@ -325,7 +325,7 @@
       await ready();
       if (!firebase) return;
       const authModule = await import(`https://www.gstatic.com/firebasejs/${SDK_VERSION}/firebase-auth.js`);
-      await authModule.signInWithPopup(firebase.auth, new authModule.GoogleAuthProvider());
+      await authModule.signInWithPopup(firebase.auth, new authModule.GoogleAuthProvider(), authModule.browserPopupRedirectResolver);
     },
   });
 })();

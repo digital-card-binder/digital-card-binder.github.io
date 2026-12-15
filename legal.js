@@ -207,7 +207,7 @@
       const app = appModule.getApps().length
         ? appModule.getApp()
         : appModule.initializeApp(config);
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
       const user = await firstAuthUser(auth, authModule);
       updateUniversalPanel(panel, user, true);
 
@@ -215,7 +215,7 @@
         const provider = new authModule.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: "select_account" });
         try {
-          await authModule.signInWithPopup(auth, provider);
+          await authModule.signInWithPopup(auth, provider, authModule.browserPopupRedirectResolver);
           window.location.reload();
         } catch (error) {
           if (error.code !== "auth/popup-closed-by-user") {

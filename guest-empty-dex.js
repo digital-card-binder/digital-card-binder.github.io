@@ -44,7 +44,7 @@
         }
       }
 
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
       const user = await new Promise((resolve) => {
         let unsubscribe = () => {};
         unsubscribe = authModule.onAuthStateChanged(auth, (nextUser) => {

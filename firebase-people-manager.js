@@ -238,14 +238,14 @@
       const app = appModule.getApps().length
         ? appModule.getApp()
         : appModule.initializeApp(CONFIG.config);
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
       const db = firestoreModule.getFirestore(app);
       auth.useDeviceLanguage();
       await authModule.setPersistence(auth, authModule.browserLocalPersistence);
 
       firebase = { auth, db, authModule, firestoreModule };
       try {
-        await authModule.getRedirectResult(auth);
+        await authModule.getRedirectResult(auth, authModule.browserPopupRedirectResolver);
       } catch (error) {
         console.warn("Google 로그인 리디렉션 결과를 확인하지 못했습니다.", error);
       }
@@ -354,7 +354,7 @@
     const provider = new firebase.authModule.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     try {
-      await firebase.authModule.signInWithPopup(firebase.auth, provider);
+      await firebase.authModule.signInWithPopup(firebase.auth, provider, firebase.authModule.browserPopupRedirectResolver);
       window.location.reload();
     } catch (error) {
       if (error.code === "auth/popup-closed-by-user") return;

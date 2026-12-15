@@ -914,6 +914,7 @@ async function applyAccountState() {
 
   try {
     await account.ready;
+    const previousOwned = allCards.map((card) => card.owned);
     if (AR_VIEW === "national") {
       const scopedGroups = scopedNationalGroups(groups);
       account.applyGroups(scopedGroups);
@@ -930,7 +931,9 @@ async function applyAccountState() {
     }
     accountApplied = true;
     refreshCounts();
-    render();
+    // Account keys are read from the same card objects by the click handlers.
+    // Keep the grid (including any in-progress tap) when nothing visible changed.
+    if (allCards.some((card, index) => card.owned !== previousOwned[index])) render();
   } catch (error) {
     accountApplied = false;
     console.warn(
@@ -943,6 +946,7 @@ async function applyAccountState() {
 async function init() {
   try {
     // 1) 카드 데이터는 일반 fetch만 사용한다. 보충 데이터 실패 시 기본 목록으로라도 연다.
+    const dexRequest = fetchJson(NATIONAL_DEX_URL, false);
     const [baseData, supplementData] = await Promise.all([
       fetchJson(DATA_URL, true),
       fetchJson(SUPPLEMENT_URL, false),
@@ -956,21 +960,24 @@ async function init() {
     installViewTabs();
     applyViewMode();
     refreshCounts();
-    render();
     bindUi();
 
-    // 3) 전국도감 정렬은 독립적으로 적용한다. 실패해도 시리즈 발매 순 목록은 유지한다.
-    const dexData = await fetchJson(NATIONAL_DEX_URL, false);
+    // Avoid building the entire grid twice when the parallel index is ready.
+    // A slow or unavailable index must not block the release-order fallback.
+    const fallback = window.setTimeout(render, 500);
+    const dexData = await dexRequest;
+    window.clearTimeout(fallback);
     if (dexData?.records) {
       try {
         applyNationalDex(dexData.records);
         refreshCounts();
-        render();
       } catch (error) {
         console.warn("AR 전국도감 정렬 적용에 실패했습니다.", error);
         nationalCards = [...allCards];
       }
     }
+
+    if (!renderedCards.length || (dexData?.records && (selectedCode === "national" || query))) render();
 
     // 4) 마지막에 기존 Firestore 보유상태를 덮어씌운다. 실패해도 목록 자체는 유지한다.
     await applyAccountState();
@@ -979,7 +986,6 @@ async function init() {
     quickCollectMode = readQuickCollectPreference() && quickCollectCanEdit();
     document.body.classList.toggle("is-quick-collect", quickCollectMode);
     renderQuickCollectControl();
-    render();
   } catch (error) {
     showFatalError(error);
   }
