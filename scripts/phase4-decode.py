@@ -54,7 +54,9 @@ def check(url):
             if parts.path.endswith('.svg'):
                 # Only render the exact, checked-in inert notice, never arbitrary SVG.
                 if (row['mime'] != 'image/svg+xml' or
-                        row['sha256'] != 'e0aff0dea58e960f50e8c79be8f633f350c78979dc6d89761e2d0b2c8ca14c52'):
+                        row['sha256'] not in {
+                        'e0aff0dea58e960f50e8c79be8f633f350c78979dc6d89761e2d0b2c8ca14c52',
+                        '8a0b016d9b8ec157b296d4e323d0d4f0879b8a5f117b41a4484b3ab73a520e43'}):
                     return dict(row,error='unexpected-svg')
                 import cairosvg
                 png = cairosvg.svg2png(bytestring=b)

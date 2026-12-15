@@ -18,7 +18,7 @@ const cached=new Map(), bases={};
 function add(src,file,key,card={},set=''){
   if(typeof src==="string"&&src.startsWith("@/")&&bases[file])src=bases[file]+src.slice(1);
   if(!src||typeof src!=='string'||src.length>2048||!/\.(webp|png|jpe?g|gif|avif|svg)(?:[?#]|$)/i.test(src))return;
-  if(!/^(https?:\/\/|(?:\.?\/)?assets\/(?:cards|packs)\/)/i.test(src))return;
+  if(!/^(https?:\/\/|(?:\.?\/)?assets\/(?:(?:cards|packs)\/|card-image-unavailable\.svg$))/i.test(src))return;
   if(key.toString().endsWith('/sourceImage') || src.includes('/assets/brand/')){
     sources.push({file,key,src});return;
   }
@@ -26,7 +26,7 @@ function add(src,file,key,card={},set=''){
   const u=cached.get(src);
   const record={file,key,set,code:card.code||card.id||'',number:card.number||'',name:card.name||card.nameKo||'',src,url:u.href};
   if(u.pathname.endsWith('card-image-unavailable.svg')){
-    blocked.push(record);return;
+    if(new URL(src,origin).href!==u.href)blocked.push(record);
   }
   rows.push(record);targets.add(u.href);raw.add(src);files[file]=(files[file]||0)+1;
 }

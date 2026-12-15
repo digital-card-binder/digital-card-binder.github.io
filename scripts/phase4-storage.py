@@ -33,7 +33,7 @@ groups = [v for v in duplicate.values() if len(v)>1]
 samepixels = defaultdict(list)
 for c in live:
     entry = checked.get(c[-1],{})
-    if entry.get('ok'):
+    if entry.get('ok') and not entry.get('placeholder'):
         samepixels[entry['sha256']].append(c)
 names = [v for v in samepixels.values() if len({x[2] for x in v})>1]
 save('same-bytes-different-names.json',names)
@@ -44,8 +44,9 @@ def stats(urls):
     return dict(total=len(urls),ok=sum(bool(checked.get(u,{}).get('ok')) for u in urls),
                 unchecked=len(urls-checked.keys()))
 summary = dict(allTargets=stats(targets),references=stats(used),series=stats({x[-1] for x in live}),
+               placeholderCards=[c for c in live if checked.get(c[-1],{}).get('placeholder')],
                repeatedHashGroups=len(groups),sameBytesDifferentNames=len(names),revisionConflicts=len(conflicts),
                cache=Counter(r['cache'] for r in paths.values()),over512KiB=sum(r['size']>512*1024 for r in paths.values()),
                hosts={host:dict(paths=len(a),bytes=sum(a),max=max(a),mean=round(sum(a)/len(a))) for host,a in projects.items()})
 save('storage.json',summary)
-print('STORAGE',json.dumps(summary))
+print('STORAGE',json.dumps(dict(summary,placeholderCards=len(summary['placeholderCards']))))
