@@ -1,27 +1,27 @@
 {
- "tcgdexRef": "110917524aefd6eee70d40e008e73bf629c227ff",
+ "tcgdexRef": "210c45841b238fb4423f2ab827e53751df8b27a4",
  "artistCount": 307,
- "cardCount": 19148,
+ "cardCount": 19149,
  "addedCount": 1,
  "added": {
-  "Mana Ibe": [
+  "Studio Bora Inc.": [
    {
-    "set": "SM11b",
-    "cardNumber": "066/049 SR",
-    "name": "N의 각오",
-    "tcgdexPath": "SM/SM11b/066.ts",
+    "set": "M5",
+    "cardNumber": "104/081 SR",
+    "name": "에너지 갈아 달기",
+    "tcgdexPath": "M/M5/103.ts",
     "visualDistance": null,
-    "nameMatch": "N의각오"
+    "nameMatch": "에너지갈아달기"
    }
   ]
  },
- "heldCount": 1266,
+ "heldCount": 1259,
  "heldByReason": {
-  "image-unavailable": 819,
+  "image-unavailable": 807,
   "name-mismatch": 222,
-  "no-visual-match": 61,
+  "no-visual-match": 76,
   "no-korean-catalog-row": 138,
-  "name-ambiguous": 25,
+  "name-ambiguous": 15,
   "unknown-species": 1
  },
  "held": [
@@ -403,6 +403,11 @@
   },
   {
    "artist": "5ban Graphics",
+   "tcgdexPath": "SM/SM9b/052.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "5ban Graphics",
    "tcgdexPath": "SM/SM8/093.ts",
    "reason": "no-visual-match"
   },
@@ -619,11 +624,6 @@
     428
    ],
    "catalogNames": []
-  },
-  {
-   "artist": "Akira Komayama",
-   "tcgdexPath": "M/M4/111.ts",
-   "reason": "no-visual-match"
   },
   {
    "artist": "Akira Komayama",
@@ -900,11 +900,6 @@
   },
   {
    "artist": "Ayaka Yoshida",
-   "tcgdexPath": "M/M5/104.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Ayaka Yoshida",
    "tcgdexPath": "SV/SV-P/014.ts",
    "reason": "image-unavailable"
   },
@@ -1105,6 +1100,11 @@
   },
   {
    "artist": "Eske Yoshinob",
+   "tcgdexPath": "SM/SM11/093.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Eske Yoshinob",
    "tcgdexPath": "SM/SM3p/003.ts",
    "reason": "no-korean-catalog-row"
   },
@@ -1210,15 +1210,6 @@
   },
   {
    "artist": "Hideki Ishikawa",
-   "tcgdexPath": "M/M2a/171.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    175,
-    247
-   ]
-  },
-  {
-   "artist": "Hideki Ishikawa",
    "tcgdexPath": "M/M1L/061.ts",
    "reason": "image-unavailable"
   },
@@ -1231,15 +1222,6 @@
    "artist": "Hideki Ishikawa",
    "tcgdexPath": "SV/SVD/130.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "Hideki Ishikawa",
-   "tcgdexPath": "SV/SV1a/095.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    66,
-    92
-   ]
   },
   {
    "artist": "Hideki Ishikawa",
@@ -1303,6 +1285,11 @@
     115,
     124
    ]
+  },
+  {
+   "artist": "Hideki Ishikawa",
+   "tcgdexPath": "SM/SM9/095.ts",
+   "reason": "no-visual-match"
   },
   {
    "artist": "Hitoshi Ariga",
@@ -1385,6 +1372,11 @@
    "artist": "Hitoshi Ariga",
    "tcgdexPath": "S/SCD/144.ts",
    "reason": "image-unavailable"
+  },
+  {
+   "artist": "Hitoshi Ariga",
+   "tcgdexPath": "SM/SM11a/064.ts",
+   "reason": "no-visual-match"
   },
   {
    "artist": "Hitoshi Ariga",
@@ -2766,6 +2758,11 @@
   },
   {
    "artist": "Oswaldo KATO",
+   "tcgdexPath": "SV/SV3/140.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Oswaldo KATO",
    "tcgdexPath": "S/S-P/178.ts",
    "reason": "image-unavailable"
   },
@@ -2894,6 +2891,31 @@
    "artist": "Ryo Ueda",
    "tcgdexPath": "S/SJ/021.ts",
    "reason": "image-unavailable"
+  },
+  {
+   "artist": "Ryo Ueda",
+   "tcgdexPath": "SM/SM12/092.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Ryo Ueda",
+   "tcgdexPath": "SM/SM10a/052.ts",
+   "reason": "image-unavailable"
+  },
+  {
+   "artist": "Ryo Ueda",
+   "tcgdexPath": "SM/SM10b/051.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Ryo Ueda",
+   "tcgdexPath": "SM/SM9b/051.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Ryo Ueda",
+   "tcgdexPath": "SM/SM9b/053.ts",
+   "reason": "no-visual-match"
   },
   {
    "artist": "Ryo Ueda",
@@ -3458,20 +3480,6 @@
   },
   {
    "artist": "Sanosuke Sakuma",
-   "tcgdexPath": "SM/SM9/084.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    85,
-    107
-   ]
-  },
-  {
-   "artist": "Sanosuke Sakuma",
-   "tcgdexPath": "SM/SM6/108.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Sanosuke Sakuma",
    "tcgdexPath": "SM/SM3p/004.ts",
    "reason": "no-korean-catalog-row"
   },
@@ -3705,11 +3713,6 @@
    "artist": "Souichirou Gunjima",
    "tcgdexPath": "M/M-P/141.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "Souichirou Gunjima",
-   "tcgdexPath": "M/M4/109.ts",
-   "reason": "no-visual-match"
   },
   {
    "artist": "Souichirou Gunjima",
@@ -4078,6 +4081,11 @@
    "reason": "image-unavailable"
   },
   {
+   "artist": "You Iribi",
+   "tcgdexPath": "SM/SM10a/054.ts",
+   "reason": "image-unavailable"
+  },
+  {
    "artist": "Yuka Morii",
    "tcgdexPath": "M/M6a/102.ts",
    "reason": "image-unavailable"
@@ -4382,6 +4390,15 @@
   },
   {
    "artist": "GIDORA",
+   "tcgdexPath": "M/M4/108.ts",
+   "reason": "name-ambiguous",
+   "candidates": [
+    108,
+    118
+   ]
+  },
+  {
+   "artist": "GIDORA",
    "tcgdexPath": "M/M2/076.ts",
    "reason": "image-unavailable"
   },
@@ -4444,15 +4461,6 @@
    "artist": "GIDORA",
    "tcgdexPath": "SV/SVD/137.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "GIDORA",
-   "tcgdexPath": "SV/SV8a/169.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    174,
-    230
-   ]
   },
   {
    "artist": "GIDORA",
@@ -4547,11 +4555,6 @@
   {
    "artist": "AYUMI ODASHIMA",
    "tcgdexPath": "M/M2a/187.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "AYUMI ODASHIMA",
-   "tcgdexPath": "M/M2a/222.ts",
    "reason": "image-unavailable"
   },
   {
@@ -4881,17 +4884,28 @@
   },
   {
    "artist": "Yoshinobu Saito",
+   "tcgdexPath": "SM/SM12/093.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Yoshinobu Saito",
+   "tcgdexPath": "SM/SM10/092.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Yoshinobu Saito",
+   "tcgdexPath": "SM/SM10/093.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Yoshinobu Saito",
    "tcgdexPath": "SM/SM10a/045.ts",
    "reason": "image-unavailable"
   },
   {
    "artist": "Yoshinobu Saito",
-   "tcgdexPath": "SM/SM10a/047.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    47,
-    69
-   ]
+   "tcgdexPath": "SM/SM9a/053.ts",
+   "reason": "no-visual-match"
   },
   {
    "artist": "Taira Akitsu",
@@ -5018,15 +5032,6 @@
    "artist": "sadaji",
    "tcgdexPath": "S/SI/382.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "sadaji",
-   "tcgdexPath": "SM/SM10a/046.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    45,
-    67
-   ]
   },
   {
    "artist": "saino misaki",
@@ -5300,6 +5305,11 @@
   {
    "artist": "aky CG Works",
    "tcgdexPath": "S/SCD/151.ts",
+   "reason": "image-unavailable"
+  },
+  {
+   "artist": "aky CG Works",
+   "tcgdexPath": "SM/SM10a/053.ts",
    "reason": "image-unavailable"
   },
   {
@@ -5641,11 +5651,6 @@
     149
    ],
    "catalogNames": []
-  },
-  {
-   "artist": "OKUBO",
-   "tcgdexPath": "M/M2a/249.ts",
-   "reason": "image-unavailable"
   },
   {
    "artist": "OKUBO",
@@ -6089,16 +6094,6 @@
   },
   {
    "artist": "Toyste Beach",
-   "tcgdexPath": "M/M3/101.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Toyste Beach",
-   "tcgdexPath": "M/M3/102.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Toyste Beach",
    "tcgdexPath": "M/M2/074.ts",
    "reason": "image-unavailable"
   },
@@ -6119,24 +6114,6 @@
   },
   {
    "artist": "Toyste Beach",
-   "tcgdexPath": "M/M2a/146.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    146,
-    214
-   ]
-  },
-  {
-   "artist": "Toyste Beach",
-   "tcgdexPath": "M/M2a/149.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    154,
-    216
-   ]
-  },
-  {
-   "artist": "Toyste Beach",
    "tcgdexPath": "M/M2a/154.ts",
    "reason": "image-unavailable"
   },
@@ -6147,36 +6124,12 @@
   },
   {
    "artist": "Toyste Beach",
-   "tcgdexPath": "M/M2a/161.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    165,
-    218
-   ]
-  },
-  {
-   "artist": "Toyste Beach",
    "tcgdexPath": "M/M2a/164.ts",
    "reason": "image-unavailable"
   },
   {
    "artist": "Toyste Beach",
    "tcgdexPath": "M/M2a/166.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Toyste Beach",
-   "tcgdexPath": "M/M2a/214.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Toyste Beach",
-   "tcgdexPath": "M/M2a/215.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Toyste Beach",
-   "tcgdexPath": "M/M2a/218.ts",
    "reason": "image-unavailable"
   },
   {
@@ -6197,11 +6150,6 @@
   {
    "artist": "Toyste Beach",
    "tcgdexPath": "M/M1L/082.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Toyste Beach",
-   "tcgdexPath": "M/M1L/083.ts",
    "reason": "image-unavailable"
   },
   {
@@ -6399,6 +6347,41 @@
   },
   {
    "artist": "Toyste Beach",
+   "tcgdexPath": "SM/SM11/091.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Toyste Beach",
+   "tcgdexPath": "SM/SM11a/061.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Toyste Beach",
+   "tcgdexPath": "SM/SM11a/062.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Toyste Beach",
+   "tcgdexPath": "SM/SM10a/051.ts",
+   "reason": "image-unavailable"
+  },
+  {
+   "artist": "Toyste Beach",
+   "tcgdexPath": "SM/SM9/092.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Toyste Beach",
+   "tcgdexPath": "SM/SM9/093.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Toyste Beach",
+   "tcgdexPath": "SM/SM9a/054.ts",
+   "reason": "no-visual-match"
+  },
+  {
+   "artist": "Toyste Beach",
    "tcgdexPath": "SM/SM7b/045.ts",
    "reason": "no-visual-match"
   },
@@ -6431,15 +6414,6 @@
    "artist": "Toyste Beach",
    "tcgdexPath": "SM/SM3p/066.ts",
    "reason": "no-korean-catalog-row"
-  },
-  {
-   "artist": "Toyste Beach",
-   "tcgdexPath": "SM/SM2K/048.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    48,
-    60
-   ]
   },
   {
    "artist": "Toyste Beach",
@@ -6528,26 +6502,6 @@
   },
   {
    "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/M5/103.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/M4/104.ts",
-   "reason": "no-visual-match"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/M4/106.ts",
-   "reason": "no-visual-match"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/M4/107.ts",
-   "reason": "no-visual-match"
-  },
-  {
-   "artist": "Studio Bora Inc.",
    "tcgdexPath": "M/M3/070.ts",
    "reason": "image-unavailable"
   },
@@ -6563,11 +6517,6 @@
   },
   {
    "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/M2/102.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
    "tcgdexPath": "M/M2/104.ts",
    "reason": "image-unavailable"
   },
@@ -6578,17 +6527,7 @@
   },
   {
    "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/M2a/216.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
    "tcgdexPath": "M/M1L/057.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Studio Bora Inc.",
-   "tcgdexPath": "M/M1L/084.ts",
    "reason": "image-unavailable"
   },
   {
@@ -6755,6 +6694,11 @@
    "artist": "Studio Bora Inc.",
    "tcgdexPath": "S/SJ/022.ts",
    "reason": "image-unavailable"
+  },
+  {
+   "artist": "Studio Bora Inc.",
+   "tcgdexPath": "SM/SM11/092.ts",
+   "reason": "no-visual-match"
   },
   {
    "artist": "Natsumi Yoshida",
@@ -7005,20 +6949,6 @@
   },
   {
    "artist": "inose yukie",
-   "tcgdexPath": "M/M2a/160.ts",
-   "reason": "name-ambiguous",
-   "candidates": [
-    149,
-    215
-   ]
-  },
-  {
-   "artist": "inose yukie",
-   "tcgdexPath": "M/M2a/217.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "inose yukie",
    "tcgdexPath": "SV/SV-P/109.ts",
    "reason": "image-unavailable"
   },
@@ -7079,11 +7009,6 @@
   },
   {
    "artist": "Yusuke Ohmura",
-   "tcgdexPath": "SM/SM6/109.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Yusuke Ohmura",
    "tcgdexPath": "BW/BW8a/048.ts",
    "reason": "no-korean-catalog-row"
   },
@@ -7136,11 +7061,6 @@
    "artist": "take",
    "tcgdexPath": "S/SI/409.ts",
    "reason": "image-unavailable"
-  },
-  {
-   "artist": "MARINA Chikazawa",
-   "tcgdexPath": "M/M4/113.ts",
-   "reason": "no-visual-match"
   },
   {
    "artist": "MARINA Chikazawa",
@@ -7425,6 +7345,11 @@
    "artist": "Fuzichoco",
    "tcgdexPath": "S/S-P/147.ts",
    "reason": "image-unavailable"
+  },
+  {
+   "artist": "Mana Ibe",
+   "tcgdexPath": "SM/SM10b/052.ts",
+   "reason": "no-visual-match"
   },
   {
    "artist": "Mana Ibe",
@@ -8018,7 +7943,7 @@
   "REOspikee",
   "Yusuke Kozaki"
  ],
- "conflictCount": 439,
+ "conflictCount": 429,
  "conflicts": [
   {
    "artist": "5ban Graphics",
@@ -8055,17 +7980,6 @@
   },
   {
    "artist": "5ban Graphics",
-   "set": "SM9b",
-   "cardNumber": "051/054",
-   "card": "비스트링",
-   "alsoCreditedTo": [
-    "Ryo Ueda"
-   ],
-   "tcgdexPath": "SM/SM9b/052.ts",
-   "visualDistance": null
-  },
-  {
-   "artist": "5ban Graphics",
    "set": "SM4A",
    "cardNumber": "048/050",
    "card": "잠식된 벌판",
@@ -8085,6 +7999,17 @@
    ],
    "tcgdexPath": "M/M4/078.ts",
    "visualDistance": 4.87
+  },
+  {
+   "artist": "Akira Komayama",
+   "set": "M4",
+   "cardNumber": "109/083 SR",
+   "card": "마티에르",
+   "alsoCreditedTo": [
+    "Souichirou Gunjima"
+   ],
+   "tcgdexPath": "M/M4/111.ts",
+   "visualDistance": null
   },
   {
    "artist": "Akira Komayama",
@@ -8385,6 +8310,17 @@
   },
   {
    "artist": "Hideki Ishikawa",
+   "set": "M2a",
+   "cardNumber": "175/193",
+   "card": "서퍼",
+   "alsoCreditedTo": [
+    "Atsushi Furusawa"
+   ],
+   "tcgdexPath": "M/M2a/171.ts",
+   "visualDistance": null
+  },
+  {
+   "artist": "Hideki Ishikawa",
    "set": "SVAM",
    "cardNumber": "023/023",
    "card": "저지맨",
@@ -8470,6 +8406,17 @@
    ],
    "tcgdexPath": "SV/SV4K/086.ts",
    "visualDistance": 2.69
+  },
+  {
+   "artist": "Hideki Ishikawa",
+   "set": "SV1a",
+   "cardNumber": "066/073 R",
+   "card": "보스의 지령",
+   "alsoCreditedTo": [
+    "NC Empire"
+   ],
+   "tcgdexPath": "SV/SV1a/095.ts",
+   "visualDistance": null
   },
   {
    "artist": "Hideki Ishikawa",
@@ -8847,50 +8794,6 @@
   },
   {
    "artist": "Kagemaru Himeno",
-   "set": "SM8b",
-   "cardNumber": "155/150 SR",
-   "card": "르마탱",
-   "alsoCreditedTo": [
-    "Megumi Mizutani"
-   ],
-   "tcgdexPath": "SM/SM8b/157.ts",
-   "visualDistance": 6.1
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "set": "SM8b",
-   "cardNumber": "156/150 SR",
-   "card": "라쥬르네",
-   "alsoCreditedTo": [
-    "Megumi Mizutani"
-   ],
-   "tcgdexPath": "SM/SM8b/158.ts",
-   "visualDistance": 3.76
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "set": "SM8b",
-   "cardNumber": "157/150 SR",
-   "card": "르수아르",
-   "alsoCreditedTo": [
-    "Megumi Mizutani"
-   ],
-   "tcgdexPath": "SM/SM8b/159.ts",
-   "visualDistance": 7.31
-  },
-  {
-   "artist": "Kagemaru Himeno",
-   "set": "SM8b",
-   "cardNumber": "158/150 SR",
-   "card": "라뉴이",
-   "alsoCreditedTo": [
-    "Megumi Mizutani"
-   ],
-   "tcgdexPath": "SM/SM8b/160.ts",
-   "visualDistance": 8.33
-  },
-  {
-   "artist": "Kagemaru Himeno",
    "set": "SM6b",
    "cardNumber": "062/066",
    "card": "규토리장인",
@@ -8943,17 +8846,6 @@
    ],
    "tcgdexPath": "S/S12a/235.ts",
    "visualDistance": 4.22
-  },
-  {
-   "artist": "kawayoo",
-   "set": "SM9",
-   "cardNumber": "101/095 SR",
-   "card": "피카츄&제크로무 GX",
-   "alsoCreditedTo": [
-    "5ban Graphics"
-   ],
-   "tcgdexPath": "SM/SM9/101.ts",
-   "visualDistance": null
   },
   {
    "artist": "Ken Sugimori",
@@ -9814,17 +9706,6 @@
    "visualDistance": 2.85
   },
   {
-   "artist": "Midori Harada",
-   "set": "SM9",
-   "cardNumber": "103/095 SR",
-   "card": "팬텀&따라큐 GX",
-   "alsoCreditedTo": [
-    "5ban Graphics"
-   ],
-   "tcgdexPath": "SM/SM9/103.ts",
-   "visualDistance": null
-  },
-  {
    "artist": "Mitsuhiro Arita",
    "set": "S12a",
    "cardNumber": "246/172",
@@ -10111,17 +9992,6 @@
    "visualDistance": 3.59
   },
   {
-   "artist": "OOYAMA",
-   "set": "SM9",
-   "cardNumber": "099/095 SR",
-   "card": "잉어킹&고래왕 GX",
-   "alsoCreditedTo": [
-    "5ban Graphics"
-   ],
-   "tcgdexPath": "SM/SM9/099.ts",
-   "visualDistance": null
-  },
-  {
    "artist": "Oswaldo KATO",
    "set": "S12a",
    "cardNumber": "241/172",
@@ -10164,17 +10034,6 @@
    ],
    "tcgdexPath": "SM/SM9/080.ts",
    "visualDistance": 2.86
-  },
-  {
-   "artist": "Ryo Ueda",
-   "set": "SM9b",
-   "cardNumber": "052/054",
-   "card": "하이퍼볼",
-   "alsoCreditedTo": [
-    "5ban Graphics"
-   ],
-   "tcgdexPath": "SM/SM9b/051.ts",
-   "visualDistance": null
   },
   {
    "artist": "Ryo Ueda",
@@ -10706,6 +10565,17 @@
   },
   {
    "artist": "Sanosuke Sakuma",
+   "set": "SM6",
+   "cardNumber": "109/094 UR",
+   "card": "에너지 포터",
+   "alsoCreditedTo": [
+    "Toyste Beach"
+   ],
+   "tcgdexPath": "SM/SM6/108.ts",
+   "visualDistance": null
+  },
+  {
+   "artist": "Sanosuke Sakuma",
    "set": "SM5S",
    "cardNumber": "063/066",
    "card": "포켓몬애호가클럽",
@@ -10714,17 +10584,6 @@
    ],
    "tcgdexPath": "SM/SM5S/061.ts",
    "visualDistance": 3.42
-  },
-  {
-   "artist": "Shin Nagasawa",
-   "set": "SM9",
-   "cardNumber": "097/095 SR",
-   "card": "세레비&이상해꽃 GX",
-   "alsoCreditedTo": [
-    "5ban Graphics"
-   ],
-   "tcgdexPath": "SM/SM9/097.ts",
-   "visualDistance": null
   },
   {
    "artist": "Souichirou Gunjima",
@@ -10736,6 +10595,17 @@
    ],
    "tcgdexPath": "M/M4/076.ts",
    "visualDistance": 3.23
+  },
+  {
+   "artist": "Souichirou Gunjima",
+   "set": "M4",
+   "cardNumber": "111/083 SR",
+   "card": "지프",
+   "alsoCreditedTo": [
+    "Akira Komayama"
+   ],
+   "tcgdexPath": "M/M4/109.ts",
+   "visualDistance": null
   },
   {
    "artist": "Souichirou Gunjima",
@@ -10945,17 +10815,6 @@
    ],
    "tcgdexPath": "S/S8b/266.ts",
    "visualDistance": 4.14
-  },
-  {
-   "artist": "GIDORA",
-   "set": "M4",
-   "cardNumber": "118/083 SAR",
-   "card": "AZ의 평온",
-   "alsoCreditedTo": [
-    "OKACHEKE"
-   ],
-   "tcgdexPath": "M/M4/108.ts",
-   "visualDistance": null
   },
   {
    "artist": "GIDORA",
@@ -11223,17 +11082,6 @@
   },
   {
    "artist": "Yoshinobu Saito",
-   "set": "SM12",
-   "cardNumber": "092/095",
-   "card": "모험가방",
-   "alsoCreditedTo": [
-    "Ryo Ueda"
-   ],
-   "tcgdexPath": "SM/SM12/093.ts",
-   "visualDistance": null
-  },
-  {
-   "artist": "Yoshinobu Saito",
    "set": "SM12a",
    "cardNumber": "131/173",
    "card": "전자레이더",
@@ -11264,17 +11112,6 @@
    ],
    "tcgdexPath": "SM/SM9a/043.ts",
    "visualDistance": 3.13
-  },
-  {
-   "artist": "Yoshinobu Saito",
-   "set": "SM9a",
-   "cardNumber": "052/055",
-   "card": "개조해머",
-   "alsoCreditedTo": [
-    "Ayaka Yoshida"
-   ],
-   "tcgdexPath": "SM/SM9a/053.ts",
-   "visualDistance": null
   },
   {
    "artist": "Yoshinobu Saito",
@@ -11785,7 +11622,7 @@
   {
    "artist": "Toyste Beach",
    "set": "MC",
-   "cardNumber": "023/742",
+   "cardNumber": "023/742 U",
    "card": "단단지",
    "alsoCreditedTo": [
     "Shinya Komatsu"
@@ -11957,17 +11794,6 @@
    ],
    "tcgdexPath": "S/S4a/166.ts",
    "visualDistance": 3.1
-  },
-  {
-   "artist": "Toyste Beach",
-   "set": "SM10a",
-   "cardNumber": "052/054",
-   "card": "동굴탈출로프",
-   "alsoCreditedTo": [
-    "Ryo Ueda"
-   ],
-   "tcgdexPath": "SM/SM10a/051.ts",
-   "visualDistance": null
   },
   {
    "artist": "Toyste Beach",
@@ -12268,17 +12094,6 @@
   },
   {
    "artist": "Studio Bora Inc.",
-   "set": "SM11",
-   "cardNumber": "093/094",
-   "card": "포켓기어3.0",
-   "alsoCreditedTo": [
-    "Eske Yoshinob"
-   ],
-   "tcgdexPath": "SM/SM11/092.ts",
-   "visualDistance": null
-  },
-  {
-   "artist": "Studio Bora Inc.",
    "set": "SM11b",
    "cardNumber": "042/049",
    "card": "릴리에의 삐삐인형",
@@ -12463,6 +12278,17 @@
    ],
    "tcgdexPath": "SM/SM6/085.ts",
    "visualDistance": 3.09
+  },
+  {
+   "artist": "Yusuke Ohmura",
+   "set": "SM6",
+   "cardNumber": "108/094 UR",
+   "card": "미스터리 트레져",
+   "alsoCreditedTo": [
+    "Eske Yoshinob"
+   ],
+   "tcgdexPath": "SM/SM6/109.ts",
+   "visualDistance": null
   },
   {
    "artist": "take",
@@ -12738,17 +12564,6 @@
    ],
    "tcgdexPath": "SV/SVHK/007.ts",
    "visualDistance": 2.49
-  },
-  {
-   "artist": "PLANETA",
-   "set": "SM6",
-   "cardNumber": "099/094 SR",
-   "card": "울트라네크로즈마 GX",
-   "alsoCreditedTo": [
-    "PLANETA Igarashi"
-   ],
-   "tcgdexPath": "SM/SM6/099.ts",
-   "visualDistance": null
   },
   {
    "artist": "Hasegawa Saki",
