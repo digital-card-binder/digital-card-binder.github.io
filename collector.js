@@ -318,7 +318,9 @@
       const src = clean(item.i, 300);
       if (/^https:\/\//.test(src)) {
         const img = document.createElement("img");
-        img.src = src;
+        // Public wish entries can contain historical source URLs. Fail closed
+        // even if the shared CDN script was unavailable during page startup.
+        img.src = window.DigitalCardBinderImageCdn?.resolve?.(src) || "/assets/card-image-unavailable.svg";
         img.alt = "";
         img.loading = "lazy";
         img.decoding = "async";

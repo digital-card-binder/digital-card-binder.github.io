@@ -26,6 +26,10 @@
 
   // Same set/card numbers already present in the existing series catalog.
   const SOURCE_IMAGE_REPAIRS = Object.freeze({
+    // National #0250: same verified 112/SM-P representative and archive
+    // reuse target as scripts/card-image-source-repairs.json.
+    "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM3%2B/SM3plus_112.png": "https://static.tcgexchange.kr/74a65106315ae07bedea6003a06fcfc0.png",
+    "https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM3%2B/SM3plus_112.webp": "https://static.tcgexchange.kr/74a65106315ae07bedea6003a06fcfc0.png",
     "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_003.jpg": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_GV_003.jpg",
     "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_017.jpg": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_GV_017.jpg",
     "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_012.jpg": "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY5/XY5_TS_012.jpg",
@@ -180,11 +184,15 @@
     retryAttempts.delete(image);
   }
 
+  // Direct CDN URLs (including stored wishlist and repaired paths) need the
+  // same bounded retry policy as URLs rewritten from catalog sources.
+  const archiveOrigins = [CONFIG.modernBase, CONFIG.legacyBase, CONFIG.localBase];
   function sourceFor(image, value) {
     clearPendingRetry(image);
     const original = repairSource(value);
     const destination = resolve(original);
-    if (enabled && destination && destination !== original) {
+    if (enabled && destination && destination !== FALLBACK_IMAGE &&
+        (destination !== original || archiveOrigins.some(base => destination.startsWith(base + "/")))) {
       originalSources.set(image, original);
       archiveSources.set(image, destination);
       fallbackAttempts.delete(image);
@@ -193,7 +201,7 @@
     originalSources.delete(image);
     archiveSources.delete(image);
     fallbackAttempts.delete(image);
-    return original;
+    return enabled ? destination : original;
   }
 
   function restoreOriginal(image) {
@@ -201,6 +209,7 @@
     const original = originalSources.get(image);
     if (!original || fallbackAttempts.has(image)) return false;
     const destination = archiveSources.get(image);
+    if (retryTimers.has(image)) return true;
     const previousAttempts = retryAttempts.get(image) || 0;
 
     // A transient Cloudflare/CDN error should not permanently turn a valid
@@ -211,9 +220,11 @@
       retryAttempts.set(image, attempt);
       const retryUrl = new URL(destination, window.location.href || "https://digital-card-binder.github.io/");
       retryUrl.searchParams.set("dcb_image_retry", `${Date.now()}-${attempt}`);
+      const attribute = image.getAttribute?.("src");
       const timer = window.setTimeout(() => {
         retryTimers.delete(image);
-        if (originalSources.get(image) !== original ||
+        if (image.getAttribute?.("src") !== attribute ||
+            originalSources.get(image) !== original ||
             archiveSources.get(image) !== destination) return;
         // Bypass our src rewrite: this is already the canonical archive URL.
         if (sourceDescriptor?.set) {
@@ -236,12 +247,13 @@
       nativeSetAttribute.call(image, "src", FALLBACK_IMAGE);
     }
     originalSources.delete(image);
-    archiveSources.delete(image);
+    // Keep the canonical identity for the wish button after a failed load.
     return true;
   }
 
   window.DigitalCardBinderImageCdn = Object.freeze({
-    version: "2026-12-15.2",
+    version: "2026-12-15.3",
+    canonicalSource: image => archiveSources.get(image) || "",
     repairSource,
     enabled,
     resolve,

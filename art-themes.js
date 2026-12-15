@@ -298,7 +298,7 @@
       article.classList.toggle("eevee-variant-card", isVariantGroup(group));
       const image = repairedImage(card.image);
       article.innerHTML = `
-        <div class="art-theme-card-image"><img src="${image}" alt="" loading="lazy" decoding="async" /></div>
+        <div class="art-theme-card-image"><img alt="" loading="lazy" decoding="async" /></div>
         <div class="art-theme-card-body">
           <div class="art-theme-card-badges"><span>${window.DigitalCardBinder?.cardIdentity?.seriesTag(card.set, card.cardNumber) || card.cardNumber || card.set || ""}</span><span class="is-rarity" data-rarity="${card.rarity || ""}">${card.rarity || "CARD"}</span></div>
           <h3>${card.name || ""}</h3>
@@ -306,6 +306,7 @@
           <p class="art-theme-card-scene">${card.storyTitle || card.category || ""}</p>
         </div>
       `;
+      article.querySelector(".art-theme-card-image img").src = image;
       const open = document.createElement("button");
       open.type = "button";
       open.className = "art-theme-card-open";

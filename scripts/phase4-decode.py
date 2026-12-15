@@ -51,6 +51,18 @@ def check(url):
                 return dict(row,error='oversize')
             if b.lstrip().lower().startswith((b'<html',b'<!doctype')):
                 return dict(row,error='html')
+            if parts.path.endswith('.svg'):
+                # Only render the exact, checked-in inert notice, never arbitrary SVG.
+                if (row['mime'] != 'image/svg+xml' or
+                        row['sha256'] != 'e0aff0dea58e960f50e8c79be8f633f350c78979dc6d89761e2d0b2c8ca14c52'):
+                    return dict(row,error='unexpected-svg')
+                import cairosvg
+                png = cairosvg.svg2png(bytestring=b)
+                with Image.open(io.BytesIO(png)) as im:
+                    im.load()
+                    if im.size != (420,588):
+                        return dict(row,error='svg-dimensions')
+                    return dict(row,ok=True,placeholder=True,format='SVG',width=im.width,height=im.height)
             with Image.open(io.BytesIO(b)) as im:
                 im.load()
                 row.update(width=im.width,height=im.height,format=im.format)
@@ -59,13 +71,14 @@ def check(url):
                 if min(im.size)<32:
                     return dict(row,error='tiny')
             return dict(row,ok=True)
-        except requests.RequestException as exc:
+        except (requests.RequestException, requests.packages.urllib3.exceptions.HTTPError) as exc:
             row['error']=type(exc).__name__
         except (OSError,ValueError,Image.DecompressionBombError) as exc:
             row['error']='decode:'+type(exc).__name__
             return row
     return row
 
+print('RESUMED', len(set(targets).intersection(done)))
 pending = [url for url in targets if url not in done]
 with cf.ThreadPoolExecutor(12) as pool, checkpoint.open('a') as fp:
     for i in range(0,len(pending),400):

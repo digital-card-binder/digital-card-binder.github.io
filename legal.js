@@ -172,7 +172,11 @@
     panel.classList.toggle("is-account", Boolean(user));
     status.href = PROFILE_HREF;
     status.classList.toggle("firebase-profile-link", Boolean(user));
-    status.textContent = user ? "프로필설정" : configured ? "방문자" : "로그인 설정 확인 필요";
+    // A failed SDK import may already have been handled by the page account.
+    // Keep its connection error instead of misreporting missing configuration.
+    if (user || configured || !status.textContent.includes("연결 오류")) {
+      status.textContent = user ? "프로필설정" : configured ? "방문자" : "로그인 설정 확인 필요";
+    }
     if (user) status.setAttribute("aria-label", "프로필설정 · 내 프로필 관리 열기");
     else status.removeAttribute("aria-label");
     login.hidden = Boolean(user) || !configured;

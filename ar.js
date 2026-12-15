@@ -313,7 +313,6 @@ function renderQuickCollectControl() {
       void window.PokemonDexPageAccount?.writeQuickCollectPreference?.(next);
       document.body.classList.toggle("is-quick-collect", next);
       renderQuickCollectControl();
-      render();
     });
   }
 
@@ -592,7 +591,17 @@ async function toggleCard(card, button) {
     const saved = await account.saveOwned(card.accountKey, nextOwned);
     card.owned = Boolean(saved?.owned);
     refreshCounts();
-    render();
+    // Only status-filtered lists change membership. Preserve the other images,
+    // scroll position and handlers, even if the filter changed during the save.
+    const index = renderedCards.indexOf(card);
+    const article = $("catalog-grid")?.children[index];
+    if (status !== "all" || !article) {
+      render();
+    } else {
+      article.classList.toggle("is-missing", !card.owned);
+      article.querySelector(".status-badge")?.replaceWith(badge(card.owned));
+      updateCompletionButton(article.querySelector(".collection-complete-button"), card);
+    }
     if (activeCard === card) updateDialog(card);
   } catch (error) {
     console.error(error);
@@ -808,7 +817,17 @@ function render() {
   });
 
   renderedCards = shown;
-  grid.replaceChildren(...shown.map(makeCard));
+  // Paint the first rows before constructing the rest of the large AR grid.
+  // Navigation always uses the full filtered list. A new render cancels stale work.
+  const firstBatch = 96;
+  grid.replaceChildren(...shown.slice(0, firstBatch).map(makeCard));
+  function appendBatch(start) {
+    if (shown !== renderedCards || !grid.isConnected) return;
+    const end = Math.min(start + 256, shown.length);
+    grid.append(...shown.slice(start, end).map(makeCard));
+    if (end < shown.length) window.requestAnimationFrame(() => appendBatch(end));
+  }
+  if (shown.length > firstBatch) window.requestAnimationFrame(() => appendBatch(firstBatch));
   setText("result-count", shown.length);
 
   const empty = $("catalog-empty");
