@@ -153,13 +153,14 @@
     "XY/XY8/XY8_BLUE_016", // Panpour shows Simipour
   ].map(path => CONFIG.legacyBase + "/data/wmimages/" + path + ".webp"));
 
-  function displaySource(url) {
+  function displaySource(url, page = window.location.pathname) {
     if (!url || !url.startsWith(CONFIG.legacyBase + "/")) return url;
     const path = url.split(/[?#]/, 1)[0];
     if (pendingArtwork.has(path)) return FALLBACK_IMAGE;
     // XYD energy cards have no printed collector number. The legacy index
     // assigns Fire to 019, but the Korean Fire scan is archived as 020.
-    if (path === CONFIG.legacyBase + "/data/wmimages/XY/XYD/XYD_019.webp") {
+    // The artist catalog already assigns the two scans by their actual types.
+    if (page !== "/artists.html" && path === CONFIG.legacyBase + "/data/wmimages/XY/XYD/XYD_019.webp") {
       return CONFIG.legacyBase + "/data/wmimages/XY/XYD/XYD_020.webp";
     }
     return url;
@@ -189,8 +190,8 @@
     return FALLBACK_IMAGE;
   }
 
-  function resolve(value) {
-    return displaySource(archiveUrl(value));
+  function resolve(value, page) {
+    return displaySource(archiveUrl(value), page);
   }
 
   const sourceDescriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
@@ -240,7 +241,8 @@
     if (!(image instanceof HTMLImageElement)) return false;
     const original = originalSources.get(image);
     if (!original || fallbackAttempts.has(image)) return false;
-    const destination = displaySource(archiveSources.get(image));
+    const identity = archiveSources.get(image);
+    const destination = displaySource(identity);
     if (retryTimers.has(image)) return true;
     const previousAttempts = retryAttempts.get(image) || 0;
 
@@ -257,7 +259,7 @@
         retryTimers.delete(image);
         if (image.getAttribute?.("src") !== attribute ||
             originalSources.get(image) !== original ||
-            archiveSources.get(image) !== destination) return;
+            archiveSources.get(image) !== identity) return;
         // Bypass our src rewrite: this is already the canonical archive URL.
         if (sourceDescriptor?.set) {
           sourceDescriptor.set.call(image, retryUrl.href);

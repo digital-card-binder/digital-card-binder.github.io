@@ -181,8 +181,25 @@ test('known mismatches keep distinct wishlist identities without requesting the 
   const notice='/assets/card-image-unavailable.svg';
   for(const row of result.slice(0,3))expect(row.slice(0,4)).toEqual([notice,notice,true,notice]);
   const fire='https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/XY/XYD/XYD_020.webp';
+  expect(await page.evaluate(src=>window.DigitalCardBinderImageCdn.resolve(src,'/artists.html'),sources[3]))
+    .toBe('https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/XY/XYD/XYD_019.webp');
   expect(result[3].slice(0,4)).toEqual([fire,fire,true,fire]);
   expect(new Set(result.map(row=>row[4])).size).toBe(4);
   expect(r.external).toEqual([]);
+  expect(r.errors).toEqual([]);
+});
+
+test('repaired XYD artwork retries the Fire scan without changing its wishlist identity',async({page})=>{
+  const r=await harness(page,ok);
+  const seen=[];
+  await page.route('https://dcb-card-images-legacy-2026.pages.dev/**',route=>{
+    seen.push(new URL(route.request().url()).pathname);
+    return seen.length===1?route.fulfill({status:503,body:''}):ok(route);
+  });
+  const old='https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/XY/XYD/XYD_019.webp';
+  await assign(page,old);
+  await expect.poll(()=>decoded(page)).toBe(true);
+  expect(seen).toEqual(Array(2).fill('/data/wmimages/XY/XYD/XYD_020.webp'));
+  expect(await page.locator('img').evaluate(img=>window.DigitalCardBinderImageCdn.canonicalSource(img))).toBe(old);
   expect(r.errors).toEqual([]);
 });

@@ -22,8 +22,10 @@ function add(src,file,key,card={},set=''){
   if(key.toString().endsWith('/sourceImage') || src.includes('/assets/brand/')){
     sources.push({file,key,src});return;
   }
-  if(!cached.has(src))cached.set(src,new URL(router.resolve(src),origin));
-  const u=cached.get(src);
+  const page=/^data\/artists(?:-lite)?\.json$/.test(file)?'/artists.html':'/';
+  const keyForPage=page+':'+src;
+  if(!cached.has(keyForPage))cached.set(keyForPage,new URL(router.resolve(src,page),origin));
+  const u=cached.get(keyForPage);
   const record={file,key,set,code:card.code||card.id||'',number:card.number||'',name:card.name||card.nameKo||'',src,url:u.href};
   if(u.pathname.endsWith('card-image-unavailable.svg')){
     if(new URL(src,origin).href!==u.href)blocked.push(record);

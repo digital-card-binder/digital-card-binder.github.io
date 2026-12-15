@@ -1,0 +1,25 @@
+name: Phase 4 artwork review
+on:
+  pull_request:
+    paths: ['.github/workflows/phase4-review.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    if: github.head_ref == 'qa/phase4-image-inventory-followup-20261215' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          mkdir -p review
+          for file in 01e08c46ad897c07f60abfd27a2723ca 5c4de065f6ba7685ce6b776c41cdee2e 6f2253eb73c66139afb229c95fb77b31; do
+            curl -fsS --max-time 16 "https://img.cardcorpus.com/s1/480/$file.avif" -o "review/$file.avif" || echo "No public preview for $file"
+            sleep 1
+          done
+          file review/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review
+          path: review
+          retention-days: 1
