@@ -70,7 +70,7 @@
         import(`https://www.gstatic.com/firebasejs/${SDK_VERSION}/firebase-firestore.js`),
       ]);
       const app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp(CONFIG.config);
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
       user = await firstUser(auth, authModule);
       if (!user) return;
       firebase = { db: firestoreModule.getFirestore(app), firestoreModule };

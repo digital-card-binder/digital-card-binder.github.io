@@ -220,7 +220,7 @@
     const app = appModule.getApps().length
       ? appModule.getApp()
       : appModule.initializeApp(config);
-    const auth = authModule.getAuth(app);
+    const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
 
     let user = auth.currentUser;
     if (!user) {

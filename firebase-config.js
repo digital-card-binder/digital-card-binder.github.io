@@ -23,3 +23,17 @@ window.POKEMON_DEX_FIREBASE = {
   },
 };
 
+
+// Multiple page modules can be first to restore the same Firebase session.
+// Preserve getAuth's browser persistence order, but supply the OAuth resolver
+// only to interactive operations. Its mobile preflight pings a remote iframe.
+window.DigitalCardBinder = window.DigitalCardBinder || {};
+window.DigitalCardBinder.sessionAuth = function sessionAuth(app, sdk) {
+  return sdk.initializeAuth(app, {
+    persistence: [
+      sdk.indexedDBLocalPersistence,
+      sdk.browserLocalPersistence,
+      sdk.browserSessionPersistence,
+    ],
+  });
+};

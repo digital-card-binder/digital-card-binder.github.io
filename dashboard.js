@@ -560,7 +560,7 @@
     provider.setCustomParameters({ prompt: "select_account" });
 
     try {
-      await firebase.authModule.signInWithPopup(firebase.auth, provider);
+      await firebase.authModule.signInWithPopup(firebase.auth, provider, firebase.authModule.browserPopupRedirectResolver);
       window.location.reload();
     } catch (error) {
       if (login) {
@@ -605,7 +605,7 @@
       const app = appModule.getApps().length
         ? appModule.getApp()
         : appModule.initializeApp(CONFIG.config);
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
       const db = firestoreModule.getFirestore(app);
 
       try {

@@ -5666,7 +5666,7 @@
       const app = appModule.getApps().length
         ? appModule.getApp()
         : appModule.initializeApp(CONFIG.config);
-      const auth = authModule.getAuth(app);
+      const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
       try {
         await authModule.setPersistence(auth, authModule.browserLocalPersistence);
       } catch (error) {

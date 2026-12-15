@@ -2192,7 +2192,7 @@
       import("https://www.gstatic.com/firebasejs/" + SDK_VERSION + "/firebase-firestore.js"),
     ]);
     const app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp(config);
-    const auth = authModule.getAuth(app);
+    const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
     const db = firestoreModule.getFirestore(app);
     state.firebase = { app, auth, db, authModule, firestoreModule };
     state.user = await accountCore.firstAuthUser(auth, authModule);
@@ -2205,7 +2205,7 @@
 
     const provider = new firebase.authModule.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
-    const result = await firebase.authModule.signInWithPopup(firebase.auth, provider);
+    const result = await firebase.authModule.signInWithPopup(firebase.auth, provider, firebase.authModule.browserPopupRedirectResolver);
     state.user = result.user || firebase.auth.currentUser;
     if (!state.user) throw new Error("Google 로그인 후 다시 시도해 주세요.");
     state.documentCache.clear();

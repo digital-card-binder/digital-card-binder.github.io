@@ -167,7 +167,7 @@
     const app = appModule.getApps().length
       ? appModule.getApp()
       : appModule.initializeApp(CONFIG.config);
-    const auth = authModule.getAuth(app);
+    const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
     user = await firstUser(auth, authModule);
     if (!user) return false;
     const db = firestoreModule.getFirestore(app);
