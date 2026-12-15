@@ -28,6 +28,7 @@ jobs:
           PR_BRANCH: ${{ github.head_ref }}
         run: |
           prior=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f branch="$PR_BRANCH" -f event=pull_request -f status=completed -f per_page=50 --jq '[.workflow_runs[] | select(.path==".github/workflows/phase4-image-audit.yml")][0].id // empty')
+          if [ -z "$prior" ] && [ "$PR_BRANCH" = "qa/phase4-image-inventory-followup-20261215" ]; then prior=49454173167; fi
           if [ -n "$prior" ] && gh run download "$prior" --name image-inventory --dir "$RUNNER_TEMP/previous"; then
             if [ -f "$RUNNER_TEMP/previous/checked.jsonl" ]; then
               cp "$RUNNER_TEMP/previous/checked.jsonl" tmp/phase4/

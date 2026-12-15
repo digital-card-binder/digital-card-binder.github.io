@@ -144,7 +144,28 @@
     } catch { return source; }
   }
 
-  function resolve(value) {
+  // Confirmed mismatches, including the old official URLs and saved CDN links.
+  // Keep each archive identity for wishlist matching. Retire an entry only
+  // after verifying the Korean replacement against the printed set and number.
+  const pendingArtwork = new Set([
+    "SM/SM6A/SM6A_062",    // Dragonite GX shows Water Energy
+    "XY/XY8/XY8_BLUE_004", // Simisage shows Chespin
+    "XY/XY8/XY8_BLUE_016", // Panpour shows Simipour
+  ].map(path => CONFIG.legacyBase + "/data/wmimages/" + path + ".webp"));
+
+  function displaySource(url) {
+    if (!url || !url.startsWith(CONFIG.legacyBase + "/")) return url;
+    const path = url.split(/[?#]/, 1)[0];
+    if (pendingArtwork.has(path)) return FALLBACK_IMAGE;
+    // XYD energy cards have no printed collector number. The legacy index
+    // assigns Fire to 019, but the Korean Fire scan is archived as 020.
+    if (path === CONFIG.legacyBase + "/data/wmimages/XY/XYD/XYD_019.webp") {
+      return CONFIG.legacyBase + "/data/wmimages/XY/XYD/XYD_020.webp";
+    }
+    return url;
+  }
+
+  function archiveUrl(value) {
     const source = ownedLocalImage(repairSource(value));
     // Only locally owned image destinations are allowed at runtime.
     // Keep inline/local assets (including user-generated previews) working.
@@ -166,6 +187,10 @@
           !url.username && !url.password) return source;
     } catch { /* Invalid URLs must never reach the network. */ }
     return FALLBACK_IMAGE;
+  }
+
+  function resolve(value) {
+    return displaySource(archiveUrl(value));
   }
 
   const sourceDescriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
@@ -190,11 +215,18 @@
   function sourceFor(image, value) {
     clearPendingRetry(image);
     const original = repairSource(value);
-    const destination = resolve(original);
+    const identity = archiveUrl(original);
+    const destination = displaySource(identity);
+    if (enabled && destination === FALLBACK_IMAGE && identity !== destination) {
+      archiveSources.set(image, identity);
+      originalSources.delete(image);
+      fallbackAttempts.delete(image);
+      return FALLBACK_IMAGE;
+    }
     if (enabled && destination && destination !== FALLBACK_IMAGE &&
         (destination !== original || archiveOrigins.some(base => destination.startsWith(base + "/")))) {
       originalSources.set(image, original);
-      archiveSources.set(image, destination);
+      archiveSources.set(image, identity);
       fallbackAttempts.delete(image);
       return destination;
     }
@@ -208,7 +240,7 @@
     if (!(image instanceof HTMLImageElement)) return false;
     const original = originalSources.get(image);
     if (!original || fallbackAttempts.has(image)) return false;
-    const destination = archiveSources.get(image);
+    const destination = displaySource(archiveSources.get(image));
     if (retryTimers.has(image)) return true;
     const previousAttempts = retryAttempts.get(image) || 0;
 
@@ -252,7 +284,7 @@
   }
 
   window.DigitalCardBinderImageCdn = Object.freeze({
-    version: "2026-12-15.3",
+    version: "2026-12-15.4",
     canonicalSource: image => archiveSources.get(image) || "",
     repairSource,
     enabled,

@@ -89,7 +89,7 @@ const runtime=targets.size;
 const redirected=[];
 for(const a of manifest.assets){
   const direct='https://dcb-card-images-'+a.project+'-2026.pages.dev/'+a.relativePath;
-  const destination=router.resolve(direct);
+  const destination=new URL(router.resolve(direct),origin).href;
   // Check every resolved URL plus the actual object name on disk. A literal
   // '%' in a stored filename must be escaped when building the HTTP URL.
   targets.add(destination);

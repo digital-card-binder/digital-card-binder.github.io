@@ -135,3 +135,54 @@ test('national 250 uses the verified Korean SM-P 112 asset for old and direct pa
   expect(r.external).toEqual([]);
   expect(r.errors).toEqual([]);
 });
+
+test('AR fetches each catalog once and releases its loading space after an empty search',async({page})=>{
+  const requests=[], errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('**/*',route=>{
+    const req=route.request(), path=new URL(req.url()).pathname;
+    if(req.method()!=='GET')return route.abort();
+    if(['/data/ar.json','/data/ar-supplement.json','/data/pokedex.json'].includes(path))requests.push(path);
+    if(req.resourceType()==='image')return ok(route);
+    return route.continue();
+  });
+  await page.goto('/ar.html');
+  const grid=page.locator('#catalog-grid');
+  await expect(grid.locator('.pokemon-card-button').first()).toBeVisible();
+  await expect(grid).not.toHaveAttribute('aria-busy','true');
+  await page.locator('#catalog-search').fill('no-matching-card-947181');
+  await expect(page.locator('#catalog-empty')).toBeVisible();
+  await expect(grid.locator('article')).toHaveCount(0);
+  expect(requests.sort()).toEqual(['/data/ar-supplement.json','/data/ar.json','/data/pokedex.json']);
+  expect(errors).toEqual([]);
+});
+
+test('known mismatches keep distinct wishlist identities without requesting the wrong art',async({page})=>{
+  const r=await harness(page,ok);
+  await page.route('https://dcb-card-images-legacy-2026.pages.dev/**',ok);
+  const sources=[
+  "https://cards.image.pokemonkorea.co.kr/data/wmimages/SM/SM6A/SM6A_062.png",
+  "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY8/XY8_BLUE_004.jpg",
+  "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XY8/XY8_BLUE_016.jpg",
+  "https://cards.image.pokemonkorea.co.kr/data/wmimages/XY/XYD/XYD_019.jpg"
+];
+  const result=await page.evaluate(urls=>{
+    const router=window.DigitalCardBinderImageCdn;
+    const img=document.querySelector('img');
+    return urls.map(url=>{
+      const archive=router.destinationFor(url);
+      img.src=url;
+      const key=router.canonicalSource(img);
+      const original=img.getAttribute('src');
+      img.setAttribute('src',archive+'?v=old');
+      return [original,img.getAttribute('src'),key===archive,router.resolve(archive),key];
+    });
+  },sources);
+  const notice='/assets/card-image-unavailable.svg';
+  for(const row of result.slice(0,3))expect(row.slice(0,4)).toEqual([notice,notice,true,notice]);
+  const fire='https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/XY/XYD/XYD_020.webp';
+  expect(result[3].slice(0,4)).toEqual([fire,fire,true,fire]);
+  expect(new Set(result.map(row=>row[4])).size).toBe(4);
+  expect(r.external).toEqual([]);
+  expect(r.errors).toEqual([]);
+});
