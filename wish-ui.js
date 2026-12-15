@@ -70,7 +70,7 @@
     const image = card.querySelector("img.card-image, .art-theme-card-image img, img");
     const nameEl = card.querySelector(".card-name-ko, h3, strong");
     const tagEl = card.querySelector(".card-tag, .art-theme-card-badges span");
-    const src = image?.currentSrc || image?.getAttribute("src") || image?.dataset?.src || "";
+    const src = window.DigitalCardBinderImageCdn?.canonicalSource?.(image) || image?.currentSrc || image?.getAttribute("src") || image?.dataset?.src || "";
     return {
       name: nameEl?.textContent || "",
       tag: tagEl?.textContent || "",
