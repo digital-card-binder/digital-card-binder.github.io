@@ -194,3 +194,28 @@ test('personal dex keeps mobile density preference in the shared toolbar', async
     await expect(button).toHaveCount(0);
   }
 });
+
+test('collection progress opens exact existing totals without changing filters', async ({page}) => {
+  for (const [url,prefix,grid] of [
+    ['artists.html','artist','artist-card-grid'],
+    ['pokemon-collections.html?group='+encodeURIComponent('피카츄'),'catalog','catalog-grid']
+  ]) {
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    await expect(page.locator('#'+grid+' article').first()).toBeVisible({timeout:45000});
+    const button=page.getByRole('button',{name:'전체 수집 현황 상세 보기'});
+    const panel=page.locator('#dex-progress-details');
+    await expect(button).toBeVisible();
+    await expect(panel).toBeHidden();
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded','true');
+    await expect(panel).toBeVisible();
+    for(const [label,id] of [['전체','total'],['보유','owned'],['미보유','missing']]){
+      const value=(await page.locator('#'+prefix+'-'+id).textContent()).trim();
+      await expect(panel).toContainText(label+' '+value+'장');
+    }
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(panel).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded','false');
+  }
+});
