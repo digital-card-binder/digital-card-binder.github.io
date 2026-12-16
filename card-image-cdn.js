@@ -202,7 +202,40 @@
     "cdn.collectory.cc/ff67c311ed77a42c.webp": "assets/verified-cards/adv1-m_010.avif"
   });
 
+  // Identical energy scans share one display URL. Preserve the original archive
+  // URL for wishlist matching and leave explicitly versioned URLs untouched.
+  const energyDisplayAliases = new Map([
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/943330a79e5e11c9.webp","https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S10b/S10b_094.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/ec695685d044ea0d.webp","https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S10b/S10b_095.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/65ff9fbb7bdb718c.webp","https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S10b/S10b_096.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/fbb32d64424dd0a1.webp","https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S10b/S10b_097.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/500a1617dc9c71d0.webp","https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S10b/S10b_098.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/d549657dcf8d21b2.webp","https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S10b/S10b_099.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/08a6959fed9b3029.webp","https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S10b/S10b_100.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/86ae69e530e778f4.webp","https://dcb-card-images-modern-2026.pages.dev/data/wmimages/S/S10b/S10b_101.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_073.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_058.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_072.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_059.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_067.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_060.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_069.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_063.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_070.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_064.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_071.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_065.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_074.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM2+/SM2plus_066.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/b12931f427985282.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM3+/SM3plus_082.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/f198038c72d8ac08.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM3+/SM3plus_083.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/f771d978fe24372b.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM3+/SM3plus_084.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/7599129c097d07e0.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM3+/SM3plus_085.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/external/static.tcgexchange.kr/cd4d9021a15f0586.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM3+/SM3plus_086.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_070.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_063.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_071.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_064.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_072.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_065.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_073.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_066.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_074.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_067.webp"],
+    ["https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_075.webp","https://dcb-card-images-legacy-2026.pages.dev/data/wmimages/SM/SM6A/SM6A_068.webp"]
+  ]);
+
   function displaySource(url, page = window.location.pathname) {
+    const energy = energyDisplayAliases.get(url);
+    if (energy) return energy;
     if (url && url.split(/[?#]/, 1)[0] === CONFIG.modernBase + "/data/wmimages/S/S-P/S-P_115.webp") {
       return "/assets/verified-cards/sp_115.avif";
     }
@@ -343,7 +376,7 @@
   }
 
   window.DigitalCardBinderImageCdn = Object.freeze({
-    version: "2026-12-16.1",
+    version: "2026-12-16.2",
     canonicalSource: image => archiveSources.get(image) || "",
     repairSource,
     reviewedSource,
