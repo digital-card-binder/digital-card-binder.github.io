@@ -165,7 +165,12 @@ test('shared ownership filter keeps its position and selected state', async ({pa
     await expect(chips.nth(0)).toHaveAttribute('aria-pressed','true');
     await chips.nth(2).click();
     await expect(bar.locator('[aria-pressed="true"]')).toHaveText('미보유');
-    await expect.poll(() => bar.evaluate(node => Boolean(node.nextElementSibling))).toBe(true);
+    const grid = page.locator(url === 'artists.html' ? '#artist-card-grid' : '#promodex-card-grid');
+    await expect.poll(async () => {
+      const barBottom = await bar.evaluate(node => node.getBoundingClientRect().bottom + scrollY);
+      const gridTop = await grid.evaluate(node => node.getBoundingClientRect().top + scrollY);
+      return barBottom <= gridTop;
+    }).toBe(true);
     await chips.nth(0).click();
     await expect(bar.locator('[aria-pressed="true"]')).toHaveText('전체');
   }
