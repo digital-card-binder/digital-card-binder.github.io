@@ -120,8 +120,12 @@
     }
   }
 
+  const isCustom = () => document.body.dataset.page === "custom-dex";
+
   function layoutChoices() {
-    const group = mainPanel()?.querySelector(LAYOUT_GROUPS);
+    const group = isCustom()
+      ? (matchMedia("(max-width: 760px)").matches ? document.querySelector("#custom-grid-density") : null)
+      : mainPanel()?.querySelector(LAYOUT_GROUPS);
     if (!group) return [];
     return [...group.querySelectorAll("button[data-columns]")].filter(
       (button) => !button.hidden && button.style.display !== "none",
@@ -131,7 +135,7 @@
   function nextLayoutChoice() {
     const choices = layoutChoices();
     if (choices.length < 2) return null;
-    const current = document.documentElement.dataset.cardColumns;
+    const current = isCustom() ? document.body.dataset.customGridColumns : document.documentElement.dataset.cardColumns;
     let index = choices.findIndex((button) => button.dataset.columns === current);
     if (index < 0) index = choices.findIndex((button) => button.getAttribute("aria-pressed") === "true");
     return choices[(index + 1) % choices.length];
@@ -139,7 +143,12 @@
 
   function syncColumnButton(quick) {
     const next = nextLayoutChoice();
-    if (!next) return;
+    if (!next) {
+      columnButton?.remove();
+      columnButton = null;
+      document.body.classList.remove("dex-has-column-button");
+      return;
+    }
     if (!columnButton) {
       columnButton = make("button", "dex-columns-button");
       columnButton.addEventListener("click", () => {
@@ -190,7 +199,12 @@
   function refresh() {
     scheduled = false;
     const quick = document.querySelector(".collector-quick-controls");
-    if (!quick || !document.body.classList.contains("collector-simple-dex")) return;
+    if (!quick) return;
+    if (isCustom()) {
+      syncColumnButton(quick);
+      return;
+    }
+    if (!document.body.classList.contains("collector-simple-dex")) return;
     const hero = document.querySelector(".collector-collection-hero");
     if (!hero) return;
     document.body.classList.add("dex-compact");

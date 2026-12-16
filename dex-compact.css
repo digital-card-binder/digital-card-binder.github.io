@@ -467,3 +467,19 @@ body.dex-compact .collector-collection-hero .hero-progress-copy > strong small {
     border: 0;
   }
 }
+
+body[data-page="custom-dex"].dex-has-column-button .collector-quick-controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 84px;
+}
+body[data-page="custom-dex"].dex-has-column-button #custom-grid-density {
+  display: none;
+}
+body[data-page="custom-dex"] .collector-quick-controls button {
+  min-height: 44px;
+}
+body[data-page="custom-dex"] .collector-quick-controls .dex-columns-button {
+  border: 1px solid #74879a;
+  background: #fff;
+  color: #17314f;
+  white-space: nowrap;
+}
