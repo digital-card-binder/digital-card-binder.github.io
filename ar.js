@@ -122,7 +122,8 @@ function applyViewMode() {
 
 async function fetchJson(url, required = true) {
   try {
-    const response = await fetch(url, { cache: "no-store" });
+    // Revalidate static catalog data on each load while allowing a cached body on HTTP 304.
+    const response = await fetch(url, { cache: "no-cache" });
     if (!response.ok) throw new Error(`${url} ${response.status}`);
     return await response.json();
   } catch (error) {
