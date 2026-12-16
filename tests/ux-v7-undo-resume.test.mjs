@@ -10,7 +10,10 @@ const style=fs.readFileSync(new URL("../custom.css",import.meta.url),"utf8");
 const start=search.indexOf('  const SEARCH_RESUME_KEY = ');
 const end=search.indexOf("  function bindEvents() {",start);
 assert.ok(start>0&&end>start);
-const code=search.slice(start,end)+"\nglobalThis.__resume={saveSearchResume,restoreSearchResume};";
+const pageKeyStart=search.indexOf("  function searchPageKey()");
+const pageKeyEnd=search.indexOf("  function updateSearchPagination",pageKeyStart);
+assert.ok(pageKeyStart>0&&pageKeyEnd>pageKeyStart);
+const code=search.slice(pageKeyStart,pageKeyEnd)+search.slice(start,end)+"\nglobalThis.__resume={saveSearchResume,restoreSearchResume};";
 
 function harness(persisted=null,blocked=false){
   const storage=new Map(persisted?[["dcb-pokemon-search-resume-v1",JSON.stringify(persisted)]]:[]);
@@ -24,9 +27,9 @@ function harness(persisted=null,blocked=false){
     }))}
   };
   let renders=0,scrolled=null;
-  const state={query:"피카츄",scope:"NAME",era:"SV",setCode:"m6a",status:"owned",target:null};
+  const state={query:"피카츄",scope:"NAME",era:"SV",setCode:"m6a",status:"owned",target:null,visibleCount:180,cards:Array(500)};
   const context={
-    state,
+    state,SEARCH_PAGE_SIZE:60,
     window:{
       scrollY:345,
       sessionStorage:{
@@ -57,6 +60,7 @@ test("search retains text, scope, era, set, owned filter and scroll by tab",()=>
   assert.equal(value.setCode,"m6a");
   assert.equal(value.status,"owned");
   assert.equal(value.scrollY,345);
+  assert.equal(value.visibleCount,180);
   const restored=harness(value);
   restored.api.restoreSearchResume();
   assert.equal(restored.controls["pokemon-search-input"].value,"피카츄");
@@ -64,6 +68,7 @@ test("search retains text, scope, era, set, owned filter and scroll by tab",()=>
   assert.equal(restored.controls["pokemon-search-set"].value,"m6a");
   assert.equal(restored.controls["status:owned"],true);
   assert.equal(restored.renders,1);
+  assert.equal(restored.state.visibleCount,180);
   assert.deepEqual(restored.scrolled,{x:0,y:345});
 });
 
