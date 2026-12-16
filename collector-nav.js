@@ -11,7 +11,7 @@
   const SHARED_MOBILE_COLUMNS_STORAGE_KEY = "pokemonDexSharedMobileColumnsV2";
   const COMPACT_CARD_LAYOUT_QUERY = "(max-width: 920px)";
   const MOBILE_CARD_LAYOUT_QUERY = "(max-width: 690px)";
-  const SITE_BUILD_VERSION = "b-38dfe6721916";
+  const SITE_BUILD_VERSION = "b-b28f44202345";
   const CARD_SCANNER_JS_VERSION = "03f62e451e5f";
   const CARD_SCANNER_CSS_VERSION = "1f4470ec220e";
   const NAV_ACCORDION_STORAGE_KEY = "digitalCardBinderNavAccordionV1";
@@ -1147,6 +1147,14 @@
       status: "#fossil-status-filters",
       surfaces: [".fossil-filter-panel"],
     },
+    promo: {
+      status: "#promodex-status-filters",
+      surfaces: [".promodex-filter-panel"],
+    },
+    custom: {
+      status: "#custom-status",
+      surfaces: [".custom-workspace-filter"],
+    },
     world: {
       status: "",
       surfaces: [".world-filter-panel"],
@@ -1212,7 +1220,9 @@
   }
 
   function installUnifiedDexControls() {
-    const collectionId = registry?.collectionIdForPage?.() || "";
+    const collectionId = document.body.dataset.page === "custom-dex"
+      ? "custom"
+      : registry?.collectionIdForPage?.() || "";
     const config = UNIFIED_DEX_CONTROL_CONFIG[collectionId];
     if (!config || document.querySelector(".collector-quick-controls")) return;
 
@@ -1231,7 +1241,7 @@
     const controls = document.createElement("div");
     controls.className = "collector-quick-controls";
     controls.setAttribute("role", "group");
-    controls.setAttribute("aria-label", "도감 빠른 보기");
+    controls.setAttribute("aria-label", "보유 상태 선택");
     controls.innerHTML = `
       <button type="button" data-quick-status="all" aria-pressed="false">전체</button>
       <button type="button" data-quick-status="owned" aria-pressed="false">보유</button>

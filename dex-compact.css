@@ -467,3 +467,29 @@ body.dex-compact .collector-collection-hero .hero-progress-copy > strong small {
     border: 0;
   }
 }
+
+body[data-page="custom-dex"].dex-has-column-button .collector-quick-controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 84px;
+}
+body[data-page="custom-dex"].dex-has-column-button #custom-grid-density {
+  display: none;
+}
+body[data-page="custom-dex"] .collector-quick-controls button {
+  min-height: 44px;
+}
+body[data-page="custom-dex"] .collector-quick-controls .dex-columns-button {
+  border: 1px solid #74879a;
+  background: #fff;
+  color: #17314f;
+  white-space: nowrap;
+}
+
+/* Interactive collection progress, retaining the compact visual bar. */
+body.dex-compact .dex-progress-trigger {grid-column:1/-1;display:block;width:100%;min-height:28px;padding:10px 0;border:0;background:transparent;cursor:pointer;}
+body.dex-compact .dex-progress-trigger:focus-visible {outline:3px solid #6554c8;outline-offset:2px;border-radius:4px;}
+body.dex-compact .dex-progress-details {grid-column:1/-1;padding:8px 12px;border:1px solid #cfdae4;border-radius:8px;color:#17314f;background:#fff;}
+body.dex-compact .dex-progress-details[hidden] {display:none!important;}
+body.dex-compact .dex-progress-details p {margin:0;white-space:pre-line;font-size:.82rem;line-height:1.7;}
+
+body.dex-compact .dex-progress-trigger .dex-progress {display:block;}
+body.dex-compact .dex-progress-label {display:block;text-align:right;font-size:.75rem;color:#4b6076;margin-top:4px;}

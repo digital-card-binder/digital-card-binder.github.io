@@ -120,3 +120,29 @@ test("phase 6: production backup remains explicitly owner-bound and manual",()=>
   assert.match(source,/await batch[.]commit\(\)/);
   assert.doesNotMatch(read("scripts/triage-card-image-sources.mjs"),/writeFileSync\([^,]*(?:series[.]json|series-legacy[.]json)/);
 });
+
+test("stage 4: Unicode query normalization and expanded search resume",()=>{
+  const source=read("pokemon-search.js");
+  const compact=source.slice(source.indexOf("  function compact("),source.indexOf("  function clean("));
+  const resume=source.slice(source.indexOf("  const SEARCH_RESUME_KEY"),source.indexOf("  function bindEvents()"));
+  const state={query:"피카츄",scope:"ALL",era:"ALL",setCode:"ALL",status:"all",visibleCount:180,cards:Array(500)};
+  const nodes=new Map();
+  const el=id=>{if(!nodes.has(id))nodes.set(id,{options:[{value:"ALL"}],querySelectorAll:()=>[]});return nodes.get(id)};
+  let stored,rendered,scroll;
+  const env={state,el,SEARCH_PAGE_SIZE:60,exactPokemon:()=>null,syncSearchPlaceholder(){},populateSetFilter(){},searchPageKey:()=>"restored",render(){rendered=state.visibleCount},window:{scrollY:1200,sessionStorage:{setItem(k,v){stored=v},getItem(){return stored}},requestAnimationFrame(fn){fn()},scrollTo(x,y){scroll=y}}};
+  vm.runInNewContext(compact+resume+"\nglobalThis.api={compact,saveSearchResume,restoreSearchResume};",env);
+  assert.equal(env.api.compact("Ｍ６ａ"),"m6a");
+  assert.equal(env.api.compact("피카츄".normalize("NFD")),"피카츄");
+  env.api.saveSearchResume();
+  state.visibleCount=60;
+  env.api.restoreSearchResume();
+  assert.equal(rendered,180);
+  assert.equal(state.visiblePageKey,"restored");
+  assert.equal(scroll,1200);
+  stored=JSON.stringify({...JSON.parse(stored),visibleCount:999999});
+  env.api.restoreSearchResume();
+  assert.equal(rendered,500);
+  stored=JSON.stringify({...JSON.parse(stored),visibleCount:undefined});
+  env.api.restoreSearchResume();
+  assert.equal(rendered,60);
+});

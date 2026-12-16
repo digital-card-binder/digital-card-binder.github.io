@@ -61,6 +61,7 @@
 
   function compact(value) {
     return String(value || "")
+      .normalize("NFKC")
       .trim()
       .toLocaleLowerCase("ko-KR")
       .replace(/[\s·._()#\-]+/g, "");
@@ -1277,6 +1278,7 @@
       window.sessionStorage.setItem(SEARCH_RESUME_KEY, JSON.stringify({
         query: state.query, scope: state.scope, era: state.era,
         setCode: state.setCode, status: state.status,
+        visibleCount: state.visibleCount,
         scrollY: Math.max(0, Math.round(window.scrollY || 0)),
       }));
     } catch { /* Storage may be disabled; searching must still work. */ }
@@ -1311,6 +1313,11 @@
     } else {
       state.setCode = "ALL";
     }
+    state.visiblePageKey = searchPageKey();
+    const savedCount = Number(saved.visibleCount);
+    state.visibleCount = Number.isSafeInteger(savedCount) && savedCount >= SEARCH_PAGE_SIZE
+      ? Math.min(savedCount, Math.max(SEARCH_PAGE_SIZE, state.cards.length))
+      : SEARCH_PAGE_SIZE;
     render();
     const y = Number(saved.scrollY) || 0;
     if (y > 0) window.requestAnimationFrame(() => window.scrollTo(0, y));

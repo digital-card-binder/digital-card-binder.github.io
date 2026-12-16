@@ -46,6 +46,13 @@ for (const [url,grid,dialog,trigger] of pages) {
       }
     }
     expect(await buttons.count(),'at least two rendered cards required').toBeGreaterThanOrEqual(2);
+    const restoresList = ['artists.html', 'art-themes.html', 'fossil.html'].includes(url);
+    let openingScroll;
+    if (restoresList) {
+      await buttons.first().scrollIntoViewIfNeeded();
+      await buttons.first().focus();
+      openingScroll = await page.evaluate(() => window.scrollY);
+    }
     await buttons.first().click();
     const d = page.locator('#'+dialog);
     await expect(d).toBeVisible();
@@ -100,6 +107,12 @@ for (const [url,grid,dialog,trigger] of pages) {
     }
     await d.locator('.dialog-close').first().click();
     await expect(d).not.toBeVisible();
+    if (restoresList) {
+      await expect(buttons.first()).toBeFocused();
+      await expect.poll(async () =>
+        Math.abs(await page.evaluate(() => window.scrollY) - openingScroll),
+      ).toBeLessThanOrEqual(2);
+    }
     expect(errors,'uncaught page errors').toEqual([]);
   });
 }
@@ -138,4 +151,71 @@ test('wishlist auth observer failure settles without enabling guest writes', asy
   });
   expect(result).toEqual({toggle:'error',count:0});
   expect(errors).toEqual([]);
+});
+
+
+test('shared ownership filter keeps its position and selected state', async ({page}) => {
+  let bar;
+  for (const url of ['artists.html', 'promo.html']) {
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    bar = page.getByRole('group', {name:'보유 상태 선택', exact:true}).filter({has:page.locator('[data-quick-status]')});
+    await expect(bar).toBeVisible();
+    const chips = bar.locator('[data-quick-status]');
+    await expect(chips).toHaveText(['전체','보유','미보유']);
+    await expect(chips.nth(0)).toHaveAttribute('aria-pressed','true');
+    await chips.nth(2).click();
+    await expect(bar.locator('[aria-pressed="true"]')).toHaveText('미보유');
+    const grid = page.locator(url === 'artists.html' ? '#artist-card-grid' : '#promodex-card-grid');
+    await expect.poll(async () => {
+      const barBottom = await bar.evaluate(node => node.getBoundingClientRect().bottom + scrollY);
+      const gridTop = await grid.evaluate(node => node.getBoundingClientRect().top + scrollY);
+      return barBottom <= gridTop;
+    }).toBe(true);
+    await chips.nth(0).click();
+    await expect(bar.locator('[aria-pressed="true"]')).toHaveText('전체');
+  }
+});
+
+test('personal dex keeps mobile density preference in the shared toolbar', async ({page},info) => {
+  await page.addInitScript(() => localStorage.setItem('dcb-custom-dex-mobile-columns','4'));
+  await page.goto('custom.html',{waitUntil:'domcontentloaded'});
+  const bar=page.locator('#custom-workspace .collector-quick-controls');
+  await expect(bar.locator('[data-quick-status]')).toHaveText(['전체','보유','미보유']);
+  await expect(bar.locator('[aria-pressed="true"]')).toHaveText('전체');
+  const button=bar.locator('.dex-columns-button');
+  if (info.project.name === 'mobile') {
+    await expect(button).toHaveText('2열로 보기');
+    await expect(page.locator('body')).toHaveAttribute('data-custom-grid-columns','4');
+    // Exercise only the layout setting. The account-only workspace remains hidden.
+    await button.evaluate(el => el.click());
+    await expect(page.locator('body')).toHaveAttribute('data-custom-grid-columns','2');
+    await expect(button).toHaveText('4열로 보기');
+  } else {
+    await expect(button).toHaveCount(0);
+  }
+});
+
+test('collection progress opens exact existing totals without changing filters', async ({page}) => {
+  for (const [url,prefix,grid] of [
+    ['artists.html','artist','artist-card-grid'],
+    ['pokemon-collections.html?group='+encodeURIComponent('피카츄'),'catalog','catalog-grid']
+  ]) {
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    await expect(page.locator('#'+grid+' article').first()).toBeVisible({timeout:45000});
+    const button=page.getByRole('button',{name:'전체 수집 현황 상세 보기'});
+    const panel=page.locator('#dex-progress-details');
+    await expect(button).toBeVisible();
+    await expect(panel).toBeHidden();
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded','true');
+    await expect(panel).toBeVisible();
+    for(const [label,id] of [['전체','total'],['보유','owned'],['미보유','missing']]){
+      const value=(await page.locator('#'+prefix+'-'+id).textContent()).trim();
+      await expect(panel).toContainText(label+' '+value+'장');
+    }
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(panel).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded','false');
+  }
 });
