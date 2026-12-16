@@ -35,12 +35,72 @@
   };
   const mainPanel = () => document.querySelector(".catalog-panel:not(.promo-catalog-panel)");
 
+  // The compact bar is the visible graph; the original ring is hidden by CSS.
+  // Reuse rendered totals, never query or write account data.
+  function bindProgressDetails(hero, bar) {
+    const artist = hero.querySelector("#artist-progress-ring");
+    const pokemon = hero.querySelector("#catalog-progress-ring") &&
+      document.getElementById("pokemon-prev");
+    if (!artist && !pokemon) return;
+    const prefix = artist ? "artist" : "catalog";
+    const panel = make("div", "dex-progress-details");
+    panel.id = "dex-progress-details";
+    panel.hidden = true;
+    const summary = make("p");
+    summary.setAttribute("aria-live", "polite");
+    panel.append(summary);
+    const button = make("button", "dex-progress-trigger");
+    button.setAttribute("aria-label", "전체 수집 현황 상세 보기");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", panel.id);
+    bar.replaceWith(button);
+    button.append(bar);
+    button.after(panel);
+    button.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      button.setAttribute("aria-expanded", String(!panel.hidden));
+      if (!panel.hidden) syncProgressDetails(hero);
+    });
+    panel.dataset.prefix = prefix;
+  }
+
+  function syncProgressDetails(hero) {
+    const panel = hero.querySelector(".dex-progress-details");
+    if (!panel || panel.hidden) return;
+    const prefix = panel.dataset.prefix;
+    const value = id => document.getElementById(id)?.textContent.trim() || "—";
+    const label = prefix === "artist" ? "전체 작가" : "전체 포켓몬";
+    const overall = label + " · 전체 " + value(prefix + "-total") + "장 · 보유 " +
+      value(prefix + "-owned") + "장 · 미보유 " + value(prefix + "-missing") +
+      "장 · " + value(prefix + "-rate");
+    let selected;
+    if (prefix === "artist") {
+      const total = Number(value("selected-total").replace(/,/g, ""));
+      const owned = Number(value("selected-owned").replace(/,/g, ""));
+      if (Number.isFinite(total) && Number.isFinite(owned)) {
+        selected = value("selected-artist-name") + " · 전체 " + total + "장 · 보유 " +
+          owned + "장 · 미보유 " + (total - owned) + "장 · " + value("selected-rate") + "%";
+      }
+    } else {
+      const match = value("selected-progress").match(/([\\d,]+)\\s*\\/\\s*([\\d,]+)장/);
+      if (match) {
+        const owned = Number(match[1].replace(/,/g, ""));
+        const total = Number(match[2].replace(/,/g, ""));
+        selected = value("selected-name") + " · 전체 " + total + "장 · 보유 " +
+          owned + "장 · 미보유 " + (total - owned) + "장 · " +
+          (total ? Math.round(owned / total * 1000) / 10 : 0) + "%";
+      }
+    }
+    set(panel.firstElementChild, "textContent", overall + (selected ? "\n" + selected : ""));
+  }
+
   function buildHero(hero) {
     if (hero.querySelector(".dex-progress")) return;
     const bar = make("div", "dex-progress");
     bar.setAttribute("aria-hidden", "true");
     bar.append(make("i"));
     hero.append(bar);
+    bindProgressDetails(hero, bar);
     const copy = hero.querySelector(".hero-progress-copy");
     if (copy) copy.append(make("em", "dex-rate"));
   }
@@ -210,6 +270,7 @@
     document.body.classList.add("dex-compact");
     buildHero(hero);
     syncHero();
+    syncProgressDetails(hero);
     syncColumnButton(quick);
     if (!mainPanel()?.querySelector(".results-bar")) return;
     if (!tools) buildTools(quick);
