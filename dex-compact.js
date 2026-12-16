@@ -54,7 +54,7 @@
     button.setAttribute("aria-expanded", "false");
     button.setAttribute("aria-controls", panel.id);
     bar.replaceWith(button);
-    button.append(bar);
+    button.append(bar, make("span", "dex-progress-label", "수집 현황 상세 보기"));
     button.after(panel);
     button.addEventListener("click", () => {
       panel.hidden = !panel.hidden;
@@ -96,7 +96,7 @@
 
   function buildHero(hero) {
     if (hero.querySelector(".dex-progress")) return;
-    const bar = make("div", "dex-progress");
+    const bar = make("span", "dex-progress");
     bar.setAttribute("aria-hidden", "true");
     bar.append(make("i"));
     hero.append(bar);
