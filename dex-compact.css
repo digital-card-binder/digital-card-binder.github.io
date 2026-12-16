@@ -490,3 +490,6 @@ body.dex-compact .dex-progress-trigger:focus-visible {outline:3px solid #6554c8;
 body.dex-compact .dex-progress-details {grid-column:1/-1;padding:8px 12px;border:1px solid #cfdae4;border-radius:8px;color:#17314f;background:#fff;}
 body.dex-compact .dex-progress-details[hidden] {display:none!important;}
 body.dex-compact .dex-progress-details p {margin:0;white-space:pre-line;font-size:.82rem;line-height:1.7;}
+
+body.dex-compact .dex-progress-trigger .dex-progress {display:block;}
+body.dex-compact .dex-progress-label {display:block;text-align:right;font-size:.75rem;color:#4b6076;margin-top:4px;}
