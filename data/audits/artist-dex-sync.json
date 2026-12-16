@@ -1,16 +1,16 @@
 {
- "tcgdexRef": "210c45841b238fb4423f2ab827e53751df8b27a4",
+ "tcgdexRef": "53ef0d2faf7edbc273d84412fcded747402bd8e2",
  "artistCount": 307,
  "cardCount": 19149,
  "addedCount": 0,
  "added": {},
  "heldCount": 1259,
  "heldByReason": {
-  "image-unavailable": 807,
+  "image-unavailable": 806,
   "name-mismatch": 222,
   "no-visual-match": 76,
   "no-korean-catalog-row": 138,
-  "name-ambiguous": 15,
+  "name-ambiguous": 16,
   "unknown-species": 1
  },
  "held": [
@@ -1772,6 +1772,15 @@
    "artist": "Ken Sugimori",
    "tcgdexPath": "S/SJ/027.ts",
    "reason": "image-unavailable"
+  },
+  {
+   "artist": "Ken Sugimori",
+   "tcgdexPath": "S/S8a/029.ts",
+   "reason": "name-ambiguous",
+   "candidates": [
+    3,
+    29
+   ]
   },
   {
    "artist": "Ken Sugimori",
@@ -6331,11 +6340,6 @@
   },
   {
    "artist": "Toyste Beach",
-   "tcgdexPath": "S/S8/126.ts",
-   "reason": "image-unavailable"
-  },
-  {
-   "artist": "Toyste Beach",
    "tcgdexPath": "SM/SM11/091.ts",
    "reason": "no-visual-match"
   },
@@ -7441,7 +7445,7 @@
    "reason": "image-unavailable"
   }
  ],
- "nameDictionarySize": 638,
+ "nameDictionarySize": 654,
  "crosscheckAddedCount": 0,
  "crosscheckAdded": {},
  "crosscheckHeldCount": 51,
@@ -7932,7 +7936,7 @@
   "REOspikee",
   "Yusuke Kozaki"
  ],
- "conflictCount": 429,
+ "conflictCount": 433,
  "conflicts": [
   {
    "artist": "5ban Graphics",
@@ -7944,6 +7948,17 @@
    ],
    "tcgdexPath": "SV/SV4K/061.ts",
    "visualDistance": 2.84
+  },
+  {
+   "artist": "5ban Graphics",
+   "set": "S8a",
+   "cardNumber": "025/028",
+   "card": "피카츄 V-UNION",
+   "alsoCreditedTo": [
+    "Hitoshi Ariga"
+   ],
+   "tcgdexPath": "S/S8a/025.ts",
+   "visualDistance": null
   },
   {
    "artist": "5ban Graphics",
@@ -7966,6 +7981,28 @@
    ],
    "tcgdexPath": "S/S4a/164.ts",
    "visualDistance": 5.5
+  },
+  {
+   "artist": "5ban Graphics",
+   "set": "S4a",
+   "cardNumber": "320/190 SSR",
+   "card": "크로뱃 VMAX",
+   "alsoCreditedTo": [
+    "PLANETA Tsuji"
+   ],
+   "tcgdexPath": "S/S4a/320.ts",
+   "visualDistance": null
+  },
+  {
+   "artist": "5ban Graphics",
+   "set": "S4a",
+   "cardNumber": "324/190 SSR",
+   "card": "메타몽 VMAX",
+   "alsoCreditedTo": [
+    "PLANETA Tsuji"
+   ],
+   "tcgdexPath": "S/S4a/324.ts",
+   "visualDistance": null
   },
   {
    "artist": "5ban Graphics",
@@ -11728,6 +11765,17 @@
    ],
    "tcgdexPath": "SV/SV1V/069.ts",
    "visualDistance": 5.33
+  },
+  {
+   "artist": "Toyste Beach",
+   "set": "S8",
+   "cardNumber": "127/100 UR",
+   "card": "트레이닝 코트",
+   "alsoCreditedTo": [
+    "5ban Graphics"
+   ],
+   "tcgdexPath": "S/S8/126.ts",
+   "visualDistance": null
   },
   {
    "artist": "Toyste Beach",
