@@ -164,6 +164,44 @@
     return verifiedClassic.has(key) ? "/assets/verified-cards/" + key + ".avif" : source;
   }
 
+  // Keep the legacy archive URL as the wishlist identity.
+  const verifiedAdv = Object.freeze({
+    "cdn.collectory.cc/a98f31f222de05a6.webp": "assets/verified-cards/adv1-a_001.avif",
+    "cdn.collectory.cc/4b03278e306d6d65.webp": "assets/verified-cards/adv1-a_002.avif",
+    "cdn.collectory.cc/aeae25fb7378eb90.webp": "assets/verified-cards/adv1-a_003.avif",
+    "cdn.collectory.cc/133ef61ecc71e417.webp": "assets/verified-cards/adv1-a_004.avif",
+    "cdn.collectory.cc/b9aff0953101b4da.webp": "assets/verified-cards/adv1-a_005.avif",
+    "cdn.collectory.cc/9196c7fca3b079a9.webp": "assets/verified-cards/adv1-a_006.avif",
+    "cdn.collectory.cc/76dae98812ef5204.webp": "assets/verified-cards/adv1-a_007.avif",
+    "cdn.collectory.cc/722a298d3f25aef3.webp": "assets/verified-cards/adv1-a_013.avif",
+    "cdn.collectory.cc/30db2324149244e4.webp": "assets/verified-cards/adv1-k_001.avif",
+    "cdn.collectory.cc/d0a62fbad0f9b2f7.webp": "assets/verified-cards/adv1-k_002.avif",
+    "cdn.collectory.cc/607acfb4f425003a.webp": "assets/verified-cards/adv1-k_003.avif",
+    "cdn.collectory.cc/58554ab203a571c5.webp": "assets/verified-cards/adv1-k_004.avif",
+    "cdn.collectory.cc/457415e916723c70.webp": "assets/verified-cards/adv1-k_005.avif",
+    "cdn.collectory.cc/a6e2429e77fac203.webp": "assets/verified-cards/adv1-k_006.avif",
+    "cdn.collectory.cc/fad3c853dd95cf06.webp": "assets/verified-cards/adv1-k_007.avif",
+    "cdn.collectory.cc/37f4e867f4784931.webp": "assets/verified-cards/adv1-k_008.avif",
+    "cdn.collectory.cc/cb8ec337f1bcacec.webp": "assets/verified-cards/adv1-k_009.avif",
+    "cdn.collectory.cc/258102f9ff9f30ee.webp": "assets/verified-cards/adv1-k_010.avif",
+    "cdn.collectory.cc/749ec7997decb04b.webp": "assets/verified-cards/adv1-k_011.avif",
+    "cdn.collectory.cc/5ff37fbd9fa29b98.webp": "assets/verified-cards/adv1-k_012.avif",
+    "cdn.collectory.cc/b2f56271cfaafe6d.webp": "assets/verified-cards/adv1-k_013.avif",
+    "cdn.collectory.cc/69b99a12b4540242.webp": "assets/verified-cards/adv1-k_014.avif",
+    "cdn.collectory.cc/e467869d3bc76b9f.webp": "assets/verified-cards/adv1-k_015.avif",
+    "cdn.collectory.cc/e09a1f6acb0f6b2c.webp": "assets/verified-cards/adv1-k_016.avif",
+    "cdn.collectory.cc/b202aa859e7f5e71.webp": "assets/verified-cards/adv1-k_017.avif",
+    "cdn.collectory.cc/0a8b2cdceca51e46.webp": "assets/verified-cards/adv1-k_018.avif",
+    "cdn.collectory.cc/1d8904bc1f1cfb43.webp": "assets/verified-cards/adv1-k_019.avif",
+    "cdn.collectory.cc/3230a7f1244c14b2.webp": "assets/verified-cards/adv1-m_001.avif",
+    "cdn.collectory.cc/ce544ca28b9bd59c.webp": "assets/verified-cards/adv1-m_003.avif",
+    "cdn.collectory.cc/a0ae8fa99035b5dd.webp": "assets/verified-cards/adv1-m_006.avif",
+    "cdn.collectory.cc/2441be45936d9e48.webp": "assets/verified-cards/adv1-m_007.avif",
+    "cdn.collectory.cc/f365929b29038327.webp": "assets/verified-cards/adv1-m_008.avif",
+    "cdn.collectory.cc/fda1cf14a951222a.webp": "assets/verified-cards/adv1-m_009.avif",
+    "cdn.collectory.cc/ff67c311ed77a42c.webp": "assets/verified-cards/adv1-m_010.avif"
+  });
+
   function displaySource(url, page = window.location.pathname) {
     if (url && url.split(/[?#]/, 1)[0] === CONFIG.modernBase + "/data/wmimages/S/S-P/S-P_115.webp") {
       return "/assets/verified-cards/sp_115.avif";
@@ -173,6 +211,8 @@
     if (path === CONFIG.legacyBase + "/data/wmimages/SM/SM6A/SM6A_062.webp") {
       return "/assets/verified-cards/sm6a_062.avif";
     }
+    const adv = verifiedAdv[path.slice(CONFIG.legacyBase.length + "/external/".length)];
+    if (adv) return "/" + adv;
     if (pendingArtwork.has(path)) return FALLBACK_IMAGE;
     // XYD energy cards have no printed collector number. The legacy index
     // assigns Fire to 019, but the Korean Fire scan is archived as 020.
@@ -303,7 +343,7 @@
   }
 
   window.DigitalCardBinderImageCdn = Object.freeze({
-    version: "2026-12-15.5",
+    version: "2026-12-16.1",
     canonicalSource: image => archiveSources.get(image) || "",
     repairSource,
     reviewedSource,
