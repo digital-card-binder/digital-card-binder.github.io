@@ -82,7 +82,7 @@
           owned + "장 · 미보유 " + (total - owned) + "장 · " + value("selected-rate") + "%";
       }
     } else {
-      const match = value("selected-progress").match(/([\\d,]+)\\s*\\/\\s*([\\d,]+)장/);
+      const match = value("selected-progress").match(/([\d,]+)\s*\/\s*([\d,]+)장/);
       if (match) {
         const owned = Number(match[1].replace(/,/g, ""));
         const total = Number(match[2].replace(/,/g, ""));
