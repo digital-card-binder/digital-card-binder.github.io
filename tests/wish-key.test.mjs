@@ -22,3 +22,18 @@ test("wish key: same-name custom cards stay distinct", () => {
   assert.notEqual(keyFor({ ...base, image: "./assets/cards/a.webp" }), keyFor({ ...base, image: "./assets/cards/b.webp" }));
   assert.equal(keyFor({ ...base, id: "c1" }), keyFor({ ...base, id: "c1" }));
 });
+
+test("wish aliases: existing numbered records group across case and image format, without deleting data", () => {
+  const window = { DigitalCardBinder: {} };
+  vm.runInNewContext(fs.readFileSync("core/wish/wishlist.js", "utf8"), { window, console, URL, Date, Map, Set, Promise });
+  const api = window.DigitalCardBinder.wishlist;
+  const image = "https://x.pages.dev/data/wmimages/SV/SV1S/SV1S_001.png";
+  api.state.items.set("old1", { n: "피카츄", i: image, a: 1 });
+  api.state.items.set("old2", { n: "피카츄", i: image.toLowerCase().replace(".png", ".webp"), a: 2 });
+  api.state.items.set("variant", { n: "피카츄", i: image.replace("_001", "_001_reverse"), a: 3 });
+  api.state.items.set("other", { n: "피카츄", i: image.replace("_001", "_002"), a: 4 });
+  assert.equal(api.list().length, 3);
+  assert.equal(api.state.items.size, 4);
+  assert.equal(api.has({ name: "피카츄", image, page: "./ar.html" }), true);
+  assert.equal(api.has({ name: "피카츄", image: image.replace("_001", "_003") }), false);
+});
