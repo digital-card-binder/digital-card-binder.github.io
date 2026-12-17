@@ -64,7 +64,12 @@
       if (mirrored && /^\/data\/wmimages\//i.test(path)) {
         return path.replace(/\.(?:avif|gif|jpe?g|png|webp)$/i, "").toLowerCase();
       }
-      return url.hostname + path;
+      const siteHost = new URL(window.location?.href || "https://digital-card-binder.github.io/").hostname;
+      if ((url.hostname === siteHost || url.hostname === "digital-card-binder.github.io" ||
+          url.hostname === "dcb-card-images-local-2026.pages.dev") && path.startsWith("/assets/")) {
+        return "site:" + path;
+      }
+      return url.hostname + path + url.search;
     } catch {
       return "";
     }
@@ -96,7 +101,10 @@
             const slot = code.startsWith(set + "_") && code.slice(set.length + 1).match(/^(\d{1,4})(?:\/\d{1,4})?$/);
             if (!slot || !name) continue;
             const number = Number(slot[1]);
-            const images = [card.image, card.originalImage, card.catalogImageOriginal, overrides?.sets?.[set]?.[code]];
+            const sources = [card.image, card.originalImage, card.catalogImageOriginal, overrides?.sets?.[set]?.[code]];
+            const cdn = window.DigitalCardBinderImageCdn;
+            // Use archive routes only. Display aliases may intentionally reuse artwork.
+            const images = sources.flatMap((image) => [image, image && cdn?.destinationFor?.(image)]);
             for (const image of images) {
               const path = imageIdentity(image);
               if (!path) continue;

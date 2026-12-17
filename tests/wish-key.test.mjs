@@ -57,6 +57,7 @@ test("wishlist catalog only joins unambiguous images and preserves numbered vari
   const identity = (image) => api.officialIdentity({ name: "피카츄", image });
   assert.ok(identity(official));
   assert.equal(identity(official), identity(alternate));
+  assert.equal(identity(official), identity("https://dcb-card-images-local-2026.pages.dev" + alternate));
   assert.equal(identity(shared), "");
   assert.notEqual(identity(official.replace("_001", "_001_reverse")), identity(official));
   assert.equal(api.officialIdentity({ name: "다른 이름", image: alternate }), "");
