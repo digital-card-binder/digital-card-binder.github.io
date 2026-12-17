@@ -45,6 +45,40 @@
     return `f_${hashText([info?.page, info?.name, info?.tag, identity].map((part) => cleanText(part, 200)).join("|"))}`;
   }
 
+
+  // Only explicit numbered official card paths qualify. Keep suffixes (print
+  // variants), set codes and card names distinct; never infer from artwork.
+  function officialIdentity(info) {
+    const image = String(info?.image || info?.i || "");
+    const match = image.match(/\/wmimages\/([^/?#]+)\/([^/?#]+)\/([^/?#]+)\.(?:avif|gif|jpe?g|png|webp)(?:$|[?#])/i);
+    if (!match) return "";
+    const [, era, set, file] = match;
+    if (!/^[a-z0-9+-]+$/i.test(set) || !file.toLowerCase().startsWith(set.toLowerCase() + "_") ||
+        !/^\d{1,4}(?:[-_][a-z0-9]+)*$/i.test(file.slice(set.length + 1))) return "";
+    const name = cleanText(info?.name || info?.n, 60).normalize("NFC").toLowerCase();
+    return name ? JSON.stringify([era.toLowerCase(), set.toLowerCase(), file.toLowerCase(), name]) : "";
+  }
+
+  function matchingKeys(info) {
+    const key = keyFor(info);
+    const identity = officialIdentity(info);
+    return [...state.items].filter(([storedKey, item]) =>
+      storedKey === key || (identity && officialIdentity(item) === identity)
+    ).map(([storedKey]) => storedKey);
+  }
+
+  function groupedEntries() {
+    const seen = new Set();
+    return [...state.items.entries()].sort((a, b) => (b[1].a || 0) - (a[1].a || 0))
+      .filter(([, item]) => {
+        const identity = officialIdentity(item);
+        if (!identity) return true;
+        if (seen.has(identity)) return false;
+        seen.add(identity);
+        return true;
+      });
+  }
+
   function normalizeItem(info) {
     return {
       n: cleanText(info.name, 60),
@@ -235,7 +269,9 @@
     if (state.status === "signed-out") return "signed-out";
     if (state.status !== "ready") return "error";
     const key = keyFor(info);
-    const had = state.items.has(key);
+    const matches = matchingKeys(info);
+    const had = matches.length > 0;
+    if (had) return removeKey(matches[0]);
     if (!had && state.items.size >= MAX_ITEMS) return "full";
 
     const previous = state.items.get(key);
@@ -261,22 +297,33 @@
     if (state.status === "signed-out") return "signed-out";
     if (state.status !== "ready") return "error";
     if (!state.items.has(key)) return "missing";
-    const previous = state.items.get(key);
-    state.items.delete(key);
+    const item = state.items.get(key);
+    const identity = officialIdentity(item);
+    const keys = [...state.items].filter(([k, value]) => k === key || (identity && officialIdentity(value) === identity)).map(([k]) => k);
+    const previous = keys.map(k => [k, state.items.get(k)]);
+    keys.forEach(k => state.items.delete(k));
     notify();
     try {
-      await write(key, null);
+      if (keys.length === 1) await write(key, null);
+      else {
+        const { writeBatch, FieldPath, deleteField, serverTimestamp } = firebase.firestoreModule;
+        const batch = writeBatch(firebase.db);
+        const fields = keys.flatMap(k => [new FieldPath("items", k), deleteField()]);
+        batch.update(walletRef(), ...fields, "updatedAt", serverTimestamp());
+        if (isPublic()) batch.set(mirrorRef(), { schemaVersion: 1, items: itemsObject(), updatedAt: serverTimestamp() });
+        await batch.commit();
+      }
       return "removed";
     } catch (error) {
       console.warn("위시카드 저장 실패", error);
-      state.items.set(key, previous);
+      previous.forEach(([k, value]) => state.items.set(k, value));
       notify();
       return "error";
     }
   }
 
   function has(info) {
-    return state.items.has(keyFor(info));
+    return matchingKeys(info).length > 0;
   }
 
   // 도감 보유 기록을 읽기만 한다(쓰기 없음). 문서가 없으면 {} , 읽을 수 없으면 null.
@@ -299,7 +346,7 @@
   }
 
   function list() {
-    return [...state.items.entries()]
+    return groupedEntries()
       .map(([key, value]) => ({ key, ...value }))
       .sort((left, right) => (right.a || 0) - (left.a || 0));
   }
