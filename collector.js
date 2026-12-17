@@ -305,7 +305,8 @@
   function renderWish(snapshot) {
     if (!elements.wish || !elements.wishGrid || !snapshot?.exists?.()) return;
     const data = snapshot.data() || {};
-    const items = Object.values(data.items && typeof data.items === "object" ? data.items : {})
+    const rawItems = data.items && typeof data.items === "object" ? data.items : {};
+    const items = (window.DigitalCardBinder?.wishlist?.groupPublicItems?.(rawItems) || Object.values(rawItems))
       .filter((item) => item && typeof item === "object" && clean(item.n))
       .sort((left, right) => (Number(right.a) || 0) - (Number(left.a) || 0))
       .slice(0, 300);
@@ -414,6 +415,7 @@
       renderProfile(profile);
       renderCollections(projections);
       renderBinders(binders);
+      if (wishSnapshot?.exists?.()) await window.DigitalCardBinder?.wishlist?.prepareIdentity?.();
       renderWish(wishSnapshot);
       elements.loading.hidden = true;
     } catch (error) {
@@ -424,3 +426,4 @@
 
   void initialize();
 })();
+
