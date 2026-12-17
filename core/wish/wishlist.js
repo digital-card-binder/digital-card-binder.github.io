@@ -67,9 +67,9 @@
     ).map(([storedKey]) => storedKey);
   }
 
-  function groupedEntries() {
+  function groupedEntries(items = state.items) {
     const seen = new Set();
-    return [...state.items.entries()].sort((a, b) => (b[1].a || 0) - (a[1].a || 0))
+    return [...items.entries()].sort((a, b) => (b[1].a || 0) - (a[1].a || 0))
       .filter(([, item]) => {
         const identity = officialIdentity(item);
         if (!identity) return true;
@@ -114,7 +114,7 @@
   }
 
   function itemsObject() {
-    return Object.fromEntries(state.items);
+    return Object.fromEntries(groupedEntries());
   }
 
   async function loadPublicId() {
@@ -246,7 +246,7 @@
       const batch = writeBatch(firebase.db);
       batch.set(
         walletRef(),
-        { schemaVersion: 1, items: itemsObject(), visibility: next, updatedAt: serverTimestamp() },
+        { schemaVersion: 1, items: Object.fromEntries(state.items), visibility: next, updatedAt: serverTimestamp() },
       );
       if (state.publicId) {
         if (visible) batch.set(mirrorRef(), { schemaVersion: 1, items: itemsObject(), updatedAt: serverTimestamp() });
@@ -358,6 +358,7 @@
 
   root.wishlist = Object.freeze({
     MAX_ITEMS,
+    groupPublicItems: items => groupedEntries(new Map(Object.entries(items || {}))).map(([, value]) => value),
     state,
     keyFor,
     ready,
