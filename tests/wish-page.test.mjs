@@ -177,7 +177,7 @@ test("wish page contract: markup, shared storage and exact-key removal", () => {
   assert.match(list, /readCollectionSnapshot/, "분할 저장된(overrideShards) 보유 기록까지 읽어야 한다");
   assert.match(read("collector-collection-registry.js"), /groupCode: cleanString\(group\.code/);
   assert.match(list, /async function removeKey\(key\)/);
-  assert.match(list, /if \(!state\.items\.has\(key\)\) return "missing";/, "없는 키는 새로 담지 않는다");
+  assert.match(list, /if \(!items\.has\(key\)\) return \{ status: "missing", visibility \};/, "없는 키는 새로 담지 않는다");
   const css = read("wish.css");
   assert.match(css, /\.wish-grid\[data-columns="3"\]/);
   assert.match(css, /\.wish-grid\[data-columns="4"\]/);
@@ -195,3 +195,4 @@ test("card-level deep link: wish links carry card code and series page scrolls t
   assert.match(catalog, /get\("card"\)/);
   assert.match(read("catalog.css"), /\.is-linked-card/);
 });
+

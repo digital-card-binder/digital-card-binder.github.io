@@ -415,6 +415,7 @@
       renderProfile(profile);
       renderCollections(projections);
       renderBinders(binders);
+      if (wishSnapshot?.exists?.()) await window.DigitalCardBinder?.wishlist?.prepareIdentity?.();
       renderWish(wishSnapshot);
       elements.loading.hidden = true;
     } catch (error) {
@@ -425,3 +426,4 @@
 
   void initialize();
 })();
+

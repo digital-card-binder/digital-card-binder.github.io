@@ -107,9 +107,10 @@
     return COLLECTION_BY_FILE[file] || "";
   }
 
-  function imageKeys(url) {
+  function imageKeys(url, name) {
     const text = String(url || "");
-    const keys = [];
+    const identity = wishlist.officialIdentity?.({ image: url, name });
+    const keys = identity ? [`card:${identity}`] : [];
     const wm = text.match(/\/wmimages\/(.+?)\.(?:avif|gif|jpe?g|png|webp)(?:$|[?#])/i);
     if (wm) keys.push(`w:${wm[1].toLowerCase()}`);
     try {
@@ -136,7 +137,7 @@
       for (const image of catalogItem.images || []) {
         const urls = [image, cdn?.resolve?.(image)];
         for (const url of urls) {
-          for (const key of imageKeys(url)) {
+          for (const key of imageKeys(url, catalogItem.name)) {
             // 위시에 담긴 카드의 이미지 키만 보관한다.
             if (wantedKeys && !wantedKeys.has(key)) continue;
             // 같은 이미지가 여러 묶음에 있으면 하나라도 보유로 표시된 경우를 보유로 본다.
@@ -158,7 +159,7 @@
   function ownershipEntry(item) {
     const map = ownership.maps.get(collectionOf(item));
     if (!map) return null;
-    for (const key of imageKeys(item.i)) {
+    for (const key of imageKeys(item.i, item.n)) {
       if (map.has(key)) return map.get(key);
     }
     return null;
@@ -199,7 +200,7 @@
       ownership.tried.add(collectionId);
       const wantedKeys = new Set();
       for (const item of items) {
-        if (collectionOf(item) === collectionId) imageKeys(item.i).forEach((key) => wantedKeys.add(key));
+        if (collectionOf(item) === collectionId) imageKeys(item.i, item.n).forEach((key) => wantedKeys.add(key));
       }
       loadOwnership(collectionId, wantedKeys)
         .catch((error) => console.warn("보유 표시를 준비하지 못했습니다.", error))
@@ -470,12 +471,13 @@
     remove.addEventListener("click", async () => {
       remove.disabled = true;
       const info = { name: item.n, tag: item.t, image: item.i, page: item.p };
-      const toggle = window.DigitalCardBinder?.wishToggleWithToast;
-      // 목록에 있는 항목 그대로 정확히 빼야 하므로, 키가 달라질 수 있는 항목은 저장된 키로 뺀다.
-      const result = wishlist.has(info)
-        ? (toggle ? await toggle(info) : await wishlist.toggle(info))
-        : await wishlist.removeKey(item.key);
-      if (result === "error") remove.disabled = false;
+      const result = await wishlist.removeKey(item.key);
+      if (result === "removed") {
+        window.DigitalCardBinder?.wishToast?.("위시에서 뺐어요.", () => wishlist.toggle(info));
+      } else {
+        remove.disabled = false;
+        if (result === "error") window.DigitalCardBinder?.wishToast?.("위시에서 빼지 못했어요. 잠시 후 다시 시도해 주세요.");
+      }
     });
 
     article.append(open, remove);
@@ -611,3 +613,4 @@
   render();
   wishlist.ready().then(render);
 })();
+
