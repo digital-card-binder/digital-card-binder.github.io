@@ -128,12 +128,20 @@ function renderArtistOptions(query=""){
     select.value=selectedArtist?selectedArtist.name:ALL_KEY;
     return list;
   }
-  list.forEach(artist=>{
+  const collecting=list.filter(artist=>artist.cards.some(card=>card.owned));
+  const remaining=list.filter(artist=>!artist.cards.some(card=>card.owned));
+  for(const [label,artists] of [["수집 중인 작가",collecting],["미수집 작가",remaining]]){
+    if(!artists.length)continue;
+    const group=document.createElement("optgroup");
+    group.label=label;
+    artists.forEach(artist=>{
     const option=document.createElement("option");
     option.value=artist.name;
     option.textContent=`${artist.name} · ${artist.cards.length}장`;
-    select.append(option);
-  });
+    group.append(option);
+    });
+    select.append(group);
+  }
   if(selectedArtist&&list.some(artist=>artist.name===selectedArtist.name))select.value=selectedArtist.name;
   return list;
 }
@@ -279,6 +287,7 @@ async function toggleCompletion(card,button){
   try{
     const saved=await account.saveOwned(card.accountKey,!card.owned);
     card.owned=saved.owned;
+    renderArtistOptions($("artist-name-search")?.value||"");
     setSummary();
     if(activeArtistCard===card)updateDialog(card);
     render();
@@ -380,7 +389,9 @@ function renderOwnerChips(filtered){
     host.className="artist-owner-chips";
     $("artist-card-grid").before(host);
   }
-  const active=isAll()&&(statusFilter!=="all"||searchQuery.trim());
+  const defaultView=statusFilter==="all"&&!searchQuery.trim();
+  if(defaultView)filtered=filtered.filter(card=>card.owned);
+  const active=isAll();
   if(!active||!filtered.length){
     host.hidden=true;
     host.replaceChildren();
@@ -393,11 +404,11 @@ function renderOwnerChips(filtered){
   });
   const rows=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"en"));
   const title=document.createElement("strong");
-  const label=statusFilter==="owned"?"보유 카드가 있는 작가":statusFilter==="missing"?"미보유 카드가 있는 작가":"해당 카드가 있는 작가";
+  const label=defaultView?"수집 중인 작가":statusFilter==="owned"?"보유 카드가 있는 작가":statusFilter==="missing"?"미보유 카드가 있는 작가":"해당 카드가 있는 작가";
   title.textContent=`${label} ${rows.length}명`;
   const list=document.createElement("div");
   list.className="artist-owner-chip-list";
-  rows.slice(0,60).forEach(([name,count])=>{
+  (defaultView?rows:rows.slice(0,60)).forEach(([name,count])=>{
     const chip=document.createElement("button");
     chip.type="button";
     chip.className="artist-owner-chip";
@@ -416,7 +427,7 @@ function renderOwnerChips(filtered){
     });
     list.append(chip);
   });
-  if(rows.length>60){
+  if(!defaultView&&rows.length>60){
     const more=document.createElement("span");
     more.className="artist-owner-more";
     more.textContent=`외 ${rows.length-60}명`;
