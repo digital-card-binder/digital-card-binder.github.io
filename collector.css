@@ -4374,3 +4374,23 @@ body.collector-simple-dex .pokemon-card .card-tag {
   word-break: keep-all;
 }
 body.collector-simple-dex .pokemon-card .card-tag:empty { display: none; }
+
+/* Shared dex presentation: retain each grid's column and story layout. */
+body:is([data-catalog="series"],[data-catalog="ar"],[data-catalog="artist"],[data-catalog="fossil"],[data-catalog="promo"],[data-catalog="trainerPokemon"],[data-catalog="artThemes"]) :is(.card-grid,.art-theme-card-grid) {
+  gap: 9px;
+}
+body:is([data-catalog="series"],[data-catalog="ar"],[data-catalog="artist"],[data-catalog="fossil"],[data-catalog="promo"],[data-catalog="trainerPokemon"],[data-catalog="artThemes"]) :is(.search-field,.fossil-search-field,.promodex-search-field,.art-theme-search-field) {
+  min-width: 0;
+  max-width: 100%;
+}
+body:is([data-catalog="series"],[data-catalog="ar"],[data-catalog="artist"],[data-catalog="fossil"],[data-catalog="promo"],[data-catalog="trainerPokemon"],[data-catalog="artThemes"]) :is(.search-field,.fossil-search-field,.promodex-search-field,.art-theme-search-field) input[type="search"] {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+body:is([data-catalog="series"],[data-catalog="ar"],[data-catalog="artist"],[data-catalog="fossil"],[data-catalog="promo"],[data-catalog="trainerPokemon"],[data-catalog="artThemes"]) :is(.stats-grid,.results-bar) strong {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 690px) {
+  body:is([data-catalog="series"],[data-catalog="ar"],[data-catalog="artist"],[data-catalog="fossil"],[data-catalog="promo"],[data-catalog="trainerPokemon"],[data-catalog="artThemes"]) :is(.card-grid,.art-theme-card-grid) { gap: 6px; }
+}
