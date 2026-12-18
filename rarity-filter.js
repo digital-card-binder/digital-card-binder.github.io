@@ -8,7 +8,9 @@
   if (root.rarityFilter) return;
 
   const ORDER = [
-    "C", "U", "R", "RR", "RRR", "TR", "ACE", "AR", "SR", "CHR", "CSR", "HR", "UR", "SSR", "SAR", "MUR", "PROMO", "복각", "N",
+    "C", "U", "R", "RR", "RRR", "TR", "ACE", "AR", "CHR", "SR", "CSR", "SAR", "HR", "UR", "MUR",
+    "S", "SSR", "A", "K", "MA", "BWR", "FUR", "AMR", "SH", "H", "PRSM", "TD", "RGB",
+    "GX", "V", "VMAX", "ex", "LV.X", "몬스터볼 미러", "(빛)", "PR", "PROMO", "복각",
   ];
   const KNOWN = new Set([
     ...ORDER, "S", "K", "PR", "PRSM", "BWR", "FUR", "AMR", "SH", "MA", "TD",
@@ -70,10 +72,11 @@
   }
 
   const rank = (key) => {
-    if (key === "") return ORDER.length + 1;
+    if (["", "N", "—", "표기 없음", "미확인", "미구분"].includes(key)) return ORDER.length + 1;
     const position = ORDER.indexOf(key);
     return position === -1 ? ORDER.length : position;
   };
+  const compare = (a, b) => rank(a) - rank(b) || a.localeCompare(b, "ko");
 
   function create(options = {}) {
     const host = options.host;
@@ -93,7 +96,7 @@
     }
 
     function draw(counts) {
-      const keys = [...counts.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      const keys = [...counts.keys()].sort(compare);
       const nextSignature = keys.map((key) => `${key}:${counts.get(key)}`).join("|") + `#${selected}`;
       if (nextSignature === signature) return;
       signature = nextSignature;
@@ -158,5 +161,5 @@
     };
   }
 
-  root.rarityFilter = { create, resolve, load };
+  root.rarityFilter = { create, resolve, load, compare };
 })();
