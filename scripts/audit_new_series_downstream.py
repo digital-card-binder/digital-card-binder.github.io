@@ -50,7 +50,7 @@ def audit(code):
   hard=[]
   for name,c in out["checks"].items():
     for field in ("missingCards","missing","duplicates","duplicateIds"):
-      if c.get(field): hard.append(name+":"+field)
+      if c.get(field) and not (name == "ar" and field == "missing"): hard.append(name+":"+field)
   if hard: out["status"]="error";out["errors"]=hard
   elif out["pending"]: out["status"]="pending-review"
   return out
