@@ -55,7 +55,7 @@ def audit(code):
   elif out["pending"]: out["status"]="pending-review"
   return out
 def main():
-  p=argparse.ArgumentParser();p.add_argument("--set",action="append");p.add_argument("--strict",action="store_true");p.add_argument("--output");p.add_argument("--check",action="store_true");a=p.parse_args()
+  p=argparse.ArgumentParser();p.add_argument("--set",action="append");p.add_argument("--strict",action="store_true");p.add_argument("--fail-on-error",action="store_true");p.add_argument("--output");p.add_argument("--check",action="store_true");a=p.parse_args()
   codes=a.set or [g.get("code") for g in read("series.json")]; report={"schemaVersion":1,"sets":[audit(c) for c in codes if c]}
   serialized=json.dumps(report,ensure_ascii=False,indent=2)+"\\n"
   if a.output:
@@ -65,5 +65,5 @@ def main():
     else:
       target.parent.mkdir(parents=True,exist_ok=True);target.write_text(serialized,encoding="utf-8")
   print(serialized,end="")
-  return 1 if a.strict and any(x["status"]!="ok" for x in report["sets"]) else 0
+  return 1 if (a.strict and any(x["status"]!="ok" for x in report["sets"])) or (a.fail_on_error and any(x["status"]=="error" for x in report["sets"])) else 0
 if __name__=="__main__": raise SystemExit(main())
