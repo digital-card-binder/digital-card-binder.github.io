@@ -315,7 +315,10 @@ test('series card links stop adjusting scroll after the reader opens a card', as
   expect(result).toEqual({scheduled: 2, scrollCalls: 0});
 });
 
-test('artist rarity choices use the shared order and omit unrated labels', async ({page}) => {
+const hiddenRarityKeys = ['', 'N', '—', '표기 없음', '미확인', '미구분',
+  'S', 'A', 'K', 'H', 'GX', 'V', 'VMAX', '몬스터볼 미러', '(빛)'];
+
+test('artist rarity choices use the shared order and omit hidden rarities', async ({page}) => {
   await page.goto('artists.html', {waitUntil: 'domcontentloaded'});
   const group = page.getByRole('group', {name: '희귀도 선택'});
   await expect(group).toBeVisible({timeout: 45000});
@@ -326,7 +329,57 @@ test('artist rarity choices use the shared order and omit unrated labels', async
     return {keys, sorted: [...keys].sort(window.DigitalCardBinder.rarityFilter.compare)};
   });
   expect(keys).toEqual(sorted);
-  for (const invalid of ['', 'N', '—', '표기 없음', '미확인', '미구분']) {
+  for (const invalid of hiddenRarityKeys) {
     expect(keys).not.toContain(invalid);
   }
+});
+
+test('national rarity multiselect uses the shared visibility policy', async ({page}) => {
+  await page.goto('national.html', {waitUntil: 'domcontentloaded'});
+  const choices = page.locator('#rarity-filters button[data-rarity]');
+  await expect(choices.first()).toBeVisible({timeout: 45000});
+  const keys = await choices.evaluateAll(buttons => buttons.map(button => button.dataset.rarity));
+  expect(keys).toContain('C');
+  expect(keys).toContain('RR');
+  for (const invalid of hiddenRarityKeys) expect(keys).not.toContain(invalid);
+  await choices.filter({hasText: /^C /}).click();
+  await choices.filter({hasText: /^RR /}).click();
+  await expect(page.locator('#rarity-filters button[aria-pressed="true"]')).toHaveCount(2);
+});
+
+test('hidden rarities remain in status filters, search and collection statistics', async ({page}) => {
+  const makeCard = (index, rarity, owned) => ({
+    code: `svp_${index}`, accountKey: `promo:svp_${index}`, cardNumber: index,
+    name: `검증카드 ${index}`, set: 'SV-P', rarity, owned,
+  });
+  await page.route('**/data/promo.json*', route => route.fulfill({
+    json: {groups: [{code: 'PROMO-SV', name: '프로모', cards: [
+      makeCard('001', 'S', true), makeCard('002', 'V', false),
+      makeCard('003', 'C', true), makeCard('004', 'RR', false),
+    ]}]},
+  }));
+  await page.route('**/firebase-page-manager.js*', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: 'window.PokemonDexPageAccount = {ready: Promise.resolve(), applyGroups() {}};',
+  }));
+  await page.goto('promo.html', {waitUntil: 'domcontentloaded'});
+  const choices = page.getByRole('group', {name: '희귀도 선택'}).locator('button');
+  await expect(choices).toHaveText(['전체', 'C 1', 'RR 1']);
+  const cards = page.locator('#promodex-card-grid article');
+  await expect(cards).toHaveCount(4);
+  const status = page.locator('.collector-quick-controls');
+  await status.getByRole('button', {name: '보유', exact: true}).click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.filter({hasText: '검증카드 001'})).toBeVisible();
+  await status.getByRole('button', {name: '미보유', exact: true}).click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.filter({hasText: '검증카드 002'})).toBeVisible();
+  await status.getByRole('button', {name: '전체', exact: true}).click();
+  await page.locator('#promodex-search').fill('검증카드 002');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('검증카드 002');
+  await expect(page.locator('#promodex-total')).toHaveText('4');
+  await expect(page.locator('#promodex-owned')).toHaveText('2');
+  await expect(page.locator('#promodex-missing')).toHaveText('2');
+  await expect(page.locator('#promodex-rate')).toHaveText('50%');
 });
