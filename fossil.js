@@ -212,7 +212,7 @@ async function toggleOwned(card, button) {
     card.owned = Boolean(saved?.owned);
     setSummary();
     if (activeCard === card) updateDialog(card);
-    render();
+    render(card);
   } catch (error) {
     console.error(error);
     alert(error.message || "수집 상태를 저장하지 못했습니다.");
@@ -334,7 +334,7 @@ function closeDialog() {
   else dialog.removeAttribute("open");
 }
 
-function render() {
+function render(savedCard = null) {
   const cards = selectedCards();
   ensureRarityFilter()?.update(cards);
   const owned = cards.filter((card) => card.owned).length;
@@ -349,7 +349,30 @@ function render() {
 
   const shown = cards.filter(matches);
   const grid = fossilEl("fossil-card-grid");
-  grid.replaceChildren(...shown.map(createCard));
+  // Ownership-only refresh: retain existing DOM when list membership is unchanged.
+  const existing = Array.from(grid.children);
+  const index = shown.indexOf(savedCard);
+  const article = existing[index];
+  if (savedCard && article && existing.length === shown.length && existing.every((node, i) => node.__dcbCard === shown[i])) {
+    article.classList.toggle("is-missing", !savedCard.owned);
+    const badge = article.querySelector(".card-topline .status-badge");
+    if (badge) {
+      badge.className = `status-badge ${savedCard.owned ? "is-owned" : "is-missing"}`;
+      badge.textContent = savedCard.owned ? "보유" : "미보유";
+    }
+    const button = article.querySelector(".collection-complete-button");
+    if (button) updateComplete(button, savedCard);
+  } else {
+    const anchor = savedCard ? existing.find(node => node.__dcbCard !== savedCard && node.getBoundingClientRect().bottom > 0 && shown.includes(node.__dcbCard)) : null;
+    const top = anchor?.getBoundingClientRect().top;
+    const scrollY = window.scrollY;
+    grid.replaceChildren(...shown.map(card => { const node = createCard(card); node.__dcbCard = card; return node; }));
+    if (savedCard) {
+      const next = anchor && Array.from(grid.children).find(node => node.__dcbCard === anchor.__dcbCard);
+      const shift = next ? next.getBoundingClientRect().top - top : scrollY - window.scrollY;
+      if (Math.abs(shift) > 1) window.scrollTo({top: Math.max(0, window.scrollY + shift), behavior: "instant"});
+    }
+  }
   grid.setAttribute("aria-busy", "false");
   fossilEl("fossil-result-count").textContent = shown.length;
   fossilEl("fossil-empty").hidden = shown.length !== 0;
