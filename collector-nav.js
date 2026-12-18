@@ -1333,6 +1333,7 @@
     "people",
     "trainerPokemon",
     "fossil",
+    "promo",
     "world",
     "artThemes",
   ]);
@@ -1344,6 +1345,7 @@
     artist: ".artist-selection-summary",
     trainerPokemon: ".tp-selection-summary",
     fossil: ".fossil-selection-summary",
+    promo: ".promodex-selection-summary",
     artThemes: ".art-theme-selected-summary",
   });
   const SIMPLE_DEX_PRIMARY_SELECTORS = Object.freeze({
