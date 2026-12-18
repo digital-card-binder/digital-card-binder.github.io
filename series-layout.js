@@ -20,7 +20,7 @@
       legacyStorageKey: "pokemonDexCompactCardColumnsV1",
     },
     mobile: {
-      columns: ["2", "3", "4"],
+      columns: ["2", "4"],
       defaultColumns: "2",
       storageKey: "pokemonDexSeriesMobileColumnsV1",
       legacyStorageKey: "pokemonDexMobileCardColumnsV1",
