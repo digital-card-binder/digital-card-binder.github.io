@@ -257,3 +257,18 @@ test('series and promo share the visible card density control', async ({page}, i
     await expect.poll(columns).toBe(next);
   }
 });
+
+test('the existing rarity grouping is reachable from the card list', async ({page}) => {
+  await page.goto('series.html?group=M6a', {waitUntil: 'domcontentloaded'});
+  const grid = page.locator('#catalog-grid');
+  await expect(grid.locator('article').first()).toBeVisible({timeout: 45000});
+  const toggle = page.getByText('등급별 묶기', {exact: true});
+  const headings = grid.locator('.rarity-group-head');
+  await expect(toggle).toBeVisible();
+  await expect(headings).toHaveCount(0);
+  await toggle.click();
+  await expect(headings.first()).toBeVisible();
+  expect(await headings.count()).toBeGreaterThan(1);
+  await toggle.click();
+  await expect(headings).toHaveCount(0);
+});
