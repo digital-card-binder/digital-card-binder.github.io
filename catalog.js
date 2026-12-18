@@ -1319,17 +1319,22 @@ function updateCompletionButton(button, card) {
   button.textContent = owned ? "✓ 수집완료" : "수집완료";
 }
 
+function renderedCatalogCardNodes() {
+  const grid = $("catalog-grid");
+  return groupByRarity ? grid?.querySelectorAll(":scope > .catalog-card") : grid?.children;
+}
+
 // Keep the clicked card (or the next card when a status filter removes it)
 // at the same viewport position after a Firestore ownership save. Rebuilding
 // a large grid used to detach the focused card and jump PC users to the top.
 function captureCatalogSavePosition(card) {
-  const grid = $("catalog-grid");
+  const nodes = renderedCatalogCardNodes();
   const index = renderedCards.indexOf(card);
   const choices = status === "all"
     ? [index, index + 1, index - 1]
     : [index + 1, index - 1, index];
   for (const i of choices) {
-    const node = i >= 0 ? grid?.children[i] : null;
+    const node = nodes?.[i];
     if (node && renderedCards[i]) {
       return {
         card: renderedCards[i],
@@ -1342,9 +1347,8 @@ function captureCatalogSavePosition(card) {
 }
 
 function restoreCatalogSavePosition(position) {
-  const grid = $("catalog-grid");
   const index = renderedCards.indexOf(position.card);
-  const node = index >= 0 ? grid?.children[index] : null;
+  const node = renderedCatalogCardNodes()?.[index];
   const shift = node && position.top !== null
     ? node.getBoundingClientRect().top - position.top
     : position.scrollY - window.scrollY;
@@ -1360,9 +1364,8 @@ function updateCatalogCardInPlace(card) {
   const retainedQuickCard = typeof quickCollectMode !== "undefined" &&
     quickCollectMode && quickCollectPinnedCards.has(card);
   if (status !== "all" && !retainedQuickCard) return false;
-  const grid = $("catalog-grid");
   const index = renderedCards.indexOf(card);
-  const article = index >= 0 ? grid?.children[index] : null;
+  const article = renderedCatalogCardNodes()?.[index];
   if (!article?.classList.contains("catalog-card")) return false;
 
   article.classList.toggle("is-missing", !card.owned);
@@ -1373,6 +1376,13 @@ function updateCatalogCardInPlace(card) {
   }
   const completionButton = article.querySelector(".collection-complete-button");
   if (completionButton) updateCompletionButton(completionButton, card);
+  if (groupByRarity && mode === "series") {
+    let heading = article.previousElementSibling;
+    while (heading?.classList.contains("catalog-card")) heading = heading.previousElementSibling;
+    const rarity = rarityOfCard(card);
+    const owned = renderedCards.filter((item) => item.owned && rarityOfCard(item) === rarity).length;
+    heading?.querySelector("small")?.replaceChildren(`내 ${owned}장`);
+  }
   const name = article.querySelector(".card-name-ko");
   if (name) name.textContent = displayName(card);
   const meta = article.querySelector(".card-meta");
