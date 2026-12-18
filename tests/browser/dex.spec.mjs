@@ -6,11 +6,13 @@ const pages = [
   ['pokemon-collections.html?group='+encodeURIComponent('피카츄'),'catalog-grid','catalog-dialog','pokemon-card-button'],
   ['ar.html','catalog-grid','catalog-dialog','pokemon-card-button'],
   ['national.html','card-grid','card-dialog','pokemon-card-button'],
+  ['promo.html','promodex-card-grid','promodex-dialog','promodex-card-button'],
   ['fossil.html','fossil-card-grid','fossil-dialog','fossil-card-button'],
   ['trainer-pokemon.html','tp-card-grid','tp-dialog','pokemon-card-button'],
   ['pokemon-search.html?q='+encodeURIComponent('피카츄'),'pokemon-search-grid','pokemon-search-dialog','pokemon-card-button'],
   ['artists.html','artist-card-grid','artist-dialog','artist-card-button'],
   ['art-themes.html','art-theme-card-grid','art-theme-dialog','art-theme-card-open'],
+  ['art-themes.html?eevee=1&theme=eevee-30th','art-theme-card-grid','art-theme-dialog','art-theme-card-open'],
   ['people.html','people-grid','people-dialog','pokemon-card-button'],
   ['world.html','world-binder-content','world-card-dialog','world-card-open'],
   ['packs.html','pack-groups','pack-dialog','pack-card-detail'],
@@ -217,5 +219,41 @@ test('collection progress opens exact existing totals without changing filters',
     await page.keyboard.press('Enter');
     await expect(panel).toBeHidden();
     await expect(button).toHaveAttribute('aria-expanded','false');
+  }
+});
+
+test('series and promo share the visible card density control', async ({page}, info) => {
+  const mobile = info.project.name === 'mobile';
+  const initial = mobile ? '2' : '4';
+  const alternate = mobile ? '4' : '3';
+  if (mobile) {
+    // A legacy three-column selection should fall back to the mobile default.
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('density-fixture')) {
+        localStorage.setItem('pokemonDexSeriesMobileColumnsV1', '3');
+        localStorage.setItem('pokemonDexSharedMobileColumnsV2', '3');
+        sessionStorage.setItem('density-fixture', 'true');
+      }
+    });
+  }
+  for (const [url, gridId] of [
+    ['series.html?group=M6a&focus=cards', 'catalog-grid'],
+    ['promo.html', 'promodex-card-grid'],
+  ]) {
+    await page.goto(url, {waitUntil: 'domcontentloaded'});
+    const grid = page.locator('#' + gridId);
+    await expect(grid.locator('article').first()).toBeVisible({timeout: 45000});
+    const columns = () => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length);
+    const toggle = page.locator('.collector-quick-controls .dex-columns-button');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveText((mobile && gridId === 'promodex-card-grid' ? initial : alternate) + '열로 보기');
+    if (mobile && gridId === 'promodex-card-grid') {
+      await expect.poll(columns).toBe(Number(alternate));
+    } else {
+      await expect.poll(columns).toBe(Number(initial));
+    }
+    const next = Number((await toggle.textContent())[0]);
+    await toggle.click();
+    await expect.poll(columns).toBe(next);
   }
 });
