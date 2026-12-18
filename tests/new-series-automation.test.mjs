@@ -48,3 +48,13 @@ test("official watch workflow is scheduled, manually runnable, and blocks unsafe
   assert.match(workflow, /process\.exit\(1\)/);
   assert.match(workflow, /No catalog files, user data, or deployment were changed/);
 });
+
+
+test("official watch sends one deduplicated GitHub issue alert", async () => {
+  const workflow = await read(".github/workflows/official-series-automation.yml");
+  assert.match(workflow, /issues: write/);
+  assert.match(workflow, /gh issue list --state open/);
+  assert.match(workflow, /gh issue comment/);
+  assert.match(workflow, /gh issue create/);
+  assert.match(workflow, /\[official-watch\] 신규 공식 상품 감지/);
+});
