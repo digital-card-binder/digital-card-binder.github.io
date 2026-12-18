@@ -58,7 +58,7 @@ def audit(code):
 def main():
   p=argparse.ArgumentParser();p.add_argument("--set",action="append");p.add_argument("--latest",action="store_true");p.add_argument("--strict",action="store_true");p.add_argument("--fail-on-error",action="store_true");p.add_argument("--output");p.add_argument("--check",action="store_true");a=p.parse_args()
   series_codes=[g.get("code") for g in read("series.json")]; codes=a.set or ([series_codes[-1]] if a.latest and series_codes else series_codes); report={"schemaVersion":1,"sets":[audit(c) for c in codes if c]}
-  serialized=json.dumps(report,ensure_ascii=False,indent=2)+"\\n"
+  serialized=json.dumps(report,ensure_ascii=False,indent=2)+"\n"
   if a.output:
     target=ROOT/a.output
     if a.check:
