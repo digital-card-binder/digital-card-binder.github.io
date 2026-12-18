@@ -36,3 +36,15 @@ test("generic downstream audit has no series-specific M6a gate", async () => {
   assert.match(source, /artThemes/);
   assert.doesNotMatch(source, /canonicalCardCount.?176|30th CELEBRATION|m6a_137/);
 });
+
+
+test("official watch workflow is scheduled, manually runnable, and blocks unsafe publication", async () => {
+  const workflow = await read(".github/workflows/official-series-automation.yml");
+  assert.match(workflow, /schedule:/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /check-official-card-updates\.mjs/);
+  assert.match(workflow, /npm run site:prepare/);
+  assert.match(workflow, /npm run site:check/);
+  assert.match(workflow, /process\.exit\(1\)/);
+  assert.match(workflow, /No catalog files, user data, or deployment were changed/);
+});
