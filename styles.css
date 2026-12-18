@@ -3232,6 +3232,17 @@ body:not([data-page="dashboard"]) .site-header .collection-mobile-menu-button {
 [data-rarity="R"] { --rc: var(--rc-slate) !important; --rc-bg: var(--rc-slate-bg) !important; }
 [data-rarity="RR"] { --rc: var(--rc-indigo) !important; --rc-bg: var(--rc-indigo-bg) !important; }
 [data-rarity="U"] { --rc: var(--rc-green) !important; --rc-bg: var(--rc-green-bg) !important; }
+[data-rarity="C"] { --rc: #565c66 !important; --rc-bg: #eceef1 !important; }
+[data-rarity="BWR"] {
+  --rc: #2a2d35 !important;
+  --rc-bg: linear-gradient(135deg, #d5d7de, #f9fafb) !important;
+  --rc-grad: linear-gradient(135deg, #191a20, #444752);
+}
+[data-rarity="MA"] {
+  --rc: #19525e !important;
+  --rc-bg: linear-gradient(135deg, #d8f2ef, #e9e5ff) !important;
+  --rc-grad: linear-gradient(135deg, #155b65, #52419a);
+}
 .pill-group button[data-rarity]:not([data-rarity="all"]) {
   color: var(--rc) !important;
   background: var(--rc-bg) !important;
