@@ -28,7 +28,7 @@ def load(path):
     return json.loads(raw), raw
 
 
-def main(write):
+def main(write, selected_sets=None, check=False):
     data, raws = {}, {}
     for f in FILES:
         data[f], raws[f] = load(f)
@@ -46,16 +46,20 @@ def main(write):
     added = []
     for grp in catalog["groups"]:
         st = grp[0].lower()
+        if selected_sets is not None and st not in selected_sets:
+            continue
         if st in NON_KOREAN_SETS:
             continue  # 한국 정식 발매가 아닌 세트(해외판 Base Set)는 제외
         for e in grp[4]:
             raw_img = e[3]
+            if not raw_img or not e[9] or e[9] in {'N', '—', '미확인', '미구분'}:
+                continue
             image = (IMG_BASE + raw_img[1:]) if raw_img.startswith("@") else raw_img
             if image.startswith("/"):
                 image = "https://digital-card-binder.github.io" + image
             num_full = e[0].split("_", 1)[-1]
             num = num_full.split("/")[0].lstrip("0")
-            for name in set(groups) & tokens(e[1]):
+            for name in sorted(set(groups) & tokens(e[1])):
                 if (st, num) in have_key[name] or image.split("?")[0] in have_img[name]:
                     continue
                 _, g = groups[name]
@@ -66,7 +70,9 @@ def main(write):
                 have_key[name].add((st, num)); have_img[name].add(image.split("?")[0])
                 added.append({"pokemon": name, "set": token, "code": e[0], "name": e[1]})
     print("added", len(added), dict(Counter(a["set"] for a in added)))
-    if write:
+    if check and added:
+        return 1
+    if write and added:
         for f in FILES:
             compact = "\n" not in raws[f].strip()[:3] and raws[f].lstrip().startswith("[{")
             text = (json.dumps(data[f], ensure_ascii=False, separators=(",", ":")) if compact
@@ -77,4 +83,10 @@ def main(write):
 
 
 if __name__ == "__main__":
-    sys.exit(main("--write" in sys.argv))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--set", action="append", dest="sets")
+    args = parser.parse_args()
+    sys.exit(main(args.write, {s.lower() for s in args.sets} if args.sets else None, args.check))

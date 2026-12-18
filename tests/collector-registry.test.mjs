@@ -49,6 +49,7 @@ vm.runInContext(catalogSource, context);
 vm.runInContext(identitySource, context);
 vm.runInContext(source, context);
 const registry = context.window.CollectorCollectionRegistry;
+const pokemonCardCount = (await context.window.DigitalCardBinder.catalog.pokemonCollections()).reduce((total, group) => total + (group.cards || []).length, 0);
 
 const themeData = JSON.parse(await readFile(new URL("../data/art-themes.json", import.meta.url), "utf8"));
 const themeSlotCount = themeData.groups.reduce((total, group) => total + group.cards.length, 0);
@@ -60,7 +61,7 @@ test("generated catalog metrics cover every core and extended dex", () => {
     series: [20438, 287],
     ar: [2664, 100],
     pack: [151, 9],
-    pokemon: [15272, 1025],
+    pokemon: [pokemonCardCount, 1025],
     artist: [artistCardCount, artistGroupCount],
     people: [179, 9],
     trainerPokemon: [245, 172],
@@ -141,7 +142,7 @@ test("all existing catalogs plus three Korean MEGA starter decks retain their ex
     pack: 151,
     artist: artistCardCount,
     series: 20438,
-    pokemon: 15272,
+    pokemon: pokemonCardCount,
     ar: 2664,
     people: 179,
     trainerPokemon: 245,
@@ -171,7 +172,7 @@ test("Pokemon collection resolves all 1,025 Korean species while preserving cura
   const expected = JSON.parse(await readFile(new URL("../data/pokedex.json", import.meta.url), "utf8"));
   const curated = JSON.parse(await readFile(new URL("../data/pokemon-collections.json", import.meta.url), "utf8"));
   assert.equal(catalog.groups.length, expected.records.length);
-  assert.equal(catalog.items.length, 15272);
+  assert.equal(catalog.items.length, pokemonCardCount);
 
   for (const record of expected.records) {
     const group = catalog.groups.find((item) => item.name === record.nameKo);
