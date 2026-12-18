@@ -10,6 +10,7 @@ def groups(v,key="groups"): return v if isinstance(v,list) else v.get(key,[])
 def norm(v): return str(v or "").strip().lower().replace("+","plus")
 def set_code(card): return str(card.get("set") or str(card.get("meta","")).split(" · ")[-1]).strip()
 def card_num(card): return str(card.get("cardNumber") or str(card.get("meta","")).split(" · ",1)[0]).split("/")[0].lstrip("0") or "0"
+def card_identity(card): return str(card.get("code") or card.get("id") or card.get("meta") or "").strip().lower()
 def catalog_entries(index,code):
   g=next((g for g in index["groups"] if norm(g[0])==norm(code)),None)
   return g[4] if g else None
@@ -29,10 +30,10 @@ def audit(code):
   names={str(g.get("name","")).strip() for g in pokemon}
   expected={(str(e[1]).strip(),str(e[0]).lower().split("_",1)[-1].split("/")[0].lstrip("0") or "0") for e in entries if str(e[1]).strip() in names}
   actual={(str(g.get("name","")).strip(),card_num(c)) for g in pokemon for c in g.get("cards",[]) if norm(set_code(c))==norm(code)}
-  dup=Counter((str(g.get("name","")).strip(),card_num(c)) for g in pokemon for c in g.get("cards",[]) if norm(set_code(c))==norm(code))
-  out["checks"]["pokemonCollections"]={"expectedNameSlots":len(expected),"actualSetSlots":len(actual),"missing":sorted(expected-actual),"duplicates":[list(k) for k,v in dup.items() if v>1]}
+  dup=Counter(card_identity(c) for g in pokemon for c in g.get("cards",[]) if norm(set_code(c))==norm(code))
+  out["checks"]["pokemonCollections"]={"expectedNameSlots":len(expected),"actualSetSlots":len(actual),"missing":sorted(expected-actual),"duplicates":[k for k,v in dup.items() if k and v>1]}
   artists=set_cards(read("artists.json"),code,"artists")
-  out["checks"]["artists"]={"count":len(artists),"duplicateIds":[k for k,v in Counter(str(c.get("cardNumber","")).strip() for c in artists).items() if k and v>1]}
+  out["checks"]["artists"]={"count":len(artists),"duplicateIds":[k for k,v in Counter(card_identity(c) for c in artists).items() if k and v>1]}
   if any(len(e)>10 and e[10] for e in entries) and not artists: out["pending"].append("artists illustrator metadata needs review")
   ar=groups(read("ar.json"))+groups(read("ar-supplement.json")); ag=next((g for g in ar if norm(g.get("code"))==norm(code)),{})
   arids=[str(c.get("code","")).lower() for c in ag.get("cards",[])]
