@@ -278,8 +278,8 @@ function ensureRarityFilter() {
 function matches(card) {
   if (rarityCtl && !rarityCtl.matches(card)) return false;
   const statusOk = tpStatus === "all" || (tpStatus === "owned") === card.owned;
-  const query = tpQuery.trim().toLowerCase();
-  const haystack = `${card.name} ${card.pokemonName} ${personLabel(card)} ${card.set} ${card.setName} ${card.rarity} ${card.cardNumber} ${card.illustrator}`.toLowerCase();
+  const query = tpQuery.normalize("NFKC").trim().toLowerCase();
+  const haystack = `${card.name} ${card.pokemonName} ${personLabel(card)} ${card.set} ${card.setName} ${card.rarity} ${card.cardNumber} ${card.illustrator}`.normalize("NFKC").toLowerCase();
   return statusOk && (!query || haystack.includes(query));
 }
 

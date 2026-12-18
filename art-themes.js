@@ -120,12 +120,12 @@
     const versions = variantsOf(card);
     if (statusFilter === "owned" && !versions.some((version) => version.owned)) return false;
     if (statusFilter === "missing" && !versions.some((version) => !version.owned)) return false;
-    const query = searchQuery.trim().toLowerCase();
+    const query = searchQuery.normalize("NFKC").trim().toLowerCase();
     if (!query) return true;
     return [
       card.name, card.series, card.set, card.setName, card.cardNumber,
       card.rarity, card.category, card.storyTitle, card.evidence,
-    ].filter(Boolean).join(" ").toLowerCase().includes(query);
+    ].filter(Boolean).join(" ").normalize("NFKC").toLowerCase().includes(query);
   }
 
   function ownedButton(card) {

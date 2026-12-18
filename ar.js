@@ -801,7 +801,7 @@ function render() {
   renderRarityChips(visibleCards());
   syncRaritySublinks();
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = query.normalize("NFKC").trim().toLowerCase();
   const baseCards = visibleCards();
   const viewKey = JSON.stringify([selectedCode, status, rarityFilter, normalizedQuery]);
   if (viewKey !== quickCollectViewKey) {
@@ -821,7 +821,7 @@ function render() {
       card.dexNumber ? `#${padDex(card.dexNumber)}` : "",
     ]
       .join(" ")
-      .toLowerCase();
+      .normalize("NFKC").toLowerCase();
     const matchesRarity = rarityFilter === "all" || (card.rarity || "AR") === rarityFilter;
     return matchesStatus && matchesRarity && (!normalizedQuery || haystack.includes(normalizedQuery));
   });

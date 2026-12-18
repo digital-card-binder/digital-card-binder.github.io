@@ -99,13 +99,13 @@ function ensureRarityFilter() {
 function matches(card) {
   if (rarityCtl && !rarityCtl.matches(card)) return false;
   const statusOk = statusFilter === "all" || (statusFilter === "owned") === Boolean(card.owned);
-  const query = searchQuery.trim().toLowerCase();
+  const query = searchQuery.normalize("NFKC").trim().toLowerCase();
   if (!statusOk) return false;
   if (!query) return true;
   const haystack = [card.series, card.name, card.set, card.setName, card.cardNumber, card.rarity, card.category, card.evidence, card.illustrator]
     .filter(Boolean)
     .join(" ")
-    .toLowerCase();
+    .normalize("NFKC").toLowerCase();
   return haystack.includes(query);
 }
 
