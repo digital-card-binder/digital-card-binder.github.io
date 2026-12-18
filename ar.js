@@ -19,6 +19,8 @@ let query = "";
 let activeCard = null;
 let accountApplied = false;
 let quickCollectMode = false;
+let quickCollectPinnedCards = new WeakSet();
+let quickCollectViewKey = "";
 let renderedCards = [];
 let mobileSheetGestureStart = null;
 const QUICK_COLLECT_STORAGE_KEY = "pokemonDexQuickCollectV1";
@@ -310,6 +312,8 @@ function renderQuickCollectControl() {
         return;
       }
       quickCollectMode = next;
+      quickCollectPinnedCards = new WeakSet();
+      render();
       writeQuickCollectPreference(next);
       void window.PokemonDexPageAccount?.writeQuickCollectPreference?.(next);
       document.body.classList.toggle("is-quick-collect", next);
@@ -596,7 +600,8 @@ async function toggleCard(card, button) {
     // scroll position and handlers, even if the filter changed during the save.
     const index = renderedCards.indexOf(card);
     const article = $("catalog-grid")?.children[index];
-    if (status !== "all" || !article) {
+    if (quickCollectMode && card.quickCollectSaving && article) quickCollectPinnedCards.add(card);
+    if ((status !== "all" && !quickCollectPinnedCards.has(card)) || !article) {
       render();
     } else {
       article.classList.toggle("is-missing", !card.owned);
@@ -798,9 +803,14 @@ function render() {
 
   const normalizedQuery = query.trim().toLowerCase();
   const baseCards = visibleCards();
+  const viewKey = JSON.stringify([selectedCode, status, rarityFilter, normalizedQuery]);
+  if (viewKey !== quickCollectViewKey) {
+    quickCollectViewKey = viewKey;
+    quickCollectPinnedCards = new WeakSet();
+  }
   const shown = baseCards.filter((card) => {
     const matchesStatus =
-      status === "all" || (status === "owned") === Boolean(card.owned);
+      status === "all" || (status === "owned") === Boolean(card.owned) || (quickCollectMode && quickCollectPinnedCards.has(card));
     const haystack = [
       card.name,
       card.code,

@@ -149,7 +149,7 @@
         const next = !card.owned;
         await manager.saveOwned(card.accountKey, next);
         card.owned = next;
-        render();
+        render(card);
       } catch (error) {
         console.error("아트 테마 보유 상태 저장 실패", error);
         alert(error?.message || "보유 상태를 저장하지 못했습니다.");
@@ -216,7 +216,7 @@
           const next = !version.owned;
           await manager.saveOwned(version.accountKey, next);
           version.owned = next;
-          render();
+          render(card);
         } catch (error) {
           console.error("이브이 인쇄 사양 저장 실패", error);
           alert(error?.message || "보유 상태를 저장하지 못했습니다.");
@@ -228,7 +228,7 @@
     return panel;
   }
 
-  function renderCards() {
+  function renderCards(savedCard = null) {
     const group = currentGroup();
     const isStory = isStoryGroup(group);
     const all = reviewedCards(group);
@@ -248,6 +248,10 @@
       : [];
     const cards = isStory ? matchedSets.flat() : all.filter(matches);
     const grid = el("art-theme-card-grid");
+    const existing = Array.from(grid.querySelectorAll("article.art-theme-card"));
+    const anchor = savedCard ? existing.find(node => node.getBoundingClientRect().bottom > 0 && cards.includes(node.__dcbCard)) : null;
+    const top = anchor?.getBoundingClientRect().top;
+    const scrollY = window.scrollY;
     grid.replaceChildren();
     grid.classList.toggle("is-story-groups", isStory);
     const search = el("art-theme-search");
@@ -295,6 +299,7 @@
       }
       const article = document.createElement("article");
       article.className = "art-theme-card";
+      article.__dcbCard = card;
       const anyOwned = variantsOf(card, group).some((version) => version.owned);
       article.classList.toggle("is-owned", anyOwned);
       article.classList.toggle("is-missing", !anyOwned);
@@ -322,6 +327,11 @@
       }
       destination.append(article);
     });
+    if (savedCard) {
+      const next = anchor && Array.from(grid.querySelectorAll("article.art-theme-card")).find(node => node.__dcbCard === anchor.__dcbCard);
+      const shift = next ? next.getBoundingClientRect().top - top : scrollY - window.scrollY;
+      if (Math.abs(shift) > 1) window.scrollTo({top: Math.max(0, window.scrollY + shift), behavior: "instant"});
+    }
   }
 
   function renderSources() {
@@ -360,10 +370,10 @@
     });
   }
 
-  function render() {
+  function render(savedCard = null) {
     renderSummary();
     renderStatusFilters();
-    renderCards();
+    renderCards(savedCard);
     rememberCurrentTheme();
   }
 
