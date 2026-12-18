@@ -656,7 +656,7 @@
       article.classList.toggle("is-missing", !entry.owned);
       const button = article.querySelector(".custom-owned-toggle");
       if (button) {
-        button.textContent = entry.owned ? "✓ 보유" : "○ 미보유";
+        button.textContent = entry.owned ? "✓ 수집완료" : "수집완료";
         button.setAttribute("aria-pressed", String(entry.owned));
       }
       const badge = article.querySelector(".status-badge");
@@ -802,7 +802,7 @@
     const own = document.createElement("button");
     own.type = "button";
     own.className = "custom-owned-toggle";
-    own.textContent = entry.owned ? "✓ 보유" : "○ 미보유";
+    own.textContent = entry.owned ? "✓ 수집완료" : "수집완료";
     own.draggable = false;
     own.setAttribute("aria-label", `${card.name} 보유`);
     own.setAttribute("aria-pressed", String(entry.owned));
