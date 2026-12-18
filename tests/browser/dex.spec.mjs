@@ -272,3 +272,42 @@ test('the existing rarity grouping is reachable from the card list', async ({pag
   await toggle.click();
   await expect(headings).toHaveCount(0);
 });
+
+test('series card links stop adjusting scroll after the reader opens a card', async ({page}) => {
+  await page.addInitScript(() => {
+    const original = window.setTimeout.bind(window);
+    const pending = [];
+    const scrollTo = window.scrollTo.bind(window);
+    window.seriesScrollCalls = 0;
+    window.scrollTo = (...args) => {
+      window.seriesScrollCalls++;
+      return scrollTo(...args);
+    };
+    window.setTimeout = (callback, delay, ...args) => {
+      if ([500, 1500].includes(delay) && new Error().stack?.includes('/catalog.js')) {
+        pending.push(() => callback(...args));
+        return 0;
+      }
+      return original(callback, delay, ...args);
+    };
+    window.finishSeriesScroll = () => {
+      const scheduled = pending.splice(0);
+      scheduled.forEach(run => run());
+      return scheduled.length;
+    };
+  });
+  await page.goto('series.html?group=M6a&focus=cards', {waitUntil: 'domcontentloaded'});
+  const card = page.locator('#catalog-grid article .pokemon-card-button').nth(18);
+  await expect(card).toBeVisible({timeout: 45000});
+  await card.click();
+  await expect(page.locator('#catalog-dialog')).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const before = window.seriesScrollCalls;
+    const scheduled = window.finishSeriesScroll();
+    for (let frame = 0; frame < 3; frame++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    return {scheduled, scrollCalls: window.seriesScrollCalls - before};
+  });
+  expect(result).toEqual({scheduled: 2, scrollCalls: 0});
+});
