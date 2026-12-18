@@ -30,7 +30,7 @@
       "promoCardCount": 186
     },
     "pokemon": {
-      "itemCount": 15272,
+      "itemCount": 15274,
       "groupCount": 1025,
       "unit": "장"
     },
