@@ -648,11 +648,12 @@ function selectSeriesGroup(group) {
   scrollToSelectedSeries();
 }
 
-function scrollToSelectedSeries(instant = false) {
+function scrollToSelectedSeries(instant = false, shouldScroll = () => true) {
   // Scroll to the selected-set heading and its quick filters, not the
   // first card. The sticky quick-filter bar otherwise overlaps card art.
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
+      if (!shouldScroll()) return;
       const target =
         document.querySelector(".catalog-summary") ||
         document.querySelector(".collector-quick-controls") ||
@@ -1319,17 +1320,22 @@ function updateCompletionButton(button, card) {
   button.textContent = owned ? "✓ 수집완료" : "수집완료";
 }
 
+function renderedCatalogCardNodes() {
+  const grid = $("catalog-grid");
+  return groupByRarity ? grid?.querySelectorAll(":scope > .catalog-card") : grid?.children;
+}
+
 // Keep the clicked card (or the next card when a status filter removes it)
 // at the same viewport position after a Firestore ownership save. Rebuilding
 // a large grid used to detach the focused card and jump PC users to the top.
 function captureCatalogSavePosition(card) {
-  const grid = $("catalog-grid");
+  const nodes = renderedCatalogCardNodes();
   const index = renderedCards.indexOf(card);
   const choices = status === "all"
     ? [index, index + 1, index - 1]
     : [index + 1, index - 1, index];
   for (const i of choices) {
-    const node = i >= 0 ? grid?.children[i] : null;
+    const node = nodes?.[i];
     if (node && renderedCards[i]) {
       return {
         card: renderedCards[i],
@@ -1342,9 +1348,8 @@ function captureCatalogSavePosition(card) {
 }
 
 function restoreCatalogSavePosition(position) {
-  const grid = $("catalog-grid");
   const index = renderedCards.indexOf(position.card);
-  const node = index >= 0 ? grid?.children[index] : null;
+  const node = renderedCatalogCardNodes()?.[index];
   const shift = node && position.top !== null
     ? node.getBoundingClientRect().top - position.top
     : position.scrollY - window.scrollY;
@@ -1360,9 +1365,8 @@ function updateCatalogCardInPlace(card) {
   const retainedQuickCard = typeof quickCollectMode !== "undefined" &&
     quickCollectMode && quickCollectPinnedCards.has(card);
   if (status !== "all" && !retainedQuickCard) return false;
-  const grid = $("catalog-grid");
   const index = renderedCards.indexOf(card);
-  const article = index >= 0 ? grid?.children[index] : null;
+  const article = renderedCatalogCardNodes()?.[index];
   if (!article?.classList.contains("catalog-card")) return false;
 
   article.classList.toggle("is-missing", !card.owned);
@@ -1373,6 +1377,13 @@ function updateCatalogCardInPlace(card) {
   }
   const completionButton = article.querySelector(".collection-complete-button");
   if (completionButton) updateCompletionButton(completionButton, card);
+  if (groupByRarity && mode === "series") {
+    let heading = article.previousElementSibling;
+    while (heading?.classList.contains("catalog-card")) heading = heading.previousElementSibling;
+    const rarity = rarityOfCard(card);
+    const owned = renderedCards.filter((item) => item.owned && rarityOfCard(item) === rarity).length;
+    heading?.querySelector("small")?.replaceChildren(`내 ${owned}장`);
+  }
   const name = article.querySelector(".card-name-ko");
   if (name) name.textContent = displayName(card);
   const meta = article.querySelector(".card-meta");
@@ -2620,16 +2631,30 @@ async function init() {
       const requestedCard = new URLSearchParams(window.location.search).get("card");
       // 부드러운 스크롤은 레이아웃이 바뀌는 중에 끊길 수 있어 즉시 이동한다.
       scrollToSelectedSeries(true);
-      if (requestedCard) {
-        // 카드 지정이 있으면 카드 위치로만 맞추고, 이미지가 늦게 자리 잡는 경우를 위해 반복한다.
-        [400, 900, 1800].forEach((delay) =>
-          window.setTimeout(() => scrollToRequestedCard(requestedCard), delay),
-        );
-      } else {
-        // 압축 메뉴·이미지 등 레이아웃이 자리를 잡은 뒤 위치를 다시 맞춘다.
-        window.setTimeout(() => scrollToSelectedSeries(true), 500);
-        window.setTimeout(() => scrollToSelectedSeries(true), 1500);
+      const listeners = new AbortController();
+      let interacted = false;
+      const shouldScroll = () => !interacted && !$("catalog-dialog")?.open;
+      const stopAdjusting = () => {
+        interacted = true;
+        listeners.abort();
+      };
+      for (const event of ["pointerdown", "touchmove", "wheel", "keydown"]) {
+        window.addEventListener(event, stopAdjusting, {
+          capture: true,
+          passive: true,
+          signal: listeners.signal,
+        });
       }
+      // 레이아웃이 안정될 때 위치를 보정하되 사용자가 조작하면 현재 위치를 유지한다.
+      const delays = requestedCard ? [400, 900, 1800] : [500, 1500];
+      delays.forEach((delay, index) => {
+        window.setTimeout(() => {
+          if (index === delays.length - 1) listeners.abort();
+          if (!shouldScroll()) return;
+          if (requestedCard) scrollToRequestedCard(requestedCard);
+          else scrollToSelectedSeries(true, shouldScroll);
+        }, delay);
+      });
     }
     if (mode === "series") {
       window.PokemonDexSeriesScope = {

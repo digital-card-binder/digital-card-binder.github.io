@@ -16,7 +16,8 @@
     ...ORDER, "S", "K", "PR", "PRSM", "BWR", "FUR", "AMR", "SH", "MA", "TD",
     "RGB", "V", "ex", "LV.X",
   ]);
-  const LABELS = { N: "표기 없음", PROMO: "프로모", "": "미확인" };
+  const UNRATED = new Set(["", "N", "—", "표기 없음", "미확인", "미구분"]);
+  const LABELS = { PROMO: "프로모" };
   const SEGMENT = "희귀도";
 
   const clean = (value) => String(value ?? "").trim();
@@ -72,7 +73,7 @@
   }
 
   const rank = (key) => {
-    if (["", "N", "—", "표기 없음", "미확인", "미구분"].includes(key)) return ORDER.length + 1;
+    if (UNRATED.has(key)) return ORDER.length + 1;
     const position = ORDER.indexOf(key);
     return position === -1 ? ORDER.length : position;
   };
@@ -119,13 +120,17 @@
       lastCards = cards || [];
       lastHint = hint || "";
       const counts = new Map();
+      let hasUnrated = false;
       for (const card of lastCards) {
         const key = resolve(card, lastHint);
+        if (UNRATED.has(key)) {
+          hasUnrated = true;
+          continue;
+        }
         counts.set(key, (counts.get(key) || 0) + 1);
       }
       if (selected !== "all" && !counts.has(selected)) selected = "all";
-      // 희귀도 종류가 하나뿐이면 고를 이유가 없으므로 숨긴다.
-      bar.hidden = counts.size < 2;
+      bar.hidden = counts.size === 0 || (counts.size === 1 && !hasUnrated);
       draw(counts);
     }
 

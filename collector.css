@@ -3149,6 +3149,10 @@ body.collector-simple-dex > .site-layout .stats-grid {
   display: none !important;
 }
 
+body.collector-simple-dex[data-collection-id="promo"] > .site-layout .stats-grid {
+  display: grid !important;
+}
+
 body.collector-simple-dex .catalog-panel {
   margin-top: 0;
   border-radius: 16px;

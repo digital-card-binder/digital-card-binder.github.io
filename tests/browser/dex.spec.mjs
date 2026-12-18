@@ -6,11 +6,13 @@ const pages = [
   ['pokemon-collections.html?group='+encodeURIComponent('피카츄'),'catalog-grid','catalog-dialog','pokemon-card-button'],
   ['ar.html','catalog-grid','catalog-dialog','pokemon-card-button'],
   ['national.html','card-grid','card-dialog','pokemon-card-button'],
+  ['promo.html','promodex-card-grid','promodex-dialog','promodex-card-button'],
   ['fossil.html','fossil-card-grid','fossil-dialog','fossil-card-button'],
   ['trainer-pokemon.html','tp-card-grid','tp-dialog','pokemon-card-button'],
   ['pokemon-search.html?q='+encodeURIComponent('피카츄'),'pokemon-search-grid','pokemon-search-dialog','pokemon-card-button'],
   ['artists.html','artist-card-grid','artist-dialog','artist-card-button'],
   ['art-themes.html','art-theme-card-grid','art-theme-dialog','art-theme-card-open'],
+  ['art-themes.html?eevee=1&theme=eevee-30th','art-theme-card-grid','art-theme-dialog','art-theme-card-open'],
   ['people.html','people-grid','people-dialog','pokemon-card-button'],
   ['world.html','world-binder-content','world-card-dialog','world-card-open'],
   ['packs.html','pack-groups','pack-dialog','pack-card-detail'],
@@ -217,5 +219,114 @@ test('collection progress opens exact existing totals without changing filters',
     await page.keyboard.press('Enter');
     await expect(panel).toBeHidden();
     await expect(button).toHaveAttribute('aria-expanded','false');
+  }
+});
+
+test('series and promo share the visible card density control', async ({page}, info) => {
+  const mobile = info.project.name === 'mobile';
+  const initial = mobile ? '2' : '4';
+  const alternate = mobile ? '4' : '3';
+  if (mobile) {
+    // A legacy three-column selection should fall back to the mobile default.
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('density-fixture')) {
+        localStorage.setItem('pokemonDexSeriesMobileColumnsV1', '3');
+        localStorage.setItem('pokemonDexSharedMobileColumnsV2', '3');
+        sessionStorage.setItem('density-fixture', 'true');
+      }
+    });
+  }
+  for (const [url, gridId] of [
+    ['series.html?group=M6a&focus=cards', 'catalog-grid'],
+    ['promo.html', 'promodex-card-grid'],
+  ]) {
+    await page.goto(url, {waitUntil: 'domcontentloaded'});
+    const grid = page.locator('#' + gridId);
+    await expect(grid.locator('article').first()).toBeVisible({timeout: 45000});
+    const columns = () => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length);
+    const toggle = page.locator('.collector-quick-controls .dex-columns-button');
+    await expect(toggle).toBeVisible();
+    if (gridId === 'promodex-card-grid') {
+      await expect(page.locator('#promodex-set-count')).toBeVisible();
+    }
+    await expect(toggle).toHaveText((mobile && gridId === 'promodex-card-grid' ? initial : alternate) + '열로 보기');
+    if (mobile && gridId === 'promodex-card-grid') {
+      await expect.poll(columns).toBe(Number(alternate));
+    } else {
+      await expect.poll(columns).toBe(Number(initial));
+    }
+    const next = Number((await toggle.textContent())[0]);
+    await toggle.click();
+    await expect.poll(columns).toBe(next);
+  }
+});
+
+test('the existing rarity grouping is reachable from the card list', async ({page}) => {
+  await page.goto('series.html?group=M6a', {waitUntil: 'domcontentloaded'});
+  const grid = page.locator('#catalog-grid');
+  await expect(grid.locator('article').first()).toBeVisible({timeout: 45000});
+  const toggle = page.getByText('등급별 묶기', {exact: true});
+  const headings = grid.locator('.rarity-group-head');
+  await expect(toggle).toBeVisible();
+  await expect(headings).toHaveCount(0);
+  await toggle.click();
+  await expect(headings.first()).toBeVisible();
+  expect(await headings.count()).toBeGreaterThan(1);
+  await toggle.click();
+  await expect(headings).toHaveCount(0);
+});
+
+test('series card links stop adjusting scroll after the reader opens a card', async ({page}) => {
+  await page.addInitScript(() => {
+    const original = window.setTimeout.bind(window);
+    const pending = [];
+    const scrollTo = window.scrollTo.bind(window);
+    window.seriesScrollCalls = 0;
+    window.scrollTo = (...args) => {
+      window.seriesScrollCalls++;
+      return scrollTo(...args);
+    };
+    window.setTimeout = (callback, delay, ...args) => {
+      if ([500, 1500].includes(delay) && new Error().stack?.includes('/catalog.js')) {
+        pending.push(() => callback(...args));
+        return 0;
+      }
+      return original(callback, delay, ...args);
+    };
+    window.finishSeriesScroll = () => {
+      const scheduled = pending.splice(0);
+      scheduled.forEach(run => run());
+      return scheduled.length;
+    };
+  });
+  await page.goto('series.html?group=M6a&focus=cards', {waitUntil: 'domcontentloaded'});
+  const card = page.locator('#catalog-grid article .pokemon-card-button').nth(18);
+  await expect(card).toBeVisible({timeout: 45000});
+  await card.click();
+  await expect(page.locator('#catalog-dialog')).toBeVisible();
+  const result = await page.evaluate(async () => {
+    const before = window.seriesScrollCalls;
+    const scheduled = window.finishSeriesScroll();
+    for (let frame = 0; frame < 3; frame++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    return {scheduled, scrollCalls: window.seriesScrollCalls - before};
+  });
+  expect(result).toEqual({scheduled: 2, scrollCalls: 0});
+});
+
+test('artist rarity choices use the shared order and omit unrated labels', async ({page}) => {
+  await page.goto('artists.html', {waitUntil: 'domcontentloaded'});
+  const group = page.getByRole('group', {name: '희귀도 선택'});
+  await expect(group).toBeVisible({timeout: 45000});
+  const choices = group.locator('button[data-rarity]:not([data-rarity="all"])');
+  expect(await choices.count()).toBeGreaterThan(1);
+  const {keys, sorted} = await choices.evaluateAll(buttons => {
+    const keys = buttons.map(button => button.dataset.rarity);
+    return {keys, sorted: [...keys].sort(window.DigitalCardBinder.rarityFilter.compare)};
+  });
+  expect(keys).toEqual(sorted);
+  for (const invalid of ['', 'N', '—', '표기 없음', '미확인', '미구분']) {
+    expect(keys).not.toContain(invalid);
   }
 });

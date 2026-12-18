@@ -11,6 +11,7 @@
     "#catalog-scope",
     ".rarity-filter-row",
     "#ar-rarity-chips",
+    "#catalog-view-switches label:has(#catalog-group-rarity-toggle)",
     ".filter-panel > .filter-row",
     ".people-filter-groups",
     ".artist-filter-row",
