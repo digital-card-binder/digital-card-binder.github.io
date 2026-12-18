@@ -17,10 +17,14 @@
     "RGB", "V", "ex", "LV.X",
   ]);
   const UNRATED = new Set(["", "N", "—", "표기 없음", "미확인", "미구분"]);
+  const HIDDEN_FILTER_KEYS = new Set([
+    ...UNRATED, "S", "A", "K", "H", "GX", "V", "VMAX", "몬스터볼 미러", "(빛)",
+  ]);
   const LABELS = { PROMO: "프로모" };
   const SEGMENT = "희귀도";
 
   const clean = (value) => String(value ?? "").trim();
+  const isFilterable = (key) => !HIDDEN_FILTER_KEYS.has(clean(key));
   const normSet = (value) => clean(value).toLowerCase().replace(/\+/g, "plus").replace(/\s+/g, "");
 
   let index = null;
@@ -120,17 +124,17 @@
       lastCards = cards || [];
       lastHint = hint || "";
       const counts = new Map();
-      let hasUnrated = false;
+      let hasHiddenRarities = false;
       for (const card of lastCards) {
         const key = resolve(card, lastHint);
-        if (UNRATED.has(key)) {
-          hasUnrated = true;
+        if (!isFilterable(key)) {
+          hasHiddenRarities = true;
           continue;
         }
         counts.set(key, (counts.get(key) || 0) + 1);
       }
       if (selected !== "all" && !counts.has(selected)) selected = "all";
-      bar.hidden = counts.size === 0 || (counts.size === 1 && !hasUnrated);
+      bar.hidden = counts.size === 0 || (counts.size === 1 && !hasHiddenRarities);
       draw(counts);
     }
 
@@ -166,5 +170,5 @@
     };
   }
 
-  root.rarityFilter = { create, resolve, load, compare };
+  root.rarityFilter = { create, resolve, load, compare, isFilterable };
 })();
