@@ -10,6 +10,8 @@ const identitySource = await readFile(new URL("../core/catalog/card-identity.js"
 const artistData = JSON.parse(await readFile(new URL("../data/artists.json", import.meta.url), "utf8"));
 const artistCardCount = artistData.cardCount;
 const artistGroupCount = artistData.artistCount;
+const pokemonCollectionFiles = ["data/pokemon-collections.json", "data/pokemon-collections-21-40.json"];
+const pokemonCardCount = (await Promise.all(pokemonCollectionFiles.map(async (path) => JSON.parse(await readFile(new URL("../" + path, import.meta.url)))))).reduce((total, groups) => total + groups.reduce((sum, group) => sum + (group.cards || []).length, 0), 0);
 const source = await readFile(new URL("../collector-collection-registry.js", import.meta.url), "utf8");
 
 function localPath(input) {
@@ -60,7 +62,7 @@ test("generated catalog metrics cover every core and extended dex", () => {
     series: [20438, 287],
     ar: [2664, 100],
     pack: [151, 9],
-    pokemon: [15274, 1025],
+    pokemon: [pokemonCardCount, 1025],
     artist: [artistCardCount, artistGroupCount],
     people: [179, 9],
     trainerPokemon: [245, 172],
@@ -141,7 +143,7 @@ test("all existing catalogs plus three Korean MEGA starter decks retain their ex
     pack: 151,
     artist: artistCardCount,
     series: 20438,
-    pokemon: 15274,
+    pokemon: pokemonCardCount,
     ar: 2664,
     people: 179,
     trainerPokemon: 245,
@@ -171,7 +173,7 @@ test("Pokemon collection resolves all 1,025 Korean species while preserving cura
   const expected = JSON.parse(await readFile(new URL("../data/pokedex.json", import.meta.url), "utf8"));
   const curated = JSON.parse(await readFile(new URL("../data/pokemon-collections.json", import.meta.url), "utf8"));
   assert.equal(catalog.groups.length, expected.records.length);
-  assert.equal(catalog.items.length, 15274);
+  assert.equal(catalog.items.length, pokemonCardCount);
 
   for (const record of expected.records) {
     const group = catalog.groups.find((item) => item.name === record.nameKo);
