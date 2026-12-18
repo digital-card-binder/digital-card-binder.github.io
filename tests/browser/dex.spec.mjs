@@ -246,6 +246,9 @@ test('series and promo share the visible card density control', async ({page}, i
     const columns = () => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length);
     const toggle = page.locator('.collector-quick-controls .dex-columns-button');
     await expect(toggle).toBeVisible();
+    if (gridId === 'promodex-card-grid') {
+      await expect(page.locator('#promodex-set-count')).toBeVisible();
+    }
     await expect(toggle).toHaveText((mobile && gridId === 'promodex-card-grid' ? initial : alternate) + '열로 보기');
     if (mobile && gridId === 'promodex-card-grid') {
       await expect.poll(columns).toBe(Number(alternate));
@@ -310,4 +313,20 @@ test('series card links stop adjusting scroll after the reader opens a card', as
     return {scheduled, scrollCalls: window.seriesScrollCalls - before};
   });
   expect(result).toEqual({scheduled: 2, scrollCalls: 0});
+});
+
+test('artist rarity choices use the shared order and omit unrated labels', async ({page}) => {
+  await page.goto('artists.html', {waitUntil: 'domcontentloaded'});
+  const group = page.getByRole('group', {name: '희귀도 선택'});
+  await expect(group).toBeVisible({timeout: 45000});
+  const choices = group.locator('button[data-rarity]:not([data-rarity="all"])');
+  expect(await choices.count()).toBeGreaterThan(1);
+  const {keys, sorted} = await choices.evaluateAll(buttons => {
+    const keys = buttons.map(button => button.dataset.rarity);
+    return {keys, sorted: [...keys].sort(window.DigitalCardBinder.rarityFilter.compare)};
+  });
+  expect(keys).toEqual(sorted);
+  for (const invalid of ['', 'N', '—', '표기 없음', '미확인', '미구분']) {
+    expect(keys).not.toContain(invalid);
+  }
 });
