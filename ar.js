@@ -763,8 +763,10 @@ function renderRarityChips(cards) {
     const key = card.rarity || "AR";
     counts[key] = (counts[key] || 0) + 1;
   });
-  if (rarityFilter !== "all" && !counts[rarityFilter]) rarityFilter = "all";
-  const keys = Object.keys(counts).filter((key) => counts[key]).sort(window.DigitalCardBinder.rarityFilter.compare);
+  const { compare, isFilterable } = window.DigitalCardBinder.rarityFilter;
+  const availableKeys = Object.keys(counts);
+  const keys = availableKeys.filter(isFilterable).sort(compare);
+  if (rarityFilter !== "all" && !keys.includes(rarityFilter)) rarityFilter = "all";
   const make = (key, label) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -778,7 +780,7 @@ function renderRarityChips(cards) {
     make("all", `전체 ${cards.length}`),
     ...keys.map((key) => make(key, `${key} ${counts[key]}`)),
   );
-  bar.hidden = keys.length < 2;
+  bar.hidden = keys.length === 0 || availableKeys.length < 2;
 }
 
 function syncRaritySublinks() {
