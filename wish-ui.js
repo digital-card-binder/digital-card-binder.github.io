@@ -98,9 +98,16 @@
       event.preventDefault();
       event.stopPropagation();
       const info = infoFrom(card);
-      if (!info.name) return;
-      await toggleWithToast(info);
-      paint(button, infoFrom(card));
+      if (!info.name || button.disabled) return;
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      try {
+        await toggleWithToast(info);
+      } finally {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+        paint(button, infoFrom(card));
+      }
     });
     card.append(button);
     paint(button, infoFrom(card));

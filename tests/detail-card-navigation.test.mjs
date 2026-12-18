@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 const pages = [
+  { html: "promo.html", script: "promo.js", grid: "promodex-card-grid", dialog: "promodex-dialog", trigger: "promodex-card-button" },
   { html: "fossil.html", script: "fossil.js", grid: "fossil-card-grid", dialog: "fossil-dialog", trigger: "fossil-card-button" },
   { html: "trainer-pokemon.html", script: "trainer-pokemon.js", grid: "tp-card-grid", dialog: "tp-dialog", trigger: "pokemon-card-button" },
   { html: "pokemon-search.html", script: "pokemon-search.js", grid: "pokemon-search-grid", dialog: "pokemon-search-dialog", trigger: "pokemon-card-button" },
@@ -97,4 +98,11 @@ test("long set names cannot stretch the card search filters past the page", asyn
   const css = await read("pokemon-search.css");
   assert.match(css, /\.pokemon-search-advanced-grid \.catalog-select\{min-width:0;grid-template-columns:minmax\(0,1fr\)\}/);
   assert.match(css, /\.pokemon-search-advanced-grid \.catalog-select select\{width:100%;min-width:0;max-width:100%\}/);
+});
+
+ test("artist navigation includes dynamically created load-more control", async () => {
+  const helper = await read("detail-card-navigation.js");
+  const artist = await read("artists.js");
+  assert.ok(helper.includes('grid: "#artist-card-grid", more: "#artist-more", total: "#artist-result-count"'));
+  assert.match(artist, /more\.id="artist-more"/);
 });

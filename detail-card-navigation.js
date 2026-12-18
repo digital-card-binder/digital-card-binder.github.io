@@ -7,10 +7,11 @@
  */
 (() => {
   const configs = [
+    { grid: "#promodex-card-grid", dialog: "#promodex-dialog", trigger: ".promodex-card-button", name: "프로모 도감" },
     { grid: "#fossil-card-grid", dialog: "#fossil-dialog", trigger: ".fossil-card-button", name: "화석 도감" },
     { grid: "#tp-card-grid", dialog: "#tp-dialog", trigger: ".pokemon-card-button", name: "트레이너 × 포켓몬 도감" },
     { grid: "#pokemon-search-grid", more: "#pokemon-search-load-more", total: "#pokemon-search-result-count", dialog: "#pokemon-search-dialog", trigger: ".pokemon-card-button", name: "카드 검색" },
-    { grid: "#artist-card-grid", dialog: "#artist-dialog", trigger: ".artist-card-button", name: "작가 도감" },
+    { grid: "#artist-card-grid", more: "#artist-more", total: "#artist-result-count", dialog: "#artist-dialog", trigger: ".artist-card-button", name: "작가 도감" },
     { grid: "#art-theme-card-grid", dialog: "#art-theme-dialog", trigger: ".art-theme-card-open", name: "일러스트 테마 도감" },
     { grid: "#people-grid", more: "#people-load-more", total: "#people-result-count", dialog: "#people-dialog", trigger: ".pokemon-card-button", name: "인물 도감" },
     { grid: "#world-binder-content", dialog: "#world-card-dialog", trigger: ".world-card-open", name: "월드탐험 도감" },
@@ -51,6 +52,7 @@
   let active = null;
   let pendingButton = null;
   let touchStart = null;
+  let returnPosition = null;
 
   // 페이지가 자기 목록 상태를 직접 관리하는 경우(시리즈·AR 도감) 어댑터를 등록한다.
   // 어댑터가 있으면 이동·위치·버튼 상태는 모두 그 어댑터 하나만 기준으로 삼아
@@ -160,18 +162,29 @@
     const observer = new MutationObserver(() => ensureNavigation(config, dialog));
     observer.observe(dialog, { childList: true, subtree: true });
     dialog.addEventListener("close", () => {
-      if (!pendingButton) return;
+      if (!pendingButton) {
+        if (returnPosition?.dialog === dialog && !adapterFor(config)) {
+          const position = returnPosition;
+          returnPosition = null;
+          requestAnimationFrame(() => {
+            if (!dialog.open) window.scrollTo({top: position.top, left: position.left, behavior: "instant"});
+          });
+        }
+        return;
+      }
       const target = pendingButton;
       pendingButton = null;
       requestAnimationFrame(() => target.click());
     });
     dialog.addEventListener("touchstart", (event) => {
+      touchStart = null;
       if (event.touches.length !== 1) return;
       const target = event.target;
       if (target.closest("button,a,input,select,textarea,.detail-card-navigation")) return;
       const touch = event.touches[0];
       touchStart = { x: touch.clientX, y: touch.clientY };
     }, { passive: true });
+    dialog.addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
     dialog.addEventListener("touchend", (event) => {
       if (!touchStart) return;
       const touch = event.changedTouches?.[0];
@@ -199,6 +212,10 @@
       if (!trigger) continue;
       const article = trigger.closest("article");
       if (!article) return;
+      const dialog = document.querySelector(config.dialog);
+      if (!adapterFor(config) && returnPosition?.dialog !== dialog) {
+        returnPosition = {dialog, top: window.scrollY, left: window.scrollX};
+      }
       active = { config, button: trigger };
       requestAnimationFrame(() => sync(config));
       return;
