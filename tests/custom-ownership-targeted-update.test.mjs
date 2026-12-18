@@ -20,7 +20,7 @@ function classSet(...names){
 function scenario({owned=false,filter="all",saved=true,delayed=false,visibleKey="A"}={}){
   const entry={key:"A",owned};
   const dex={id:"dex1",title:"Test",cards:[entry,{key:"B",owned:true}],updatedAt:"before"};
-  const own={disabled:false,textContent:owned?"✓ 보유":"○ 미보유",attrs:{},setAttribute(k,v){this.attrs[k]=v;}};
+  const own={disabled:false,textContent:owned?"✓ 수집완료":"수집완료",attrs:{},setAttribute(k,v){this.attrs[k]=v;}};
   const badge={classList:classSet(owned?"is-owned":"is-missing"),textContent:owned?"보유":"미보유"};
   let overlay=owned?null:{className:"missing-overlay",textContent:"미보유",remove(){overlay=null;}};
   const image={
@@ -84,7 +84,7 @@ test("owned toggle changes one card and counters without rebuilding page or dex 
   assert.equal(t.card.classList.contains("is-owned"),true);
   assert.equal(t.card.classList.contains("is-missing"),false);
   assert.equal(t.badge.textContent,"보유");
-  assert.equal(t.own.textContent,"✓ 보유");
+  assert.equal(t.own.textContent,"✓ 수집완료");
   assert.equal(t.overlay,null,"Previous missing overlay must be removed");
   assert.equal(t.counter.textContent,"2 / 2장 보유");
   assert.equal(t.progress.textContent,"2 / 2장 보유");
@@ -96,7 +96,7 @@ test("owned toggle changes one card and counters without rebuilding page or dex 
   await t.api.toggleCustomCardOwned(t.entry,t.dex);
   assert.equal(t.entry.owned,false);
   assert.equal(t.card.classList.contains("is-missing"),true);
-  assert.equal(t.own.textContent,"○ 미보유");
+  assert.equal(t.own.textContent,"수집완료");
   assert.equal(t.badge.textContent,"미보유");
   assert.equal(t.overlay.textContent,"미보유","Missing overlay must return");
   assert.equal(t.workspaceRenders,0);
@@ -146,7 +146,7 @@ test("off-screen cards do not cause visible card changes",async()=>{
   const t=scenario({visibleKey:"some-other-visible-card"});
   await t.api.toggleCustomCardOwned(t.entry,t.dex);
   assert.equal(t.entry.owned,true);
-  assert.equal(t.own.textContent,"○ 미보유");
+  assert.equal(t.own.textContent,"수집완료");
   assert.equal(t.badge.textContent,"미보유");
   assert.equal(t.workspaceRenders,0);
   assert.equal(t.saveCount,1);
