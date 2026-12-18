@@ -58,3 +58,10 @@ test("official watch sends one deduplicated GitHub issue alert", async () => {
   assert.match(workflow, /gh issue create/);
   assert.match(workflow, /\[official-watch\] 신규 공식 상품 감지/);
 });
+
+
+test("official watch alerts mention and assign the repository owner", async () => {
+  const workflow = await read(".github/workflows/official-series-automation.yml");
+  assert.match(workflow, /@Youngdeukseo/);
+  assert.match(workflow, /--assignee Youngdeukseo/);
+});
