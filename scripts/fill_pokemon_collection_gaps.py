@@ -28,7 +28,7 @@ def load(path):
     return json.loads(raw), raw
 
 
-def main(write, selected_sets=None):
+def main(write, selected_sets=None, check=False):
     data, raws = {}, {}
     for f in FILES:
         data[f], raws[f] = load(f)
@@ -70,6 +70,8 @@ def main(write, selected_sets=None):
                 have_key[name].add((st, num)); have_img[name].add(image.split("?")[0])
                 added.append({"pokemon": name, "set": token, "code": e[0], "name": e[1]})
     print("added", len(added), dict(Counter(a["set"] for a in added)))
+    if check and added:
+        return 1
     if write and added:
         for f in FILES:
             compact = "\n" not in raws[f].strip()[:3] and raws[f].lstrip().startswith("[{")
@@ -84,6 +86,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
     parser.add_argument("--set", action="append", dest="sets")
     args = parser.parse_args()
-    sys.exit(main(args.write, {s.lower() for s in args.sets} if args.sets else None))
+    sys.exit(main(args.write, {s.lower() for s in args.sets} if args.sets else None, args.check))
