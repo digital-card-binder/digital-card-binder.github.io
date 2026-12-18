@@ -30,8 +30,8 @@ def audit(code):
   names={str(g.get("name","")).strip() for g in pokemon}
   expected={(str(e[1]).strip(),str(e[0]).lower().split("_",1)[-1].split("/")[0].lstrip("0") or "0") for e in entries if str(e[1]).strip() in names}
   actual={(str(g.get("name","")).strip(),card_num(c)) for g in pokemon for c in g.get("cards",[]) if norm(set_code(c))==norm(code)}
-  dup=Counter(card_identity(c) for g in pokemon for c in g.get("cards",[]) if norm(set_code(c))==norm(code))
-  out["checks"]["pokemonCollections"]={"expectedNameSlots":len(expected),"actualSetSlots":len(actual),"missing":sorted(expected-actual),"duplicates":[k for k,v in dup.items() if k and v>1]}
+  dup=Counter((i,card_identity(card)) for i,g in enumerate(pokemon) for card in g.get("cards",[]) if norm(set_code(card))==norm(code))
+  out["checks"]["pokemonCollections"]={"expectedNameSlots":len(expected),"actualSetSlots":len(actual),"missing":sorted(expected-actual),"duplicates":[f"{i}:{identity}" for (i,identity),v in dup.items() if identity and v>1]}
   artists=set_cards(read("artists.json"),code,"artists")
   out["checks"]["artists"]={"count":len(artists),"duplicateIds":[k for k,v in Counter(card_identity(c) for c in artists).items() if k and v>1]}
   if any(len(e)>10 and e[10] for e in entries) and not artists: out["pending"].append("artists illustrator metadata needs review")
@@ -56,8 +56,8 @@ def audit(code):
   elif out["pending"]: out["status"]="pending-review"
   return out
 def main():
-  p=argparse.ArgumentParser();p.add_argument("--set",action="append");p.add_argument("--strict",action="store_true");p.add_argument("--fail-on-error",action="store_true");p.add_argument("--output");p.add_argument("--check",action="store_true");a=p.parse_args()
-  codes=a.set or [g.get("code") for g in read("series.json")]; report={"schemaVersion":1,"sets":[audit(c) for c in codes if c]}
+  p=argparse.ArgumentParser();p.add_argument("--set",action="append");p.add_argument("--latest",action="store_true");p.add_argument("--strict",action="store_true");p.add_argument("--fail-on-error",action="store_true");p.add_argument("--output");p.add_argument("--check",action="store_true");a=p.parse_args()
+  series_codes=[g.get("code") for g in read("series.json")]; codes=a.set or ([series_codes[-1]] if a.latest and series_codes else series_codes); report={"schemaVersion":1,"sets":[audit(c) for c in codes if c]}
   serialized=json.dumps(report,ensure_ascii=False,indent=2)+"\\n"
   if a.output:
     target=ROOT/a.output
