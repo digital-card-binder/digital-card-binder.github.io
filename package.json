@@ -63,7 +63,7 @@
     "pokemon-collections:gaps:sync": "python3 scripts/fill_pokemon_collection_gaps.py --write",
     "pokemon-collections:gaps:check": "python3 scripts/fill_pokemon_collection_gaps.py --check",
     "downstream-generic:sync": "python3 scripts/audit_new_series_downstream.py --output data/audits/new-series-downstream.json",
-    "downstream-generic:check": "python3 scripts/audit_new_series_downstream.py --output data/audits/new-series-downstream.json --check",
+    "downstream-generic:check": "python3 scripts/audit_new_series_downstream.py --fail-on-error",
     "test:automation": "node --test tests/new-series-automation.test.mjs"
   },
   "devDependencies": {
