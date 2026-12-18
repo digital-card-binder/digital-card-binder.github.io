@@ -648,11 +648,12 @@ function selectSeriesGroup(group) {
   scrollToSelectedSeries();
 }
 
-function scrollToSelectedSeries(instant = false) {
+function scrollToSelectedSeries(instant = false, shouldScroll = () => true) {
   // Scroll to the selected-set heading and its quick filters, not the
   // first card. The sticky quick-filter bar otherwise overlaps card art.
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
+      if (!shouldScroll()) return;
       const target =
         document.querySelector(".catalog-summary") ||
         document.querySelector(".collector-quick-controls") ||
@@ -2630,16 +2631,30 @@ async function init() {
       const requestedCard = new URLSearchParams(window.location.search).get("card");
       // 부드러운 스크롤은 레이아웃이 바뀌는 중에 끊길 수 있어 즉시 이동한다.
       scrollToSelectedSeries(true);
-      if (requestedCard) {
-        // 카드 지정이 있으면 카드 위치로만 맞추고, 이미지가 늦게 자리 잡는 경우를 위해 반복한다.
-        [400, 900, 1800].forEach((delay) =>
-          window.setTimeout(() => scrollToRequestedCard(requestedCard), delay),
-        );
-      } else {
-        // 압축 메뉴·이미지 등 레이아웃이 자리를 잡은 뒤 위치를 다시 맞춘다.
-        window.setTimeout(() => scrollToSelectedSeries(true), 500);
-        window.setTimeout(() => scrollToSelectedSeries(true), 1500);
+      const listeners = new AbortController();
+      let interacted = false;
+      const shouldScroll = () => !interacted && !$("catalog-dialog")?.open;
+      const stopAdjusting = () => {
+        interacted = true;
+        listeners.abort();
+      };
+      for (const event of ["pointerdown", "touchmove", "wheel", "keydown"]) {
+        window.addEventListener(event, stopAdjusting, {
+          capture: true,
+          passive: true,
+          signal: listeners.signal,
+        });
       }
+      // 레이아웃이 안정될 때 위치를 보정하되 사용자가 조작하면 현재 위치를 유지한다.
+      const delays = requestedCard ? [400, 900, 1800] : [500, 1500];
+      delays.forEach((delay, index) => {
+        window.setTimeout(() => {
+          if (index === delays.length - 1) listeners.abort();
+          if (!shouldScroll()) return;
+          if (requestedCard) scrollToRequestedCard(requestedCard);
+          else scrollToSelectedSeries(true, shouldScroll);
+        }, delay);
+      });
     }
     if (mode === "series") {
       window.PokemonDexSeriesScope = {
