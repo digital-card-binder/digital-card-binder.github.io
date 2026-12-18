@@ -1,6 +1,6 @@
 "use strict";
 
-const DYNAMIC_ASSET_VERSIONS = {"./custom-public.js":"1143ee50ae7b","./custom-granular-sharing.js":"a44e0bdc09ad","./custom.js":"88c2fff812ab","./custom-mobile-actions.js":"de967891cb0e","./custom-sync.js":"dcf76573b53e"};
+const DYNAMIC_ASSET_VERSIONS = {"./custom-public.js":"1143ee50ae7b","./custom-granular-sharing.js":"a44e0bdc09ad","./custom.js":"c63c756c8565","./custom-mobile-actions.js":"de967891cb0e","./custom-sync.js":"dcf76573b53e"};
 
 (function () {
   const params = new URLSearchParams(window.location.search);
