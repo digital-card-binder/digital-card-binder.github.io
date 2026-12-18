@@ -10,8 +10,6 @@ const identitySource = await readFile(new URL("../core/catalog/card-identity.js"
 const artistData = JSON.parse(await readFile(new URL("../data/artists.json", import.meta.url), "utf8"));
 const artistCardCount = artistData.cardCount;
 const artistGroupCount = artistData.artistCount;
-const pokemonCollectionFiles = ["data/pokemon-collections.json", "data/pokemon-collections-21-40.json"];
-const pokemonCardCount = (await Promise.all(pokemonCollectionFiles.map(async (path) => JSON.parse(await readFile(new URL("../" + path, import.meta.url)))))).reduce((total, groups) => total + groups.reduce((sum, group) => sum + (group.cards || []).length, 0), 0);
 const source = await readFile(new URL("../collector-collection-registry.js", import.meta.url), "utf8");
 
 function localPath(input) {
@@ -51,6 +49,7 @@ vm.runInContext(catalogSource, context);
 vm.runInContext(identitySource, context);
 vm.runInContext(source, context);
 const registry = context.window.CollectorCollectionRegistry;
+const pokemonCardCount = (await context.window.DigitalCardBinder.catalog.pokemonCollections()).reduce((total, group) => total + (group.cards || []).length, 0);
 
 const themeData = JSON.parse(await readFile(new URL("../data/art-themes.json", import.meta.url), "utf8"));
 const themeSlotCount = themeData.groups.reduce((total, group) => total + group.cards.length, 0);
