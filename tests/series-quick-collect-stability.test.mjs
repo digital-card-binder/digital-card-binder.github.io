@@ -11,7 +11,7 @@ const section = (from, to) => {
   return catalog.slice(start, end);
 };
 const saveHelpers = section(
-  "function captureCatalogSavePosition(card) {",
+  "function renderedCatalogCardNodes() {",
   "async function toggleCatalogCompletion(card, button) {",
 );
 const render = section("function render() {", "function seriesCardNumber(card) {");
