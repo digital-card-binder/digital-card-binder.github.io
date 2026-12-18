@@ -131,9 +131,11 @@
   function ownedButton(card) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "art-theme-owned-button";
+    button.className = "art-theme-owned-button collection-complete-button";
     button.classList.toggle("is-owned", Boolean(card.owned));
-    button.textContent = card.owned ? "보유 중" : "미보유";
+    button.classList.toggle("is-complete", Boolean(card.owned));
+    button.setAttribute("aria-pressed", String(Boolean(card.owned)));
+    button.textContent = card.owned ? "✓ 수집완료" : "수집완료";
     button.setAttribute("aria-label", `${card.name} ${card.owned ? "보유 해제" : "보유 등록"}`);
     button.addEventListener("click", async (event) => {
       event.stopPropagation();

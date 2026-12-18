@@ -182,7 +182,7 @@ async function toggleOwned(card, button) {
 function completeButton(card) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "promodex-complete-button";
+  button.className = "promodex-complete-button collection-complete-button";
   updateComplete(button, card);
   button.addEventListener("click", (event) => {
     event.preventDefault();
