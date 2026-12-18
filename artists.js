@@ -290,7 +290,7 @@ async function toggleCompletion(card,button){
     renderArtistOptions($("artist-name-search")?.value||"");
     setSummary();
     if(activeArtistCard===card)updateDialog(card);
-    render();
+    render(card);
   }catch(error){
     console.error(error);
     alert(error.message||"수집 상태를 저장하지 못했습니다.");
@@ -437,7 +437,7 @@ function renderOwnerChips(filtered){
   host.hidden=false;
 }
 
-function render(){
+function render(savedCard=null){
   const cards=selectedArtist.cards;
   ensureRarityFilter()?.update(cards);
   const owned=cards.filter(card=>card.owned).length;
@@ -450,7 +450,30 @@ function render(){
   const shown=sortCards(cards.filter(cardMatches));
   const page=shown.slice(0,visibleLimit);
   const grid=$("artist-card-grid");
-  grid.replaceChildren(...page.map(createCard));
+  // Ownership-only refresh: retain existing DOM when list membership is unchanged.
+  const existing = Array.from(grid.children);
+  const index = page.indexOf(savedCard);
+  const article = existing[index];
+  if (savedCard && article && existing.length === page.length && existing.every((node, i) => node.__dcbCard === page[i])) {
+    article.classList.toggle("is-missing", !savedCard.owned);
+    const badge = article.querySelector(".card-topline .status-badge");
+    if (badge) {
+      badge.className = `status-badge ${savedCard.owned ? "is-owned" : "is-missing"}`;
+      badge.textContent = savedCard.owned ? "보유" : "미보유";
+    }
+    const button = article.querySelector(".collection-complete-button");
+    if (button) updateCompletionButton(button, savedCard);
+  } else {
+    const anchor = savedCard ? existing.find(node => node.__dcbCard !== savedCard && node.getBoundingClientRect().bottom > 0 && page.includes(node.__dcbCard)) : null;
+    const top = anchor?.getBoundingClientRect().top;
+    const scrollY = window.scrollY;
+    grid.replaceChildren(...page.map(card => { const node = createCard(card); node.__dcbCard = card; return node; }));
+    if (savedCard) {
+      const next = anchor && Array.from(grid.children).find(node => node.__dcbCard === anchor.__dcbCard);
+      const shift = next ? next.getBoundingClientRect().top - top : scrollY - window.scrollY;
+      if (Math.abs(shift) > 1) window.scrollTo({top: Math.max(0, window.scrollY + shift), behavior: "instant"});
+    }
+  }
   grid.setAttribute("aria-busy","false");
   $("artist-result-count").textContent=shown.length;
   $("artist-empty").hidden=shown.length!==0;
