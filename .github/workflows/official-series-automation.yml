@@ -1,0 +1,88 @@
+name: Official Korean series watch and safe catalog automation
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/official-series-automation.yml"
+      - "scripts/check-official-card-updates.mjs"
+      - "data/update-watch.json"
+      - "data/series.json"
+      - "data/series-legacy.json"
+      - "scripts/fill_pokemon_collection_gaps.py"
+      - "scripts/audit_new_series_downstream.py"
+      - "package.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: official-series-automation
+  cancel-in-progress: true
+
+jobs:
+  watch-and-prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check official Pokemon Korea product page
+        run: node scripts/check-official-card-updates.mjs
+
+      - name: Stop safely when an unregistered official product is detected
+        id: gate
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync("data/update-watch.json", "utf8"));
+          if (report.status !== "clear") {
+            console.error("Official product detected but catalog evidence is not registered.");
+            console.error("No catalog files, user data, or deployment were changed.");
+            console.error(JSON.stringify({ status: report.status, detectedProducts: report.detectedProducts || [] }));
+            process.exit(1);
+          }
+          console.log("Official watch is clear; continuing with deterministic catalog preparation.");
+          NODE
+
+      - name: Prepare all generated catalog outputs
+        run: npm run site:prepare
+
+      - name: Verify catalog and downstream integrity
+        run: npm run site:check
+
+      - name: Commit synchronized outputs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain --untracked-files=all)" ]; then
+            echo "No generated catalog changes."
+            exit 0
+          fi
+          git add -A
+          git commit -m "chore: synchronize official catalog automation outputs"
+          git push origin HEAD:main
+
+      - name: Upload sanitized watch report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-series-watch-${{ github.run_id }}
+          path: data/update-watch.json
+          retention-days: 14
