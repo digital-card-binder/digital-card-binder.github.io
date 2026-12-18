@@ -7,10 +7,11 @@
  */
 (() => {
   const configs = [
+    { grid: "#promodex-card-grid", dialog: "#promodex-dialog", trigger: ".promodex-card-button", name: "프로모 도감" },
     { grid: "#fossil-card-grid", dialog: "#fossil-dialog", trigger: ".fossil-card-button", name: "화석 도감" },
     { grid: "#tp-card-grid", dialog: "#tp-dialog", trigger: ".pokemon-card-button", name: "트레이너 × 포켓몬 도감" },
     { grid: "#pokemon-search-grid", more: "#pokemon-search-load-more", total: "#pokemon-search-result-count", dialog: "#pokemon-search-dialog", trigger: ".pokemon-card-button", name: "카드 검색" },
-    { grid: "#artist-card-grid", dialog: "#artist-dialog", trigger: ".artist-card-button", name: "작가 도감" },
+    { grid: "#artist-card-grid", more: "#artist-more", total: "#artist-result-count", dialog: "#artist-dialog", trigger: ".artist-card-button", name: "작가 도감" },
     { grid: "#art-theme-card-grid", dialog: "#art-theme-dialog", trigger: ".art-theme-card-open", name: "일러스트 테마 도감" },
     { grid: "#people-grid", more: "#people-load-more", total: "#people-result-count", dialog: "#people-dialog", trigger: ".pokemon-card-button", name: "인물 도감" },
     { grid: "#world-binder-content", dialog: "#world-card-dialog", trigger: ".world-card-open", name: "월드탐험 도감" },
