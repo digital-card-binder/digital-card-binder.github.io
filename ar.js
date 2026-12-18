@@ -731,7 +731,6 @@ function makeCard(card) {
   return article;
 }
 
-const RARITY_ORDER = ["AR", "SAR", "SR", "CHR", "CSR", "UR", "HR", "SSR", "MUR"];
 
 function renderRarityChips(cards) {
   let bar = $("ar-rarity-chips");
@@ -760,7 +759,7 @@ function renderRarityChips(cards) {
     counts[key] = (counts[key] || 0) + 1;
   });
   if (rarityFilter !== "all" && !counts[rarityFilter]) rarityFilter = "all";
-  const keys = RARITY_ORDER.filter((key) => counts[key]);
+  const keys = Object.keys(counts).filter((key) => counts[key]).sort(window.DigitalCardBinder.rarityFilter.compare);
   const make = (key, label) => {
     const button = document.createElement("button");
     button.type = "button";
