@@ -202,8 +202,8 @@ function ensureRarityFilter() {
 function cardMatches(card){
   if(rarityCtl&&!rarityCtl.matches(card))return false;
   const statusOk=statusFilter==="all"||(statusFilter==="owned")===card.owned;
-  const q=searchQuery.trim().toLowerCase();
-  const haystack=`${card.name} ${card.set} ${card.rarity} ${card.cardNumber}`.toLowerCase();
+  const q=searchQuery.normalize("NFKC").trim().toLowerCase();
+  const haystack=`${card.name} ${card.set} ${card.rarity} ${card.cardNumber}`.normalize("NFKC").toLowerCase();
   return statusOk&&(!q||haystack.includes(q));
 }
 
