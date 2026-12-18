@@ -4,7 +4,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const catalog = fs.readFileSync(new URL("../catalog.js", import.meta.url), "utf8");
-const from = catalog.indexOf("function captureCatalogSavePosition(card) {");
+const from = catalog.indexOf("function renderedCatalogCardNodes() {");
 const to = catalog.indexOf("async function toggleCatalogCompletion(card, button) {", from);
 assert.ok(from > 0 && to > from, "Position-preserving collection save helpers must exist");
 const implementation = catalog.slice(from, to);
@@ -55,6 +55,7 @@ function harness({ status = "all", cards = null, tops = null } = {}) {
   const context = vm.createContext({
     window: win,
     status,
+    groupByRarity: false,
     renderedCards: data,
     $: (name) => name === "catalog-grid" ? grid : null,
     refreshCounts() { calls.refreshCounts += 1; },
@@ -123,4 +124,28 @@ test("all three save paths use position-preserving updates without changing Fire
   const saveUses = catalog.match(/refreshCatalogAfterOwnershipSave\((?:card|activeCard)\)/g) || [];
   assert.equal(saveUses.length, 4, "function definition and three save paths");
   assert.doesNotMatch(catalog, /location\.reload\(/);
+});
+
+test("group headers do not offset the updated card or its scroll anchor", () => {
+  const h = harness({ tops: [200, 420, 640] });
+  const summary = { textContent: "", replaceChildren(text) { this.textContent = text; } };
+  const heading = {
+    classList: { contains: () => false },
+    querySelector: (selector) => selector === "small" ? summary : null,
+  };
+  for (const [index, node] of h.nodes.entries()) {
+    node.previousElementSibling = index === 0 ? heading : h.nodes[index - 1];
+  }
+  h.grid.children.unshift(heading);
+  h.grid.querySelectorAll = () => h.nodes;
+  h.context.groupByRarity = true;
+  h.context.mode = "series";
+  h.context.rarityOfCard = () => "C";
+  h.cards[1].owned = true;
+  h.context.refreshCatalogAfterOwnershipSave(h.cards[1]);
+  assert.equal(h.nodes[0].badge.textContent, "미보유");
+  assert.equal(h.nodes[1].badge.textContent, "보유");
+  assert.equal(summary.textContent, "내 1장");
+  assert.equal(h.win.scrollY, 1600);
+  assert.equal(h.calls.render, 0);
 });
