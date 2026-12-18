@@ -410,7 +410,8 @@ function createRarityFilters() {
   }
   const order = index.rarities || [];
   const rank = (key) => (order.indexOf(key) === -1 ? order.length : order.indexOf(key));
-  const keys = [...counts.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  const { isFilterable } = window.DigitalCardBinder.rarityFilter;
+  const keys = [...counts.keys()].filter(isFilterable).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   const fragment = document.createDocumentFragment();
   for (const [key, label] of [
     ["all", "전체"],
