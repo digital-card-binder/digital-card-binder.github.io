@@ -394,7 +394,7 @@
       }
 
       firebase = { auth, db, authModule, firestoreModule };
-      await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
+      await window.DigitalCardBinder.resolveGoogleRedirect?.(auth, authModule);
       currentUser = await firstAuthUser(auth, authModule);
       if (window.CollectorPublicView?.requested) {
         collectorPublicViewActive = true;
