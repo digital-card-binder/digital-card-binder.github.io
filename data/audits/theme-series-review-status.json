@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-18",
   "title": "테마 도감 시리즈별 전수검수 상태",
   "policy": {
     "masterSource": "data/series.json + data/series-legacy.json",
@@ -66226,5 +66226,13 @@
     "checkedAt": "2026-10-12",
     "evidenceFile": "data/audits/theme-sv4k-001-095-art-review.json"
   },
-  "catalogOnlyPending": {}
+  "catalogOnlyPending": {
+    "m-p": {
+      "status": "catalog-only-pending-theme-review",
+      "expectedCardCount": 91,
+      "release": "2026-12-18",
+      "referenceSource": "https://www.pokemonkorea.co.kr/koreanleague_2027/menu840",
+      "reason": "2027 코리안리그 시즌2 프로모 4장의 공식 원본은 등록했지만 12개 아트 테마 전수검수는 미완료"
+    }
+  }
 }

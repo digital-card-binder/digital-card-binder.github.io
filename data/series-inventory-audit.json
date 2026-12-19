@@ -8,7 +8,7 @@
   "cardIdentityRule": "lowercase(set code) + '::' + lowercase(card code)",
   "summary": {
     "setCount": 287,
-    "cardCount": 20440,
+    "cardCount": 20444,
     "duplicateSetCodeCount": 0,
     "duplicateCardIdentityCount": 0,
     "metadata": {
@@ -18,7 +18,7 @@
       "missingImage": 0,
       "missingSource": 4215,
       "missingRarity": 15492,
-      "missingIllustrator": 1325,
+      "missingIllustrator": 1329,
       "pokemonNameFallback": 0
     }
   },
@@ -106,16 +106,16 @@
     {
       "era": "M",
       "setCount": 28,
-      "cardCount": 2330,
+      "cardCount": 2334,
       "missingName": 0,
       "missingLabel": 0,
       "missingSource": 1018,
       "missingRarity": 1884,
-      "missingIllustrator": 92
+      "missingIllustrator": 96
     }
   ],
   "imageHosts": {
-    "(missing)": 15,
+    "(missing)": 19,
     "cards.image.pokemonkorea.co.kr": 13008,
     "cdn.collectory.cc": 57,
     "cdn6966.templcdn.com": 1,
@@ -133,7 +133,8 @@
     "pokemoncard.co.kr": 10538,
     "pokemonkorea.co.kr": 1,
     "tcgbox.co.kr": 161,
-    "www.dogam.app": 5452
+    "www.dogam.app": 5452,
+    "www.pokemonkorea.co.kr": 4
   },
   "duplicateSetCodes": [],
   "duplicateCardIdentities": [],
@@ -2214,9 +2215,9 @@
       "code": "M-P",
       "title": "메가 진화 프로모 (87장)",
       "displayName": "메가 진화 프로모",
-      "cardCount": 87,
+      "cardCount": 91,
       "firstCardCode": "m-p_001/M-P",
-      "lastCardCode": "m-p_108/M-P",
+      "lastCardCode": "m-p_505/M-P",
       "pokemonNameFallback": 0,
       "missing": {
         "code": 0,
@@ -2225,7 +2226,7 @@
         "image": 0,
         "source": 0,
         "rarity": 0,
-        "illustrator": 15
+        "illustrator": 19
       }
     },
     {
