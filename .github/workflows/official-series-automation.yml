@@ -101,8 +101,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/update-watch.json
           if [ -n "$CODE" ]; then
-            git add data "assets/cards/mega/${CODE,,}"
-            git add -u -- '*.html' '*.css' '*.js' manifest.webmanifest
+            git add data "assets/verified-cards/mega/${CODE,,}"
+            git add -u -- '*.html' '*.css' '*.js' site-version.json manifest.webmanifest
             git diff --exit-code -- news.json
           fi
           if ! git diff --cached --quiet; then

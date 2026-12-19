@@ -29,7 +29,7 @@ def stage(name, product, cards, decisions, release):
     for index,c in enumerate(cards,1):
         number = c["number"]
         short = number[:3]
-        path = Path("assets/cards/mega") / key / f"{code}_{short}.webp"
+        path = Path("assets/verified-cards/mega") / key / f"{code}_{short}.webp"
         cid = key+"_"+number
         blob = (CACHE/(c["uid"]+".webp")).read_bytes()
         if digest(blob) != c["sha256"] or path.exists() or cid in ids:

@@ -23,7 +23,7 @@ test("trainer and Pokemon dex uses stable National Dex groups and verified Korea
       assert.ok(card.accountIndex >= 0);
       assert.equal(accountIndices.has(card.accountIndex), false, `${group.name} accountIndex ${card.accountIndex}`);
       accountIndices.add(card.accountIndex);
-      if (extra.codes.includes(card.set)) assert.match(card.image, /^\/assets\/cards\/mega\//);
+      if (extra.codes.includes(card.set)) assert.match(card.image, /^\/assets\/verified-cards\/mega\//);
       else assert.match(card.image, /^https:\/\/cards[.]image[.]pokemonkorea[.]co[.]kr\//);
       assert.match(card.source, /^https:\/\/pokemoncard[.]co[.]kr\/cards(?:\/detail\/.*)?$/);
     }

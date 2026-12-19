@@ -34,9 +34,10 @@ if (process.env.OFFICIAL_SERIES) {
   test('official series serves Korean images locally', async ({page}) => {
     await page.goto(url, {waitUntil:'domcontentloaded'});
     const image = page.locator('#catalog-grid article img').first();
-    await expect.poll(() => image.evaluate(el => el.naturalWidth > 0 &&
+    await expect.poll(() => image.evaluate((el, prefix) => el.naturalWidth > 0 &&
       new URL(el.currentSrc).origin === location.origin &&
-      new URL(el.currentSrc).pathname.startsWith('/assets/cards/mega/'+code.toLowerCase()+'/'))).toBe(true);
+      new URL(el.currentSrc).pathname.startsWith(prefix),
+      '/assets/verified-cards/mega/'+code.toLowerCase()+'/')).toBe(true);
   });
 }
 

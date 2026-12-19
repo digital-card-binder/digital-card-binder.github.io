@@ -64,7 +64,7 @@ test("every included card has official image evidence and stable unique identity
       assert.match(card.image, /^https:\/\/static\.tcgexchange\.kr\//);
       assert.match(card.source, /^https:\/\/www\.dogam\.app\/cards\//);
     } else {
-      if (extra.codes.includes(card.set)) assert.match(card.image, /^\/assets\/cards\/mega\//);
+      if (extra.codes.includes(card.set)) assert.match(card.image, /^\/assets\/verified-cards\/mega\//);
       else assert.match(card.image, /^https:\/\/cards\.image\.pokemonkorea\.co\.kr\/data\/wmimages\//);
       assert.match(card.source, /^https:\/\/pokemoncard\.co\.kr\/cards\/detail\//);
     }
