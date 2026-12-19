@@ -58,7 +58,7 @@ test("generated catalog metrics cover every core and extended dex", () => {
   const metrics = context.window.DigitalCardBinder.catalog.catalogMetrics;
   const expected = {
     national: [1025, 9],
-    series: [20438, 287],
+    series: [20442, 287],
     ar: [2664, 100],
     pack: [151, 9],
     pokemon: [pokemonCardCount, 1025],
@@ -104,7 +104,7 @@ test("repeated Korean series builds keep exclusions out of the active catalog wi
   const second = await catalog.series();
   const [third, fourth] = await Promise.all([catalog.series(), catalog.series()]);
   for (const result of [first, second, third, fourth]) {
-    assert.equal(result.reduce((total, group) => total + group.cards.length, 0), 20438);
+    assert.equal(result.reduce((total, group) => total + group.cards.length, 0), 20442);
     for (const [setCode, cardCode] of excludedEntries) {
       assert.equal(result.some((group) =>
         String(group.code).toLowerCase() === setCode.toLowerCase()
@@ -122,7 +122,7 @@ test("repeated Korean series builds keep exclusions out of the active catalog wi
 
 test("Korean unreleased promo and duplicate Lightning Energy are excluded while legacy ownership remains readable", async () => {
   const series = await registry.loadCatalog("series");
-  assert.equal(series.items.length, 20438);
+  assert.equal(series.items.length, 20442);
   assert.equal(series.items.some((item) => item.key.toLowerCase().includes("s-p_022/s-p")), false);
   assert.equal(series.items.some((item) => item.key.toLowerCase().includes("sn_026/024")), false);
   const lightning = series.items.find((item) => item.key.toLowerCase().includes("sn_025/024"));
@@ -141,7 +141,7 @@ test("all existing catalogs plus three Korean MEGA starter decks retain their ex
     national: 1025,
     pack: 151,
     artist: artistCardCount,
-    series: 20438,
+    series: 20442,
     pokemon: pokemonCardCount,
     ar: 2664,
     people: 179,
@@ -254,7 +254,7 @@ test("public projection summaries use the current catalog total", () => {
 
   assert.deepEqual(JSON.parse(JSON.stringify(metrics)), {
     ownedCount: 2,
-    totalCount: 20438,
+    totalCount: 20442,
     promoOwnedCount: 0,
   });
 });
@@ -474,7 +474,7 @@ test("legacy eras do not mutate the corrected SV, MEGA, or starter catalog", asy
   assert.equal(preserved.length, 79); // +9 30th 카드 세트 (2026-11-27), +1 프리미엄 덱 세트 MF (2026-12-09), +1 스페셜 덱 세트 MG (2026-12-11)
   assert.equal(
     preserved.reduce((total, group) => total + group.cards.length, 0),
-    7049, // -3 M-P 중복 에너지, +27 30th 카드 세트, +22 M-P 공식 087~108, +49 프리미엄 덱 세트 MF, +41 스페셜 덱 세트 MG
+    7053, // 신규 2027 코리안리그 시즌2 프로모 4장 포함
   );
   const m6 = groups.find((group) => group.code === "m6");
   assert.equal(m6?.cards.length, 113);
