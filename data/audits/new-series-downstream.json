@@ -8428,7 +8428,7 @@
     },
     {
       "set": "M-P",
-      "status": "error",
+      "status": "pending-review",
       "canonicalCount": 91,
       "checks": {
         "series": {
@@ -8436,13 +8436,8 @@
           "duplicateIds": []
         },
         "catalog": {
-          "count": 87,
-          "missingCards": [
-            "m-p_110/m-p",
-            "m-p_503/m-p",
-            "m-p_504/m-p",
-            "m-p_505/m-p"
-          ],
+          "count": 91,
+          "missingCards": [],
           "duplicateIds": []
         },
         "pokemonCollections": {
@@ -8481,9 +8476,6 @@
         "artThemes strict audit missing",
         "people curated review required",
         "world curated review required"
-      ],
-      "errors": [
-        "catalog:missingCards"
       ]
     },
     {
