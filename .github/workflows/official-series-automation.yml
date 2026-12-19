@@ -79,6 +79,7 @@ jobs:
           python scripts/build_rarity_map.py
           python scripts/sync_artist_from_series.py --set "$CODE"
           npm run ar-supplement:sync
+          npm run search-index:sync
           npm run site:prepare
           npm run site:check
           python scripts/official_stage.py "$CODE"

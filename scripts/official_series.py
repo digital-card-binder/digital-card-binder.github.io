@@ -172,13 +172,15 @@ def collect(product, rows, force=False):
         image = CACHE / (uid+".webp")
         try:
             old = read(meta, {})
-            if not force and old.get("key") == [product, row] and image.exists() and digest(image.read_bytes()) == old["card"]["sha256"]:
+            if (not force and old.get("key") == [product, row]
+                    and time.time()-old.get("checked",0) < 7*86400
+                    and image.exists() and digest(image.read_bytes()) == old["card"]["sha256"]):
                 cards.append(old["card"])
                 continue
             c = parse_detail(fetch("/cards/detail/"+uid).decode(), product, uid, row)
             blob = fetch(c["path"])
             c.update(sha256=digest(blob), pixels=pixels(blob))
-            save(meta, {"key":[product, row], "card":c})
+            save(meta, {"key":[product, row], "card":c, "checked":int(time.time())})
             image.write_bytes(blob)
             cards.append(c)
         except (ValueError, OSError) as exc:
@@ -250,6 +252,11 @@ def examine(name, choices, references):
     missing, decisions = assess(cards, review, references)
     report["review"] = missing
     report["decisions"] = decisions
+    if missing:
+        save(OUT/(code+".review-template.json"),dict(product=product,total=None,release=None,cards={
+            c["number"]:dict(sha256=c["sha256"], printed=None, printVariants=None,
+                             themes={t:decisions[c["number"]].get(t) for t in themes()})
+            for c in cards}),True)
     if errors:
         return dict(report, reason=f"상세 정보·이미지 확인 대기 {len(errors)}건")
     try:

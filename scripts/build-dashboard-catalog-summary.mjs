@@ -51,7 +51,7 @@ export async function buildSummary() {
   return { format: "dashboard-catalog-summary-v1", collections };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const next = `${JSON.stringify(await buildSummary())}\n`;
   if (checkOnly) {
     const current = await readFile(target, "utf8").catch(() => "");

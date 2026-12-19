@@ -18,7 +18,7 @@ def stage(name, product, cards, decisions, release):
         raise ValueError("existing rarity data")
     rarity["sets"][code] = {}
     group = dict(code=code, title=f"{name} ({len(cards)}/{cards[0]['number'][4:]})",
-                 displayName=name, era="M", release=release, sourceProducts=[product], cards=[])
+                 displayName=name, era="M", release=release, koRelease=release[:7], sourceProducts=[product], cards=[])
     art = read("data/art-themes.json")
     crying = read("data/art-themes-crying.json")
     themes = {g["code"]:g for g in art["groups"]+[crying["group"]]}
@@ -57,6 +57,7 @@ def stage(name, product, cards, decisions, release):
             elif theme == "trainer-pokemon":
                 target = next(g for g in trainer["groups"] if g["name"] == finding["pokemonName"])
                 item.update(personName=finding["personName"], pokemonName=target["name"],
+                            accountIndex=1+max((x["accountIndex"] for x in target["cards"]),default=-1),
                             personType=finding["personType"], order=len(target["cards"])+1)
                 target["cards"].append(item)
                 trainer["catalogCount"] += 1
@@ -73,9 +74,19 @@ def stage(name, product, cards, decisions, release):
         save("data/art-themes.json",art)
     save("data/series.json",series+[group],True)
     save("data/rarity-printed.json",rarity)
-    save(f"data/audits/theme-{key}-strict-audit.json",
-         dict(status="complete", reviewedCardCount=len(cards), decisions=decisions))
     today = datetime.now(KST).date().isoformat()
+    registry_path = "data/audits/theme-series-review-status.json"
+    registry = read(registry_path)
+    required = registry["policy"]["themes"]
+    if any(not set(required).issubset(decisions[c["number"]]) for c in cards):
+        raise ValueError("incomplete visual review")
+    audit_path = f"data/audits/theme-{key}-strict-audit.json"
+    summary = dict(status="complete", automationVersion=1, reviewedCardCount=len(cards), reviewedThemes=required,
+                   checkedAt=today, evidenceFile=audit_path)
+    registry["reviews"][key] = summary
+    registry["updatedAt"] = today
+    save(audit_path,dict(summary,decisions=decisions,setCode=code,rarities=[c["rarity"] for c in cards]),True)
+    save(registry_path,registry,True)
     save(OUT/"draft.json",dict(id=f"{key}-{today.replace('-','')}", date=today,
          category="업데이트", title=f"🃏 시리즈 도감에 「{name}」 추가!", summary="",
          details=[f"📍 위치: 시리즈 도감 → MEGA → {name}",
@@ -86,7 +97,7 @@ def verify(code):
     from audit_new_series_downstream import audit
     result = audit(code)
     checks = result["checks"]
-    if result.get("errors") or checks["artists"]["count"] != result["canonicalCount"]:
+    if result["status"] != "ok" or checks["artists"]["count"] != result["canonicalCount"]:
         raise ValueError(result)
     # The supplement appends a space and the rarity to its stored IDs.
     ar = {c["code"].split()[0].lower() for g in read("data/ar-supplement.json")
@@ -97,6 +108,15 @@ def verify(code):
     included = {c[2] for values in national["pokemon"].values() for c in values
                 if national["sets"][c[1]][0].lower() == code.lower()}
     report = next(r for r in read(OUT/"report.json") if r.get("code")==code)
+    groups = read("data/art-themes.json")["groups"]+[read("data/art-themes-crying.json")["group"]]
+    targets = {g["code"]:g["cards"] for g in groups}
+    for key in ("trainer-pokemon","fossil"):
+        targets[key] = [c for g in read(f"data/{key}.json")["groups"] for c in g["cards"]]
+    for key, entries in targets.items():
+        expected = {code.lower()+"_"+n for n,d in report["decisions"].items() if d[key] is not False}
+        actual = [c.get("code") for c in entries if c.get("set","").lower()==code.lower()]
+        if len(actual) != len(expected) or set(actual) != expected:
+            raise ValueError("theme mismatch "+key)
     for c in report["cards"]:
         if c["tab"] == 1 and code.lower()+"_"+c["number"] not in included:
             raise ValueError("national missing "+c["number"])

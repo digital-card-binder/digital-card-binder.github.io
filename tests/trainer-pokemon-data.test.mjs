@@ -1,3 +1,4 @@
+import {extra} from "./official-additions.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -7,7 +8,7 @@ test("trainer and Pokemon dex uses stable National Dex groups and verified Korea
   assert.equal(data.title, "트레이너와 포켓몬 도감");
   assert.equal(data.grouping, "pokemon-national-dex");
   assert.equal(data.catalogCount, cards.length);
-  assert.equal(cards.length, 245);
+  assert.equal(cards.length, 245 + extra.trainer);
   assert.equal(data.groups.length, 172);
   assert.deepEqual(data.groups.map((g) => g.nationalDexNo), [...data.groups.map((g) => g.nationalDexNo)].sort((a,b) => a-b));
   assert.equal(cards.every((c) => c.owned === false), true);
@@ -22,7 +23,8 @@ test("trainer and Pokemon dex uses stable National Dex groups and verified Korea
       assert.ok(card.accountIndex >= 0);
       assert.equal(accountIndices.has(card.accountIndex), false, `${group.name} accountIndex ${card.accountIndex}`);
       accountIndices.add(card.accountIndex);
-      assert.match(card.image, /^https:\/\/cards[.]image[.]pokemonkorea[.]co[.]kr\//);
+      if (extra.codes.includes(card.set)) assert.match(card.image, /^\/assets\/cards\/mega\//);
+      else assert.match(card.image, /^https:\/\/cards[.]image[.]pokemonkorea[.]co[.]kr\//);
       assert.match(card.source, /^https:\/\/pokemoncard[.]co[.]kr\/cards(?:\/detail\/.*)?$/);
     }
   }

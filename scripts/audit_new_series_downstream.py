@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Generic read-only audit for newly added series and downstream dex coverage."""
 import argparse,json,re,sys
+from functools import lru_cache
 from collections import Counter
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 DATA=ROOT/"data"
+@lru_cache(maxsize=None)
 def read(name): return json.loads((DATA/name).read_text(encoding="utf-8"))
 def groups(v,key="groups"): return v if isinstance(v,list) else v.get(key,[])
 def norm(v): return str(v or "").strip().lower().replace("+","plus")
@@ -47,7 +49,14 @@ def audit(code):
   for name,file in [("trainerPokemon","trainer-pokemon.json"),("fossil","fossil.json")]:
     cards=set_cards(read(file),code); vals=[str(c.get("code") or c.get("meta","")).lower() for c in cards]
     out["checks"][name]={"count":len(vals),"duplicateIds":[k for k,v in Counter(vals).items() if k and v>1]}
-  for name in ("people","world"): out["checks"][name]={"status":"curated","reviewRequired":True};out["pending"].append(name+" curated review required")
+  decisions=read(Path("audits")/audit_file.name).get("decisions",{}) if audit_file.exists() else {}
+  if decisions:
+    reviewed_ar={cid.split()[0] for cid in arids}
+    out["checks"]["ar"]["missing"]=sorted(ar_expected-reviewed_ar)
+  for name in ("people","world"):
+    verified=bool(canonical) and all(decisions.get(c["code"].split("_",1)[-1],{}).get(name) is False for c in canonical)
+    out["checks"][name]={"status":"curated","reviewRequired":not verified}
+    if not verified: out["pending"].append(name+" curated review required")
   hard=[]
   for name,c in out["checks"].items():
     for field in ("missingCards","missing","duplicates","duplicateIds"):
