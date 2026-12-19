@@ -66,10 +66,10 @@ jobs:
           EXISTING="$(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title == "[official-watch] 신규 공식 상품 감지") | .number' | head -n 1)"
           BODY="@Youngdeukseo 공식 포켓몬코리아 상품 감시에서 미등록 상품이 감지되었습니다.
 
-감지 상품: $PRODUCTS
-Workflow: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          감지 상품: $PRODUCTS
+          Workflow: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
 
-카드 정보·공식 이미지·테마 분류 검수 전에는 운영 데이터와 GitHub Pages를 변경하지 않습니다."
+          카드 정보·공식 이미지·테마 분류 검수 전에는 운영 데이터와 GitHub Pages를 변경하지 않습니다."
           if [ -n "$EXISTING" ]; then
             gh issue comment "$EXISTING" --body "$BODY"
             echo "Updated existing alert issue #$EXISTING"
