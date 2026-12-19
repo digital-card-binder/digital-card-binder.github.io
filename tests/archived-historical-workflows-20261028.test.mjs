@@ -1,3 +1,4 @@
+import {fileURLToPath} from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {existsSync,readFileSync} from "node:fs";
@@ -16,7 +17,7 @@ test("4 completed staging workflows are archived with byte-for-byte YAML and no 
  }
 });
 test("core site, official-card watch, image deploy, Firestore and Android workflows remain",async()=>{
- const inventory=await inspectWorkflows(new URL(".github/workflows",root).pathname);
+ const inventory=await inspectWorkflows(fileURLToPath(new URL(".github/workflows",root)));
  assert.ok(inventory.aggregate.total >= 116, "Previously retained workflow inventory must not unexpectedly shrink");
  assert.equal(inventory.aggregate.protectedCore.length,7);
  for(const required of ["verify.yml","watch-official-card-updates.yml","deploy-card-images.yml","deploy-firestore-rules.yml","build-android-apk.yml"])

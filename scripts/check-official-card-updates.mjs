@@ -37,6 +37,7 @@ function extractProductNames(html) {
 
   const names = new Set();
   const patterns = [
+    /(?:프리미엄\s*덱\s*세트|스페셜\s*덱\s*세트(?:\s*MEGA)?|스타터\s*세트(?:\s*ex)?|카드\s*세트)\s*[「"]([^」"]{2,60})[」"]/g,
     /(?:강화\s*)?확장팩\s*[「"]([^」"]{2,60})[」"]/g,
     /하이클래스팩\s*[「"]([^」"]{2,60})[」"]/g,
   ];
@@ -75,7 +76,7 @@ const [reportRaw, seriesRaw, legacyRaw] = await Promise.all([
 ]);
 const report = JSON.parse(reportRaw);
 const local = localNames([...JSON.parse(seriesRaw), ...JSON.parse(legacyRaw)]);
-for (const value of report.knownOfficialProducts || []) local.add(normalize(value));
+// Acknowledging an announcement is not evidence of catalog membership.
 
 // 공식 사이트가 쿠키를 심고 리다이렉트하는 경우 Node fetch 기본 동작은 쿠키 없이
 // 같은 주소로 되돌아가 "redirect count exceeded"로 실패한다. 리다이렉트를 직접 따라가며
@@ -99,13 +100,18 @@ function storeCookies(jar, response) {
 }
 
 async function fetchWithCookies(startUrl) {
-  const jar = new Map();
+  const jars = new Map();
   const chain = [];
   let url = startUrl;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
     const headers = { ...REQUEST_HEADERS };
+    const {origin} = new URL(url);
+    if (!["https://pokemoncard.co.kr","https://www.pokemonkorea.co.kr"].includes(origin))
+      throw new Error("Unexpected origin " + origin);
+    if (!jars.has(origin)) jars.set(origin, new Map());
+    const jar = jars.get(origin);
     if (jar.size) headers.Cookie = [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
-    const response = await fetch(url, { headers, redirect: "manual" });
+    const response = await fetch(url, { headers, redirect: "manual", signal: AbortSignal.timeout(20000) });
     storeCookies(jar, response);
     chain.push(`${response.status} ${url}`);
     const location = response.headers.get("location");
@@ -136,7 +142,9 @@ if (!response.ok) throw new Error(`Pokemon Korea HTTP ${response.status}`);
 const products = extractProductNames(await response.text());
 if (!products.length) throw new Error("공식 제품 페이지에서 확장팩 이름을 확인하지 못했습니다.");
 
-const detectedProducts = products.filter((name) => !local.has(normalize(name))).sort((a, b) => a.localeCompare(b, "ko"));
+const backlog = [...products, ...(report.detectedProducts || []), ...(report.knownOfficialProducts || [])];
+const detectedProducts = [...new Map(backlog.filter(name => !local.has(normalize(name)))
+  .map(name => [normalize(name), name])).values()].sort((a, b) => a.localeCompare(b, "ko"));
 const previous = Array.isArray(report.detectedProducts) ? [...report.detectedProducts].sort((a, b) => a.localeCompare(b, "ko")) : [];
 const status = detectedProducts.length ? "attention" : "clear";
 const changed = status !== report.status || JSON.stringify(detectedProducts) !== JSON.stringify(previous);

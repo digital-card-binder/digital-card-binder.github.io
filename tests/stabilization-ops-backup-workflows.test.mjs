@@ -1,3 +1,4 @@
+import {fileURLToPath} from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
@@ -82,7 +83,7 @@ test("backup validation rejects mismatched owner, unsupported collections and ma
  assert.throws(()=>ctx.check({...base,overrideShards:{seriesDex:[{id:"../invalid",schemaVersion:1,overrides:{}}]}}),/손상되었습니다/);
 });
 test("workflow inventory preserves critical production jobs and exposes legacy manual review candidates",async()=>{
- const inv=await inspectWorkflows(new URL("../.github/workflows/",import.meta.url).pathname);
+ const inv=await inspectWorkflows(fileURLToPath(new URL("../.github/workflows/",import.meta.url)));
  assert.ok(inv.aggregate.total>=100,"live workflows stay inventoried; finished history lives in docs/workflow-archive");
  for(const item of ["verify.yml","watch-official-card-updates.yml","deploy-card-images.yml"])
    assert.ok(inv.aggregate.protectedCore.includes(item),item);
