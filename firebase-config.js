@@ -28,12 +28,43 @@ window.POKEMON_DEX_FIREBASE = {
 // Preserve getAuth's browser persistence order, but supply the OAuth resolver
 // only to interactive operations. Its mobile preflight pings a remote iframe.
 window.DigitalCardBinder = window.DigitalCardBinder || {};
+window.DigitalCardBinder.isIosStandalone = function isIosStandalone() {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return ios && (navigator.standalone === true ||
+    window.matchMedia?.("(display-mode: standalone)").matches === true);
+};
 window.DigitalCardBinder.sessionAuth = function sessionAuth(app, sdk) {
-  return sdk.initializeAuth(app, {
-    persistence: [
-      sdk.indexedDBLocalPersistence,
-      sdk.browserLocalPersistence,
-      sdk.browserSessionPersistence,
-    ],
-  });
+  try {
+    return sdk.initializeAuth(app, {
+      // iOS standalone has intermittent IndexedDB availability after app resume.
+      // Prefer localStorage there, while retaining IndexedDB for regular browsers.
+      persistence: window.DigitalCardBinder.isIosStandalone()
+        ? [sdk.browserLocalPersistence, sdk.indexedDBLocalPersistence, sdk.browserSessionPersistence]
+        : [sdk.indexedDBLocalPersistence, sdk.browserLocalPersistence, sdk.browserSessionPersistence],
+    });
+  } catch (error) {
+    // Several page modules can request Auth during the same startup. Reuse the
+    // existing instance instead of leaving the login UI permanently disabled.
+    if (error?.code === "auth/already-initialized" && sdk.getAuth) return sdk.getAuth(app);
+    throw error;
+  }
+};
+window.DigitalCardBinder.signInWithGoogle = async function signInWithGoogle(auth, sdk) {
+  const provider = new sdk.GoogleAuthProvider();
+  provider.setCustomParameters?.({ prompt: "select_account" });
+  if (window.DigitalCardBinder.isIosStandalone() && sdk.signInWithRedirect) {
+    return sdk.signInWithRedirect(auth, provider);
+  }
+  return sdk.signInWithPopup(auth, provider, sdk.browserPopupRedirectResolver);
+};
+window.DigitalCardBinder.resolveGoogleRedirect = async function resolveGoogleRedirect(auth, sdk) {
+  if (!sdk.getRedirectResult) return null;
+  try {
+    return await sdk.getRedirectResult(auth);
+  } catch (error) {
+    console.warn("Google 리디렉션 로그인 결과 확인 실패", error);
+    return null;
+  }
 };

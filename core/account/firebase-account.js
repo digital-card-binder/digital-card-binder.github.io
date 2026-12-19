@@ -122,6 +122,7 @@
         ? appModule.getApp()
         : appModule.initializeApp(config.config);
       const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
+      await window.DigitalCardBinder.resolveGoogleRedirect?.(auth, authModule);
 
       authModule.onAuthStateChanged(auth, (user) => update(user), (error) => {
         console.warn("공통 계정 인증 상태 확인 실패", error);
@@ -130,8 +131,7 @@
 
       login?.addEventListener("click", async () => {
         try {
-          const provider = new authModule.GoogleAuthProvider();
-          await authModule.signInWithPopup(auth, provider, authModule.browserPopupRedirectResolver);
+          await window.DigitalCardBinder.signInWithGoogle(auth, authModule);
         } catch (error) {
           console.warn("Google 로그인 실패", error);
           update(auth.currentUser, error);
