@@ -246,7 +246,7 @@ async function buildAudit() {
       registration.status === "catalog-only-pending-theme-review" &&
       Number.isInteger(registration.expectedCardCount) &&
       registration.expectedCardCount === row.cardCount &&
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(clean(registration.release)) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(clean(registration.release)) &&
       clean(registration.referenceSource).startsWith("https://") &&
       clean(registration.reason),
     );
