@@ -239,7 +239,7 @@ async function buildAudit() {
     const row = rows.find((item) => keyOf(item.code) === set.key);
     return row?.status !== "complete";
   });
-  const catalogOnlyPendingRows = incrementalIncomplete.filter((row) => {
+  const catalogOnlyPendingRows = rows.filter((row) => row.status !== "complete" && (row.origin === "incremental" || row.changedSinceBaseline)).filter((row) => {
     const registration = catalogOnlyPending.get(keyOf(row.code));
     return Boolean(
       registration &&
@@ -254,6 +254,9 @@ async function buildAudit() {
   const approvedCatalogOnly = new Set(catalogOnlyPendingRows.map((row) => keyOf(row.code)));
   const blockingIncrementalIncomplete = incrementalIncomplete.filter(
     (row) => !approvedCatalogOnly.has(keyOf(row.code)),
+  );
+  const blockingChangedIncomplete = changedIncomplete.filter(
+    (set) => !approvedCatalogOnly.has(set.key),
   );
   const danglingCatalogOnlyRegistrations = [...catalogOnlyPending.keys()].filter(
     (key) => !setByKey.has(key) || baselineCodes.has(key),
@@ -302,7 +305,7 @@ async function buildAudit() {
   const incrementalGateBlocked =
     blockingIncrementalIncomplete.length > 0 ||
     danglingCatalogOnlyRegistrations.length > 0 ||
-    changedIncomplete.length > 0 ||
+    blockingChangedIncomplete.length > 0 ||
     baselineRemovedSetCodes.length > 0 ||
     missingRequiredThemes.length > 0 ||
     unexpectedThemes.length > 0 ||
@@ -354,7 +357,7 @@ async function buildAudit() {
       catalogOnlyPendingSetCodes: catalogOnlyPendingRows.map((row) => row.code),
       blockingIncrementalIncompleteSetCodes: blockingIncrementalIncomplete.map((row) => row.code),
       danglingCatalogOnlyRegistrations,
-      changedBaselineIncompleteSetCodes: changedIncomplete.map((set) => set.code),
+      changedBaselineIncompleteSetCodes: blockingChangedIncomplete.map((set) => set.code),
       removedBaselineSetCodes: baselineRemovedSetCodes,
       missingRequiredThemes,
       unexpectedThemes,
