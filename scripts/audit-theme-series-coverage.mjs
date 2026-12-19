@@ -259,7 +259,7 @@ async function buildAudit() {
     (set) => !approvedCatalogOnly.has(set.key),
   );
   const danglingCatalogOnlyRegistrations = [...catalogOnlyPending.keys()].filter(
-    (key) => !setByKey.has(key) || baselineCodes.has(key),
+    (key) => !setByKey.has(key),
   );
 
   const eras = ERA_ORDER.map((era) => {
