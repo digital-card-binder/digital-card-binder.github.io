@@ -122,7 +122,7 @@
         ? appModule.getApp()
         : appModule.initializeApp(config.config);
       const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
-      await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
+      await window.DigitalCardBinder.resolveGoogleRedirect?.(auth, authModule);
 
       authModule.onAuthStateChanged(auth, (user) => update(user), (error) => {
         console.warn("공통 계정 인증 상태 확인 실패", error);
