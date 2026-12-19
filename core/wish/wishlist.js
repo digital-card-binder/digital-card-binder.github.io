@@ -245,7 +245,7 @@
       const config = window.POKEMON_DEX_FIREBASE.config;
       const app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp(config);
       const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
-      await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
+      await window.DigitalCardBinder.resolveGoogleRedirect?.(auth, authModule);
       firebase = { auth, db: firestoreModule.getFirestore(app), firestoreModule };
       await new Promise((resolve) => {
         let first = true;
