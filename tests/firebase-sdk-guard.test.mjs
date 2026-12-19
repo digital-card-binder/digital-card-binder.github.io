@@ -1,12 +1,13 @@
+import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const sources = [
   ...readdirSync(root).filter((name) => name.endsWith(".js")).map((name) => name),
-  ...readdirSync(join(root, "core"), { recursive: true }).filter((name) => String(name).endsWith(".js")).map((name) => `core/${name}`),
+  ...readdirSync(join(root, "core"), { recursive: true }).filter((name) => String(name).endsWith(".js")).map((name) => `core/${name.replaceAll("\\", "/")}`),
 ];
 const read = (file) => readFileSync(join(root, file), "utf8");
 

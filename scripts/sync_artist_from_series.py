@@ -54,6 +54,7 @@ def card_number(code: str, rarity: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--set", help="Only append verified credits for this set")
     args = parser.parse_args()
 
     roster = [str(n).strip() for n in json.loads(ROSTER_PATH.read_text(encoding="utf-8"))["artists"] if str(n).strip()]
@@ -61,6 +62,19 @@ def main() -> int:
     payload = json.loads(ARTISTS_PATH.read_text(encoding="utf-8"))
     by_name = {artist["name"]: artist for artist in payload["artists"]}
     series = json.loads(SERIES_PATH.read_text(encoding="utf-8"))
+    if args.set:
+        series = [g for g in series if g["code"] == args.set]
+        if len(series) != 1:
+            raise ValueError(args.set)
+        for card in series[0]["cards"]:
+            artist = card["illustrator"]
+            if norm_artist(artist) not in roster_by_norm:
+                roster.append(artist)
+                roster_by_norm[norm_artist(artist)] = artist
+        original = json.loads(ROSTER_PATH.read_text(encoding="utf-8"))
+        if original["artists"] != roster:
+            original["artists"] = roster
+            ROSTER_PATH.write_text(json.dumps(original, ensure_ascii=False, indent=2)+"\n", encoding="utf8")
 
     owner_by_stem: dict[str, str] = {}
     identities: dict[str, set] = defaultdict(set)

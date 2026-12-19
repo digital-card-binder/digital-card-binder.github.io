@@ -1,3 +1,4 @@
+import {extra} from "./official-additions.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -59,7 +60,7 @@ assert.equal(
   baseData.reduce((total, group) => total + group.cards.length, 0),
   2572,
 );
-assert.equal(supplementData.length, 3);
+assert.equal(supplementData.length, 3 + extra.arGroups);
 
 const mergedByCode = new Map(
   baseData.map((group) => [String(group.code).toLowerCase(), group]),

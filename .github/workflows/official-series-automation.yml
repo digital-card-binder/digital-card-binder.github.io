@@ -3,6 +3,7 @@ name: Official Korean series watch and safe catalog automation
 on:
   schedule:
     - cron: "30 0 * * *"
+    - cron: "0 7 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -14,20 +15,24 @@ on:
       - "data/series-legacy.json"
       - "scripts/fill_pokemon_collection_gaps.py"
       - "scripts/audit_new_series_downstream.py"
+      - "scripts/official_*.py"
+      - ".github/series-reviews/**"
       - "package.json"
 
 permissions:
   contents: write
   issues: write
+  pages: write
 
 concurrency:
   group: official-series-automation
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   watch-and-prepare:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -40,82 +45,115 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
       - name: Check official Pokemon Korea product page
         run: node scripts/check-official-card-updates.mjs
 
-      - name: Create or update a single GitHub alert issue
-        if: success()
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: ${{ runner.temp }}/kr-series-cache
+          key: kr-images-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kr-images-v2-
+
+      - name: Verify official lists, images and reviewed prints
+        id: scan
+        run: |
+          python -c "import PIL" || python -m pip install Pillow
+          python -m unittest discover -s tests -p 'test_official_series.py'
+          mkdir -p "$RUNNER_TEMP/kr-series-cache"
+          python scripts/official_series.py
+          echo "snapshot=$(find "$RUNNER_TEMP/kr-series-cache" -name '*.json' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/save@v4
+        if: steps.scan.outputs.snapshot != 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' && !endsWith(steps.cache.outputs.cache-matched-key, steps.scan.outputs.snapshot)
+        with:
+          path: ${{ runner.temp }}/kr-series-cache
+          key: kr-images-v2-${{ steps.scan.outputs.snapshot }}
+
+      - name: Prepare and verify only a complete set
+        if: steps.scan.outputs.code != ''
+        env:
+          CODE: ${{ steps.scan.outputs.code }}
+        run: |
+          npm ci
+          python scripts/build_rarity_map.py
+          python scripts/sync_artist_from_series.py --set "$CODE"
+          npm run ar-supplement:sync
+          npm run search-index:sync
+          npm run site:prepare
+          npm run site:check
+          python scripts/official_stage.py "$CODE"
+          npm run test:automation
+          npm run test:registry
+          npm run test:ui
+          npm run test:architecture
+          npm install --no-save --package-lock=false --ignore-scripts @playwright/test@1.56.1
+          npx playwright install --with-deps chromium
+          OFFICIAL_SERIES="$CODE" npx playwright test dex.spec.mjs
+          git diff --exit-code -- news.json firebase-config.js firestore.rules
+
+      - name: Persist watch state or publish verified catalog
+        env:
+          CODE: ${{ steps.scan.outputs.code }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/update-watch.json
+          if [ -n "$CODE" ]; then
+            git add data "assets/verified-cards/mega/${CODE,,}"
+            git add -u -- '*.html' '*.css' '*.js' site-version.json manifest.webmanifest
+            git diff --exit-code -- news.json
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Korean series watch $CODE"
+            git push origin HEAD:main
+          fi
+          if [ -n "$CODE" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+            for i in {1..30}; do
+              if curl -fsS "https://digital-card-binder.github.io/data/series.json?rev=$(git rev-parse HEAD)" -o "$RUNNER_TEMP/live.json" && cmp -s data/series.json "$RUNNER_TEMP/live.json"; then
+                BROWSER_LIVE=1 OFFICIAL_SERIES="$CODE" npx playwright test dex.spec.mjs -g 'official series'
+                exit 0
+              fi
+              sleep 15
+            done
+            exit 1
+          fi
+
+      - name: Update a single alert when the result changes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          STATUS="$(node -p "JSON.parse(require('fs').readFileSync('data/update-watch.json','utf8')).status")"
-          if [ "$STATUS" = "clear" ]; then
-            echo "No official product alert."
-            exit 0
-          fi
-          PRODUCTS="$(node - <<'NODE'
-          const report = JSON.parse(require("fs").readFileSync("data/update-watch.json", "utf8"));
-          process.stdout.write((report.detectedProducts || []).join(", "));
-          NODE
-          )"
           TITLE="[official-watch] 신규 공식 상품 감지"
           EXISTING="$(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title == "[official-watch] 신규 공식 상품 감지") | .number' | head -n 1)"
-          BODY="@Youngdeukseo 공식 포켓몬코리아 상품 감시에서 미등록 상품이 감지되었습니다.
-
-          감지 상품: $PRODUCTS
-          Workflow: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
-
-          카드 정보·공식 이미지·테마 분류 검수 전에는 운영 데이터와 GitHub Pages를 변경하지 않습니다."
+          python - <<'PY' > "$RUNNER_TEMP/body.md"
+          import json, os, pathlib
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])/"kr-series-report"
+          reports = json.loads((root/"report.json").read_text())
+          if reports:
+              print("@Youngdeukseo 포켓몬코리아 공식 상품 확인 결과\n")
+              for r in reports:
+                  print("-", r["product"], r.get("reason", "등록 및 Pages 확인 완료"), r.get("count", ""))
+              if (root/"draft.json").exists():
+                  print("\n새소식 미게시. 승인용 draft.json은 실행 결과에 첨부했습니다.")
+                  print(f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}")
+          PY
+          BODY="$(cat "$RUNNER_TEMP/body.md")"
+          if [ -z "$BODY" ]; then exit 0; fi
           if [ -n "$EXISTING" ]; then
-            gh issue comment "$EXISTING" --body "$BODY"
-            echo "Updated existing alert issue #$EXISTING"
+            if [ "$(gh issue view "$EXISTING" --json body --jq .body)" != "$BODY" ]; then
+              gh issue edit "$EXISTING" --body "$BODY"
+            fi
           else
             gh issue create --title "$TITLE" --body "$BODY" --assignee Youngdeukseo
-            echo "Created official watch alert issue"
           fi
 
-      - name: Stop safely when an unregistered official product is detected
-        id: gate
-        run: |
-          node <<'NODE'
-          const fs = require("node:fs");
-          const report = JSON.parse(fs.readFileSync("data/update-watch.json", "utf8"));
-          if (report.status !== "clear") {
-            console.error("Official product detected but catalog evidence is not registered.");
-            console.error("No catalog files, user data, or deployment were changed.");
-            console.error(JSON.stringify({ status: report.status, detectedProducts: report.detectedProducts || [] }));
-            process.exit(1);
-          }
-          console.log("Official watch is clear; continuing with deterministic catalog preparation.");
-          NODE
-
-      - name: Prepare all generated catalog outputs
-        run: npm run site:prepare
-
-      - name: Verify catalog and downstream integrity
-        run: npm run site:check
-
-      - name: Commit synchronized outputs
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -z "$(git status --porcelain --untracked-files=all)" ]; then
-            echo "No generated catalog changes."
-            exit 0
-          fi
-          git add -A
-          git commit -m "chore: synchronize official catalog automation outputs"
-          git push origin HEAD:main
-
-      - name: Upload sanitized watch report
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
           name: official-series-watch-${{ github.run_id }}
-          path: data/update-watch.json
+          path: |
+            data/update-watch.json
+            ${{ runner.temp }}/kr-series-report/
           retention-days: 14

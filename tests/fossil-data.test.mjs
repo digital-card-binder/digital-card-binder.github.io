@@ -1,3 +1,4 @@
+import {extra} from "./official-additions.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -17,10 +18,10 @@ const cards = fossil.groups.flatMap((group) =>
 test("fossil dex covers the fully reviewed S, SV, and MEGA scope", () => {
   assert.equal(fossil.version, 3);
   assert.equal(fossil.scope, "S / SV / MEGA");
-  assert.equal(fossil.total, 124);
+  assert.equal(fossil.total, 124 + extra.fossil);
   assert.equal(cards.length, fossil.total);
-  assert.equal(fossil.groups.length, 26);
-  assert.deepEqual(fossil.seriesCounts, { S: 62, SV: 38, MEGA: 24 });
+  assert.equal(fossil.groups.length, 26 + extra.fossilGroups);
+  assert.deepEqual(fossil.seriesCounts, { S: 62, SV: 38, MEGA: 24 + extra.fossil });
 
   const actualSeriesCounts = Object.fromEntries(
     ["S", "SV", "MEGA"].map((series) => [
@@ -40,9 +41,9 @@ test("fossil dex exposes all three required categories and exact counts", () => 
   }, {});
 
   assert.deepEqual(actualCategoryCounts, {
-    "화석 포켓몬": 73,
-    "화석 아이템": 17,
-    "일러스트 속 화석": 34,
+    "화석 포켓몬": 73 + (extra.categories["화석 포켓몬"] || 0),
+    "화석 아이템": 17 + (extra.categories["화석 아이템"] || 0),
+    "일러스트 속 화석": 34 + (extra.categories["일러스트 속 화석"] || 0),
   });
   assert.deepEqual(actualCategoryCounts, fossil.categoryCounts);
 });
@@ -63,7 +64,8 @@ test("every included card has official image evidence and stable unique identity
       assert.match(card.image, /^https:\/\/static\.tcgexchange\.kr\//);
       assert.match(card.source, /^https:\/\/www\.dogam\.app\/cards\//);
     } else {
-      assert.match(card.image, /^https:\/\/cards\.image\.pokemonkorea\.co\.kr\/data\/wmimages\//);
+      if (extra.codes.includes(card.set)) assert.match(card.image, /^\/assets\/verified-cards\/mega\//);
+      else assert.match(card.image, /^https:\/\/cards\.image\.pokemonkorea\.co\.kr\/data\/wmimages\//);
       assert.match(card.source, /^https:\/\/pokemoncard\.co\.kr\/cards\/detail\//);
     }
     assert.ok(card.evidence.length >= 15);

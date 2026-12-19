@@ -1,3 +1,4 @@
+import {extra} from "./official-additions.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -87,9 +88,9 @@ test("MEGA Korean membership keeps secondary evidence provisional until Pokemon 
   // The 14 previously reviewed MEGA products retain their evidence state.
   // Three newly released starter decks are additional catalog-only pending
   // products and must NOT be counted as officially membership-verified yet.
-  assert.equal(audit.eras.M.setCount, 28);
-  assert.equal(mega.pendingSetCount, 17);
-  assert.deepEqual(mega.pendingSetCodes, ["M6a", "MC", "M-P", "30th-9", "30th-8", "30th-7", "30th-6", "30th-5", "30th-4", "30th-3", "30th-2", "30th-1", "MF", "MG", "MEZ", "MEM", "MEE"]);
+  assert.equal(audit.eras.M.setCount, 28 + extra.codes.length);
+  assert.equal(mega.pendingSetCount, 17 + extra.codes.length);
+  assert.deepEqual(mega.pendingSetCodes, ["M6a", "MC", "M-P", "30th-9", "30th-8", "30th-7", "30th-6", "30th-5", "30th-4", "30th-3", "30th-2", "30th-1", "MF", "MG", ...extra.codes, "MEZ", "MEM", "MEE"]);
   assert.equal(mega.koreanSupportedCompleteSetCount, 14);
   assert.equal(mega.pendingOfficialEvidenceCount, 14);
   assert.equal(mega.unresolvedGapCount, 0);

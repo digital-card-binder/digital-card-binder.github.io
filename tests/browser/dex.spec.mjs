@@ -27,6 +27,20 @@ test.beforeEach(async ({page}) => {
   });
 });
 
+if (process.env.OFFICIAL_SERIES) {
+  const code = process.env.OFFICIAL_SERIES;
+  const url = 'series.html?group='+encodeURIComponent(code)+'&focus=cards';
+  pages.push([url,'catalog-grid','catalog-dialog','pokemon-card-button']);
+  test('official series serves Korean images locally', async ({page}) => {
+    await page.goto(url, {waitUntil:'domcontentloaded'});
+    const image = page.locator('#catalog-grid article img').first();
+    await expect.poll(() => image.evaluate((el, prefix) => el.naturalWidth > 0 &&
+      new URL(el.currentSrc).origin === location.origin &&
+      new URL(el.currentSrc).pathname.startsWith(prefix),
+      '/assets/verified-cards/mega/'+code.toLowerCase()+'/')).toBe(true);
+  });
+}
+
 for (const [url,grid,dialog,trigger] of pages) {
   test(url+' card navigation', async ({page},info) => {
     const errors = [];
@@ -162,12 +176,13 @@ test('shared ownership filter keeps its position and selected state', async ({pa
     await page.goto(url,{waitUntil:'domcontentloaded'});
     bar = page.getByRole('group', {name:'보유 상태 선택', exact:true}).filter({has:page.locator('[data-quick-status]')});
     await expect(bar).toBeVisible();
+    const grid = page.locator(url === 'artists.html' ? '#artist-card-grid' : '#promodex-card-grid');
+    await expect(grid.locator('article').first()).toBeVisible();
     const chips = bar.locator('[data-quick-status]');
     await expect(chips).toHaveText(['전체','보유','미보유']);
     await expect(chips.nth(0)).toHaveAttribute('aria-pressed','true');
     await chips.nth(2).click();
     await expect(bar.locator('[aria-pressed="true"]')).toHaveText('미보유');
-    const grid = page.locator(url === 'artists.html' ? '#artist-card-grid' : '#promodex-card-grid');
     await expect.poll(async () => {
       const barBottom = await bar.evaluate(node => node.getBoundingClientRect().bottom + scrollY);
       const gridTop = await grid.evaluate(node => node.getBoundingClientRect().top + scrollY);

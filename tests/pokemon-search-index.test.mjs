@@ -1,3 +1,4 @@
+import {extra} from "./official-additions.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -150,7 +151,7 @@ test("generated search index v2 preserves catalog order, identity, and core fiel
     });
   });
 
-  assert.equal(cardCount, 20442);
+  assert.equal(cardCount, 20442 + extra.cards);
   assert.deepEqual(
     decoded.pokedex.map((record) => [record.number, record.nameKo, record.nameEn || ""]),
     pokedex.records.map((record) => [record.number, record.nameKo, record.nameEn || ""]),

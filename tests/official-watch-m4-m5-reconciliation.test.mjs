@@ -21,13 +21,12 @@ test("M4/M5 product names without the catalog card-count suffix match registered
  assert.equal(sets.find(s=>s.code.toLowerCase()==="m4").cardCount,120);
  assert.equal(sets.find(s=>s.code.toLowerCase()==="m5").cardCount,118);
 });
-test("all six official products previously observed are covered, but truly new products still alert",()=>{
+test("announced products stay in the queue until catalog registration",()=>{
  const registered=localNames(audit.sets);
- for(const name of report.knownOfficialProducts)registered.add(normalize(name));
- assert.deepEqual(report.lastOfficialProducts.filter(x=>!registered.has(normalize(x))),[]);
+ assert.doesNotMatch(src,/knownOfficialProducts.*local.add/);
+ for(const name of report.detectedProducts)assert.equal(registered.has(normalize(name)),false);
  assert.equal(registered.has(normalize("처음보는신상품")),false);
- assert.equal(report.status,"clear");
- assert.deepEqual(report.detectedProducts,[]);
+ assert.equal(report.status,report.detectedProducts.length?"attention":"clear");
 });
 test("the change does not equate product registration with complete Korean card-name verification",()=>{
  const m4=audit.sets.find(s=>s.code.toLowerCase()==="m4");
