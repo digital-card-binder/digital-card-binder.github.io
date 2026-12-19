@@ -394,6 +394,7 @@
       }
 
       firebase = { auth, db, authModule, firestoreModule };
+      await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
       currentUser = await firstAuthUser(auth, authModule);
       if (window.CollectorPublicView?.requested) {
         collectorPublicViewActive = true;
@@ -448,11 +449,8 @@
       login.textContent = "로그인 중…";
     }
 
-    const provider = new authModule.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-
     try {
-      await authModule.signInWithPopup(auth, provider, authModule.browserPopupRedirectResolver);
+      await window.DigitalCardBinder.signInWithGoogle(auth, authModule);
       window.location.reload();
     } catch (error) {
       if (login) {
