@@ -1,0 +1,38 @@
+name: Temporary artist ordering correction
+on:
+  push:
+    branches: [stage/mp-promo-20261220-review]
+permissions:
+  contents: write
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/mp-promo-20261220-review
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Append stable display order for only four verified cards
+        run: |
+          test "$(git rev-parse HEAD)" = a63bdcb4d1c55b645fb986ce3c0c311361555142
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('data/artists.json')
+          a=json.loads(p.read_text())
+          g=next(g for g in a['artists'] if g['name']=='5ban Graphics')
+          for c,n in zip(g['cards'][-4:],[110,503,504,505]):
+              assert c['order'] in range(2129,2133) and c['image'].endswith(f'/M-P_{n}.png')
+              c['displayOrder']=c['order']
+          p.write_text(json.dumps(a,ensure_ascii=False,separators=(',',':'))+'\n')
+          PY
+          python scripts/validate_artist_data.py data/artists.json
+          npm run site:prepare
+          npm run site:check
+          node --test tests/artist-dex-sync.test.mjs tests/theme-card-identity.test.mjs
+          git diff --check
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Preserve stable display order for four new artist cards'
+          git push origin HEAD:refs/heads/fix/mp-promo-20261220-review
