@@ -1,0 +1,157 @@
+name: Temporary M-P repair branch transfer
+on:
+  push:
+    branches: [stage/mp-promo-20261220-review]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet Pillow==12.3.0
+      - name: Apply tested data repair on clean branch
+        run: |
+          git switch -c fix/mp-promo-20261220-review aa503026ad99a3114b8ebec8e7c83a30632e69fe
+          mkdir -p /tmp/mp-review
+          cat >/tmp/mp-review/urls.json <<'URLS'
+          {"110": "https://readmin.pokemonkorea.co.kr/s3.php?key=home%2Fdata%2Fdata1_www%2Fnewdata%2F2026%2F12%2F2026-12-02_12-00-47-abc6bbc7409724ec.png", "503": "https://readmin.pokemonkorea.co.kr/s3.php?key=home%2Fdata%2Fdata1_www%2Fnewdata%2F2026%2F12%2F2026-12-02_12-00-37-020665cd32908dd4.png", "504": "https://readmin.pokemonkorea.co.kr/s3.php?key=home%2Fdata%2Fdata1_www%2Fnewdata%2F2026%2F12%2F2026-12-02_12-00-14-16f5a4c84e41336f.png", "505": "https://readmin.pokemonkorea.co.kr/s3.php?key=home%2Fdata%2Fdata1_www%2Fnewdata%2F2026%2F12%2F2026-12-02_11-59-46-b086de219452e215.png"}
+          URLS
+          curl -fsSL --retry 2 --max-time 90 'https://readmin.pokemonkorea.co.kr/s3.php?key=home%2Fdata%2Fdata1_www%2Fnewdata%2F2026%2F12%2F2026-12-02_12-00-47-abc6bbc7409724ec.png' -o /tmp/mp-review/official-110.png
+          printf '%s  %s\n' 'f9ddd8cfd6eb1fdc2d242a089179028e732251fcf73445853780c1191b94ff50' '/tmp/mp-review/official-110.png' | sha256sum -c -
+          curl -fsSL --retry 2 --max-time 90 'https://readmin.pokemonkorea.co.kr/s3.php?key=home%2Fdata%2Fdata1_www%2Fnewdata%2F2026%2F12%2F2026-12-02_12-00-37-020665cd32908dd4.png' -o /tmp/mp-review/official-503.png
+          printf '%s  %s\n' 'efd540e6615285739356ff53e666e49fcb9f97d4bb35a40fb2f42dd60b41767c' '/tmp/mp-review/official-503.png' | sha256sum -c -
+          curl -fsSL --retry 2 --max-time 90 'https://readmin.pokemonkorea.co.kr/s3.php?key=home%2Fdata%2Fdata1_www%2Fnewdata%2F2026%2F12%2F2026-12-02_12-00-14-16f5a4c84e41336f.png' -o /tmp/mp-review/official-504.png
+          printf '%s  %s\n' '51190c1be5c886df7b958e129ffb8976ac9a046f155bc0c439040ddc1ae39dc7' '/tmp/mp-review/official-504.png' | sha256sum -c -
+          curl -fsSL --retry 2 --max-time 90 'https://readmin.pokemonkorea.co.kr/s3.php?key=home%2Fdata%2Fdata1_www%2Fnewdata%2F2026%2F12%2F2026-12-02_11-59-46-b086de219452e215.png' -o /tmp/mp-review/official-505.png
+          printf '%s  %s\n' '8e1d5f29e760e3e641c45df89baae0e1bc42c327ae6070325333ad71dd520c23' '/tmp/mp-review/official-505.png' | sha256sum -c -
+          python - <<'PYTHON'
+          import json,hashlib,shutil
+          from pathlib import Path
+          from PIL import Image
+          root=Path.cwd()
+          def read(p):return json.loads((root/p).read_text())
+          def write(p,x,compact=False): (root/p).write_text(json.dumps(x,ensure_ascii=False,indent=None if compact else 2,separators=(',',':') if compact else None)+'\n')
+          series=read('data/series.json'); master=next(g for g in series if g['code'].lower()=='m-p')
+          nums=[110,503,504,505]; cards=master['cards'][-4:]
+          assert [c['code'] for c in cards]==[f'm-p_{n}/M-P' for n in nums]
+          themes=read('data/art-themes.json'); groups={g['code']:g for g in themes['groups']}
+          state=read('data/audits/theme-series-review-status.json'); review=state['reviews']['M-P']; assert review['reviewedCardCount']==87 and len(master['cards'])==91
+          artists=read('data/artists.json'); artist=next(g for g in artists['artists'] if g['name']=='5ban Graphics'); order=max(c['order'] for c in artist['cards']); assert order==len(artist['cards'])
+          urls=json.load(open('/tmp/mp-review/urls.json'))
+          decisions=[
+           ('초록 · 노랑 · 빨강','메가메가니움 ex가 초록·노랑의 빛줄기와 붉은 꽃잎 사이에서 단독으로 등장. 배경은 추상 광원.',[]),
+           ('금색 · 빨강 · 보라','금메달 주위에 코라이돈과 미라이돈 두 포켓몬이 함께 등장하며 빛과 색종이가 장식됨.',[('cameo','코라이돈 · 미라이돈')]),
+           ('은색 · 파랑 · 초록 · 빨강','은메달 주변에 꾸왁스, 뜨아거, 나오하가 함께 등장하는 축하 장면.',[('cameo','꾸왁스 · 뜨아거 · 나오하')]),
+           ('갈색 · 주황 · 노랑','동메달 옆에 피카츄 한 마리가 등장하고 리본·색종이가 장식됨.',[])
+          ]
+          evidence=[]; added=0
+          for n,c,(color,observation,extra) in zip(nums,cards,decisions):
+           key=f'M-P_{n}'; src=Path(f'/tmp/mp-review/official-{n}.png')
+           with Image.open(src) as im: im.load(); assert im.size==(868,1212)
+           target=root/c['image'].lstrip('/'); old=hashlib.sha256(target.read_bytes()).hexdigest(); shutil.copyfile(src,target)
+           c['illustrator']='5ban Graphics'
+           assert not any(str(a.get('image','')).split('?')[0].lower().endswith(f'/m-p_{n}.png') for g in artists['artists'] for a in g['cards'])
+           order+=1;artist['cards'].append(dict(order=order,name=c['name'],owned=False,set='M-P',rarity='PROMO',image=c['image'],imageBw='',source=c['source'],cardNumber=f'{n}/M-P PROMO'))
+           matched=[('color',color)]+extra
+           for theme,cat in matched:
+            g=groups[theme]; assert not any(str(a.get('code','')).upper()==key for a in g['cards'])
+            g['cards'].append(dict(code=key,name=c['name'],series='M',set=master['code'],setName=master['displayName'],cardNumber=f'{n}/M-P',rarity='PROMO',category=cat,evidence='한국 공식 원본 직접 시각 검수. '+observation+' 12개 테마 확인.',image=c['image']));added+=1
+           evidence.append(dict(code=key,canonicalOrder=c['order'],accountIndex=c['accountIndex'],name=c['name'],image=c['image'],officialImage=urls[str(n)],officialPage=c['source'],illustrator=c['illustrator'],dimensions=[868,1212],sha256=hashlib.sha256(src.read_bytes()).hexdigest(),replacedCorruptSha256=old,observation=observation,all12ThemesChecked=True,themesMatched=[t for t,_ in matched],themesExcluded=[t for t in groups if t not in [a for a,_ in matched]],themeCategories=dict(matched),printedNumberNote='공식 경품 이미지에 번호 미표기; 기존 등록 ID 유지' if n>=500 else '110/M-P 인쇄 표기 확인'))
+          artists['cardCount']+=4
+          date='2026-12-20'; ep='data/audits/theme-m-p-review-20261220.json'
+          review['reviewedAt']=date;review['reviewedCardCount']=91;review['reviewedRanges'].append('canonical-order 088-091 / existing IDs 110,503-505 (four Korean official prints decoded and all 12 themes checked)')
+          review['newlyAddedThemeSlotCount']+=added;review['newlyAddedCards'] += [e['code'] for e in evidence];review['heldCards']=[];review['reviewEvidence']=ep
+          review['note']+=' | 2026-12-20: 18DEC26 신규 4장 손상 PNG를 공식 원본으로 교체 후 12개 테마 직접 검수, 기존 ID·수집 인덱스 유지.'
+          review['batches'].append(dict(range='canonical-order 088-091',cardNumbers=[str(n) for n in nums],status='complete',checkedCardCount=4,duplicateCount=0,invalidCardKeyCount=0,brokenReferenceCount=0,evidenceSource=ep,cards=[dict(code=e['code'],checked=True,themesMatched=e['themesMatched'],themesAdded=e['themesMatched'],alreadyExisted=[],noApplicableTheme=False,needsReview=False,evidenceUrl=e['officialPage']) for e in evidence]))
+          review.pop('nextStart',None);state['catalogOnlyPending'].pop('m-p');state['updatedAt']=date;themes['updatedAt']=date
+          write('data/series.json',series);write('data/art-themes.json',themes);write('data/artists.json',artists,True);write('data/audits/theme-series-review-status.json',state);write(ep,dict(schemaVersion=1,recordedAt=date,set='M-P',priorReviewPreserved=87,newReviewed=4,themesChecked=list(groups),ownershipUnchanged=True,heldCards=[],cards=evidence))
+          print('added',added,'artist',len(artist['cards']))
+          
+          p=root/'data/audits/theme-m-p-review-20261220.json'
+          d=json.loads(p.read_text());d.update(status='complete',reviewedCardCount=91,priorEvidence='data/audits/theme-series-review-status.json#reviews.M-P',decisions={e['code'].split('_')[1]+'/M-P':{'people':False,'world':False,'fossil':False,'trainerPokemon':False,'themes':e['themesMatched']} for e in d['cards']})
+          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+          q=p.with_name('theme-m-p-strict-audit.json');p.rename(q)
+          s=root/'data/audits/theme-series-review-status.json';s.write_text(s.read_text().replace(p.name,q.name))
+          
+          PYTHON
+          git apply <<'PATCH'
+          diff --git a/tests/theme-card-identity.test.mjs b/tests/theme-card-identity.test.mjs
+          index 5178d90..9d0cc84 100644
+          --- a/tests/theme-card-identity.test.mjs
+          +++ b/tests/theme-card-identity.test.mjs
+          @@ -60,7 +60,27 @@ test("legacy ownership identifiers survive visible code repairs",()=>{
+                 assert.notEqual(card.legacyIdentityCode,card.code,group.code+" "+index);
+               }
+             }
+          -  assert.equal(total,24569 + artSlots); // 2026-12-07 M-P 087~108 22장 색감 +22 // 2026-12-04 MEE·MEM·MEZ 61장 12테마 검수: +88 슬롯(색감58·계절22·거리4·음식3·밤1) // 2026-11-27 30th 카드 세트: 색감27·계절9·거리4·카메오13 // XY archived artwork COLOR only; 11 story/scene themes still pending // SM19 second-pass scene review: official source image SHA256 and manually checked scenes
+          +  assert.equal(total,24575 + artSlots); // 2026-12-20 M-P +6 slots; 2026-12-07 M-P 087~108 22장 색감 +22 // 2026-12-04 MEE·MEM·MEZ 61장 12테마 검수: +88 슬롯(색감58·계절22·거리4·음식3·밤1) // 2026-11-27 30th 카드 세트: 색감27·계절9·거리4·카메오13 // XY archived artwork COLOR only; 11 story/scene themes still pending // SM19 second-pass scene review: official source image SHA256 and manually checked scenes
+             assert.equal(corrected,786);
+             assert.deepEqual(audit.corrected,{masterNames:6,themeVisibleCodes:782,themeNames:27,connectedEvolutionSetImages:4});
+           });
+          +
+          +test("18DEC26 four M-P promos retain their existing identities and reviewed theme slots", () => {
+          +  const evidence=load("data/audits/theme-m-p-strict-audit.json");
+          +  const state=load("data/audits/theme-series-review-status.json");
+          +  const masterSet=originalMaster.find(g=>g.code.toLowerCase()==="m-p");
+          +  assert.equal(state.reviews["M-P"].reviewedCardCount,91);
+          +  assert.equal(state.catalogOnlyPending["m-p"],undefined);
+          +  assert.deepEqual(evidence.cards.map(c=>c.accountIndex),[90,91,92,93]);
+          +  assert.equal(evidence.cards.length,4);
+          +  for(const c of evidence.cards){
+          +    const m=masterSet.cards[c.canonicalOrder-1];
+          +    assert.equal(m.code.toUpperCase(),c.code+"/M-P");
+          +    assert.equal(m.accountIndex,c.accountIndex);
+          +    assert.equal(m.illustrator,"5ban Graphics");
+          +    assert.equal(m.image,c.image);
+          +    for(const group of themes.groups){
+          +      assert.equal(group.cards.filter(x=>x.code===c.code).length,Number(c.themesMatched.includes(group.code)));
+          +    }
+          +  }
+          +});
+          diff --git a/tests/theme-sm2l-final-korean-print-audit.test.mjs b/tests/theme-sm2l-final-korean-print-audit.test.mjs
+          index 0c59259..5e7862c 100644
+          --- a/tests/theme-sm2l-final-korean-print-audit.test.mjs
+          +++ b/tests/theme-sm2l-final-korean-print-audit.test.mjs
+          @@ -25,8 +25,8 @@ test("SM2L prints 001-062 visually checked, one printed name/master alias remain
+            assert.equal(current.strictSetCompletion,false);
+            assert.equal(current.completeSeriesCountUnchanged,108);
+            assert.equal(current.themeSlotTotalUnchanged,18011);
+          - assert.equal(themes.groups.reduce((n,g)=>n+g.cards.length,0),24569);
+          - assert.equal(coverage.summary.themeCardSlots,24569);
+          + assert.equal(themes.groups.reduce((n,g)=>n+g.cards.length,0),24575);
+          + assert.equal(coverage.summary.themeCardSlots,24575);
+            assert.equal(coverage.summary.strictCompleteSetCount,123);
+            const closure=load("data/audits/theme-sm2l-strict-closure-20261019.json");
+            assert.equal(closure.status,"complete");
+          diff --git a/tests/theme-sm2l-strict-closure-20261019.test.mjs b/tests/theme-sm2l-strict-closure-20261019.test.mjs
+          index 57094ed..e4e2bba 100644
+          --- a/tests/theme-sm2l-strict-closure-20261019.test.mjs
+          +++ b/tests/theme-sm2l-strict-closure-20261019.test.mjs
+          @@ -23,7 +23,7 @@ assert.equal(closure.proofDetails.changeToOwnedCardIdentity,0);
+           assert.equal(closure.proofDetails.changedMasterCardRecords,0);
+           assert.equal(coverage.summary.strictCompleteSetCount,123);
+           assert.equal(coverage.summary.baselineRemainingSetCount,164);
+          -assert.equal(coverage.summary.themeCardSlots,24569);
+          +assert.equal(coverage.summary.themeCardSlots,24575);
+           assert.equal(coverage.sets.find(x=>x.code.toLowerCase()==="sm2l")?.status,"complete");
+           assert.equal(cards.length,62);
+           const fought=cards.find(x=>String(x.code).toUpperCase()==="SM2L_062/050");
+          
+          PATCH
+          npm run site:prepare
+          npm run site:check
+          node --test tests/theme-card-identity.test.mjs tests/collector-registry.test.mjs tests/new-series-automation.test.mjs tests/related-dex-links.test.mjs tests/mega-latest-data.test.mjs
+          git diff --check
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Repair and review four Korean M-P league promos'
+          git push origin HEAD:refs/heads/fix/mp-promo-20261220-review
