@@ -35,7 +35,7 @@
       "unit": "장"
     },
     "artist": {
-      "itemCount": 19149,
+      "itemCount": 19153,
       "groupCount": 307,
       "unit": "장"
     },
@@ -65,7 +65,7 @@
       "unit": "개"
     },
     "artThemes": {
-      "itemCount": 24569,
+      "itemCount": 24575,
       "groupCount": 12,
       "unit": "장"
     }
