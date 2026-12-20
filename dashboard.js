@@ -556,11 +556,8 @@
       login.disabled = true;
       login.textContent = "로그인 중…";
     }
-    const provider = new firebase.authModule.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-
     try {
-      await firebase.authModule.signInWithPopup(firebase.auth, provider, firebase.authModule.browserPopupRedirectResolver);
+      await window.DigitalCardBinder.signInWithGoogle(firebase.auth, firebase.authModule);
       window.location.reload();
     } catch (error) {
       if (login) {
@@ -606,6 +603,7 @@
         ? appModule.getApp()
         : appModule.initializeApp(CONFIG.config);
       const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
+      await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
       const db = firestoreModule.getFirestore(app);
 
       try {

@@ -255,10 +255,8 @@
   async function signIn() {
     if (!state.firebase) return;
     const { auth, authModule } = state.firebase;
-    const provider = new authModule.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
     try {
-      await authModule.signInWithPopup(auth, provider, authModule.browserPopupRedirectResolver);
+      await window.DigitalCardBinder.signInWithGoogle(auth, authModule);
       window.location.reload();
     } catch (error) {
       if (error.code === "auth/popup-closed-by-user") return;
@@ -1802,6 +1800,7 @@
         ? appModule.getApp()
         : appModule.initializeApp(CONFIG.config);
       const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
+      await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
       const db = firestoreModule.getFirestore(app);
       await authModule.setPersistence(auth, authModule.browserLocalPersistence);
       state.firebase = { auth, db, authModule, firestoreModule };

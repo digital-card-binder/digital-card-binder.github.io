@@ -36,6 +36,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/__/")) return;
 
   const shouldUseNetworkFirst = request.mode === "navigate" || NETWORK_FIRST_PATHS.has(url.pathname);
   if (!shouldUseNetworkFirst) return;

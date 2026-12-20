@@ -389,7 +389,10 @@
         const sheetsAppName = "pokemonDexOwnerSheetsAuth";
         const sheetsApp =
           appModule.getApps().find((app) => app.name === sheetsAppName) ||
-          appModule.initializeApp(CONFIG.config, sheetsAppName);
+          appModule.initializeApp({
+            ...CONFIG.config,
+            authDomain: CONFIG.defaultAuthDomain || CONFIG.config.authDomain,
+          }, sheetsAppName);
         sheetsAuth = authModule.getAuth(sheetsApp);
         await authModule.setPersistence(
           sheetsAuth,

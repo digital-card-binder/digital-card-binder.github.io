@@ -561,6 +561,7 @@ async function initializePackFirebase() {
       ? appModule.getApp()
       : appModule.initializeApp(firebaseConfig.config);
     const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
+    await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
     const db = firestoreModule.getFirestore(app);
     try {
       await authModule.setPersistence(auth, authModule.browserLocalPersistence);
@@ -594,10 +595,8 @@ async function signInPackUser() {
     button.disabled = true;
     button.textContent = "로그인 중…";
   }
-  const provider = new packFirebase.authModule.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
   try {
-    await packFirebase.authModule.signInWithPopup(packFirebase.auth, provider, packFirebase.authModule.browserPopupRedirectResolver);
+    await window.DigitalCardBinder.signInWithGoogle(packFirebase.auth, packFirebase.authModule);
   } catch (error) {
     console.error("팩도감 Google 로그인 오류", error);
     if (error.code !== "auth/popup-closed-by-user") {

@@ -2,11 +2,13 @@
 
 // ownerEmail 계정은 기존 전국도감 상태를 그대로 이어서 사용합니다.
 // 그 외 새 Google 계정은 보유 0종 상태로 개인 도감이 생성됩니다.
+const defaultFirebaseAuthDomain = "pokemon-dex-40e92.firebaseapp.com";
 window.POKEMON_DEX_FIREBASE = {
   enabled: true,
+  defaultAuthDomain: defaultFirebaseAuthDomain,
   config: {
     apiKey: "AIzaSyD1tyzDNvsMdispw1ZBc20MCvsztAq06Kc",
-    authDomain: "pokemon-dex-40e92.firebaseapp.com",
+    authDomain: defaultFirebaseAuthDomain,
     projectId: "pokemon-dex-40e92",
     messagingSenderId: "817332021463",
     appId: "1:817332021463:web:90f97ca404d5b82d7c2892",
@@ -35,6 +37,11 @@ window.DigitalCardBinder.isIosStandalone = function isIosStandalone() {
   return ios && (navigator.standalone === true ||
     window.matchMedia?.("(display-mode: standalone)").matches === true);
 };
+// Serve the redirect handler and its iframe on the PWA's own origin.
+if (window.location?.origin === "https://digital-card-binder.github.io" &&
+    window.DigitalCardBinder.isIosStandalone()) {
+  window.POKEMON_DEX_FIREBASE.config.authDomain = window.location.host;
+}
 window.DigitalCardBinder.sessionAuth = function sessionAuth(app, sdk) {
   try {
     return sdk.initializeAuth(app, {
@@ -53,12 +60,12 @@ window.DigitalCardBinder.sessionAuth = function sessionAuth(app, sdk) {
 };
 // Share one interactive request across all page modules using the same Auth instance.
 window.DigitalCardBinder.googleSignInRequests ||= new WeakMap();
-window.DigitalCardBinder.signInWithGoogle = function signInWithGoogle(auth, sdk) {
+window.DigitalCardBinder.signInWithGoogle = function signInWithGoogle(auth, sdk, prompt = "select_account") {
   const pending = window.DigitalCardBinder.googleSignInRequests.get(auth);
   if (pending) return pending;
   const request = Promise.resolve().then(() => {
     const provider = new sdk.GoogleAuthProvider();
-    provider.setCustomParameters?.({ prompt: "select_account" });
+    if (prompt) provider.setCustomParameters?.({ prompt });
     if (window.DigitalCardBinder.isIosStandalone() && sdk.signInWithRedirect) {
       return sdk.signInWithRedirect(auth, provider, sdk.browserPopupRedirectResolver);
     }
@@ -69,12 +76,14 @@ window.DigitalCardBinder.signInWithGoogle = function signInWithGoogle(auth, sdk)
   window.DigitalCardBinder.googleSignInRequests.set(auth, request);
   return request;
 };
-window.DigitalCardBinder.resolveGoogleRedirect = async function resolveGoogleRedirect(auth, sdk) {
-  if (!sdk.getRedirectResult) return null;
-  try {
-    return await sdk.getRedirectResult(auth, sdk.browserPopupRedirectResolver);
-  } catch (error) {
-    console.warn("Google 리디렉션 로그인 결과 확인 실패", error);
-    return null;
+const googleRedirectResults = new WeakMap();
+window.DigitalCardBinder.resolveGoogleRedirect = function resolveGoogleRedirect(auth, sdk) {
+  if (!sdk.getRedirectResult) return Promise.resolve(null);
+  if (!googleRedirectResults.has(auth)) {
+    googleRedirectResults.set(auth, sdk.getRedirectResult(auth, sdk.browserPopupRedirectResolver).catch((error) => {
+      console.warn("Google 리디렉션 로그인 결과 확인 실패", error);
+      return null;
+    }));
   }
+  return googleRedirectResults.get(auth);
 };
