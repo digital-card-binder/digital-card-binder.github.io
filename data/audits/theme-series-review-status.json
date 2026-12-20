@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-20",
   "title": "테마 도감 시리즈별 전수검수 상태",
   "policy": {
     "masterSource": "data/series.json + data/series-legacy.json",
@@ -27259,9 +27259,9 @@
     },
     "M-P": {
       "status": "complete",
-      "reviewedAt": "2026-12-07",
-      "note": "M-P 한국어판 68장 12테마 전수검수 완료. 기존 57장 기록 보존, 11장 보류 해소, 이미지 자체 호스팅 확인. 2026-11-27: 번호가 잘못 붙은 에너지 3칸(058~060)은 GRA/FIR/WAT와 동일 그림의 중복으로 확인해 시리즈에서 정리(65장). 실제 058~060은 30th 카드 세트로 등록. 2026-12-07: 공식 사이트에서 확인한 087~108 22장을 추가해 87장 기준으로 12테마 검수 완료(컬러 테마만 해당, 나머지 테마는 근거 부족으로 미수록).",
-      "reviewedCardCount": 87,
+      "reviewedAt": "2026-12-20",
+      "note": "M-P 한국어판 68장 12테마 전수검수 완료. 기존 57장 기록 보존, 11장 보류 해소, 이미지 자체 호스팅 확인. 2026-11-27: 번호가 잘못 붙은 에너지 3칸(058~060)은 GRA/FIR/WAT와 동일 그림의 중복으로 확인해 시리즈에서 정리(65장). 실제 058~060은 30th 카드 세트로 등록. 2026-12-07: 공식 사이트에서 확인한 087~108 22장을 추가해 87장 기준으로 12테마 검수 완료(컬러 테마만 해당, 나머지 테마는 근거 부족으로 미수록). | 2026-12-20: 18DEC26 신규 4장 손상 PNG를 공식 원본으로 교체 후 12개 테마 직접 검수, 기존 ID·수집 인덱스 유지.",
+      "reviewedCardCount": 91,
       "reviewedThemes": [
         "sleeping",
         "connected",
@@ -27285,9 +27285,10 @@
         "canonical-order 047-049",
         "canonical-order 050",
         "canonical-order 051-057 (7 exact Korean official watermarked artworks visually checked; 12 themes adjudicated)",
-        "canonical-order 066-087 / printed 087-108 (22 official Korean watermarked artworks visually checked on pokemoncard.co.kr; 12 themes adjudicated, color only)"
+        "canonical-order 066-087 / printed 087-108 (22 official Korean watermarked artworks visually checked on pokemoncard.co.kr; 12 themes adjudicated, color only)",
+        "canonical-order 088-091 / existing IDs 110,503-505 (four Korean official prints decoded and all 12 themes checked)"
       ],
-      "newlyAddedThemeSlotCount": 12,
+      "newlyAddedThemeSlotCount": 18,
       "newlyAddedCards": [
         "M-P_001",
         "M-P_002",
@@ -27367,7 +27368,11 @@
         "M-P_105",
         "M-P_106",
         "M-P_107",
-        "M-P_108"
+        "M-P_108",
+        "M-P_110",
+        "M-P_503",
+        "M-P_504",
+        "M-P_505"
       ],
       "existingSkippedCards": [],
       "heldCards": [],
@@ -28912,13 +28917,90 @@
               "evidenceUrl": "https://pokemoncard.co.kr/cards/detail/MP000000079"
             }
           ]
+        },
+        {
+          "range": "canonical-order 088-091",
+          "cardNumbers": [
+            "110",
+            "503",
+            "504",
+            "505"
+          ],
+          "status": "complete",
+          "checkedCardCount": 4,
+          "duplicateCount": 0,
+          "invalidCardKeyCount": 0,
+          "brokenReferenceCount": 0,
+          "evidenceSource": "data/audits/theme-m-p-strict-audit.json",
+          "cards": [
+            {
+              "code": "M-P_110",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://www.pokemonkorea.co.kr/koreanleague_2027/menu840"
+            },
+            {
+              "code": "M-P_503",
+              "checked": true,
+              "themesMatched": [
+                "color",
+                "cameo"
+              ],
+              "themesAdded": [
+                "color",
+                "cameo"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://www.pokemonkorea.co.kr/koreanleague_2027/menu840"
+            },
+            {
+              "code": "M-P_504",
+              "checked": true,
+              "themesMatched": [
+                "color",
+                "cameo"
+              ],
+              "themesAdded": [
+                "color",
+                "cameo"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://www.pokemonkorea.co.kr/koreanleague_2027/menu840"
+            },
+            {
+              "code": "M-P_505",
+              "checked": true,
+              "themesMatched": [
+                "color"
+              ],
+              "themesAdded": [
+                "color"
+              ],
+              "alreadyExisted": [],
+              "noApplicableTheme": false,
+              "needsReview": false,
+              "evidenceUrl": "https://www.pokemonkorea.co.kr/koreanleague_2027/menu840"
+            }
+          ]
         }
       ],
-      "nextStart": "M-P canonical 058 (official Korean image evidence pending)",
       "verifiedSelfHostedImageCount": 68,
       "archiveVerificationStatus": "68_owned_CDN_Korean_print_images_decoded",
       "fullSetEvidence": "data/audits/theme-mp-final-058-068-owned-art-review.json",
-      "previouslyPreservedThemeSlotCount": 91
+      "previouslyPreservedThemeSlotCount": 91,
+      "reviewEvidence": "data/audits/theme-m-p-strict-audit.json"
     },
     "CLL": {
       "status": "in_progress",
@@ -66226,13 +66308,5 @@
     "checkedAt": "2026-10-12",
     "evidenceFile": "data/audits/theme-sv4k-001-095-art-review.json"
   },
-  "catalogOnlyPending": {
-    "m-p": {
-      "status": "catalog-only-pending-theme-review",
-      "expectedCardCount": 91,
-      "release": "2026-12-18",
-      "referenceSource": "https://www.pokemonkorea.co.kr/koreanleague_2027/menu840",
-      "reason": "2027 코리안리그 시즌2 프로모 4장의 공식 원본은 등록했지만 12개 아트 테마 전수검수는 미완료"
-    }
-  }
+  "catalogOnlyPending": {}
 }

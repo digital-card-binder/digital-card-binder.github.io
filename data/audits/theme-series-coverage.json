@@ -36,15 +36,15 @@
     "masterSetCount": 287,
     "masterCardCount": 20444,
     "themeCount": 12,
-    "themeCardSlots": 24569,
-    "uniqueThemeCards": 16047,
-    "strictCompleteSetCount": 122,
+    "themeCardSlots": 24575,
+    "uniqueThemeCards": 16051,
+    "strictCompleteSetCount": 123,
     "baselineSetCount": 273,
-    "baselineRemainingSetCount": 165,
+    "baselineRemainingSetCount": 164,
     "incrementalSetCount": 14,
     "incrementalIncompleteSetCount": 0,
     "changedBaselineSetCount": 1,
-    "changedBaselineIncompleteSetCount": 1,
+    "changedBaselineIncompleteSetCount": 0,
     "unknownThemeSetReferenceCount": 0
   },
   "auditState": {
@@ -56,9 +56,7 @@
     "status": "pass",
     "rule": "2026-10-06 baseline 이후 신규 세트는 원칙적으로 12테마 검수 complete가 필요하다. 명시 등록된 catalog-only-pending-theme-review는 카드 수와 공식 출시 근거가 맞을 때만 일반 도감 등록을 허용하며 검수 완료로 표시하지 않는다. 기존 세트 변경은 계속 차단한다.",
     "incrementalIncompleteSetCodes": [],
-    "catalogOnlyPendingSetCodes": [
-      "M-P"
-    ],
+    "catalogOnlyPendingSetCodes": [],
     "blockingIncrementalIncompleteSetCodes": [],
     "danglingCatalogOnlyRegistrations": [],
     "changedBaselineIncompleteSetCodes": [],
@@ -156,7 +154,7 @@
     {
       "code": "color",
       "name": "컬러 도감",
-      "cardSlots": 15102,
+      "cardSlots": 15106,
       "setCount": 215,
       "rarities": [
         "A",
@@ -259,7 +257,7 @@
     {
       "code": "cameo",
       "name": "카메오 · 숨은 포켓몬",
-      "cardSlots": 212,
+      "cardSlots": 214,
       "setCount": 81,
       "rarities": [
         "AR",
@@ -279,9 +277,9 @@
       "era": "M",
       "setCount": 28,
       "cardCount": 2334,
-      "completeSetCount": 27,
-      "remainingSetCount": 1,
-      "currentThemeSlots": 3807
+      "completeSetCount": 28,
+      "remainingSetCount": 0,
+      "currentThemeSlots": 3813
     },
     {
       "era": "SV",
@@ -349,13 +347,6 @@
     }
   ],
   "nextQueue": [
-    {
-      "era": "M",
-      "code": "M-P",
-      "name": "메가 진화 프로모",
-      "cardCount": 91,
-      "status": "invalid-complete"
-    },
     {
       "era": "SV",
       "code": "CLL",
@@ -557,6 +548,13 @@
       "code": "SMM",
       "name": "스타터 세트 TAG TEAM GX 「에브이&테오키스 GX」",
       "cardCount": 33,
+      "status": "partial"
+    },
+    {
+      "era": "SM",
+      "code": "sm60B",
+      "name": "전격 스타터 세트 「라이코 GX」",
+      "cardCount": 23,
       "status": "partial"
     }
   ],
@@ -2564,13 +2562,13 @@
       "cardCount": 91,
       "origin": "baseline",
       "changedSinceBaseline": true,
-      "status": "invalid-complete",
-      "reviewedAt": "2026-12-07",
+      "status": "complete",
+      "reviewedAt": "2026-12-20",
       "themeHits": {
         "season": 27,
-        "color": 90,
+        "color": 94,
         "street": 5,
-        "cameo": 3
+        "cameo": 5
       }
     },
     {

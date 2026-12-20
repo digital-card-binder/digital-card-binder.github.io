@@ -7,6 +7,7 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import urlparse
 
 # 작가 목록·순서는 data/artist-roster.json 이 기준이다(새 작가는 목록에 추가하면 자동 동기화로 채워진다).
 ROSTER_PATH = Path(__file__).resolve().parents[1] / "data" / "artist-roster.json"
@@ -57,6 +58,15 @@ def main() -> None:
     if "Shibuzoh." in actual_names:
         fail("Shibuzoh must not include a trailing period")
 
+    # Self-hosted cards may originate from official event/product pages rather
+    # than the searchable card DB. Require exact master identity and a real file.
+    root = ROSTER_PATH.parent.parent
+    master_by_image = {
+        c["image"]: (g["code"], c)
+        for g in json.loads((root / "data/series.json").read_text(encoding="utf-8"))
+        for c in g.get("cards", [])
+        if c.get("image", "").startswith("/assets/cards/")
+    }
     total = 0
     identities: set[tuple[str, str, str, str, str]] = set()
     coarse: dict[tuple[str, str, str], set[str]] = defaultdict(set)
@@ -86,9 +96,23 @@ def main() -> None:
             if card.get("owned") is not False:
                 fail(f"{artist_name}: base owned must be false on order {card.get('order')}")
             # 공식 이미지가 없으면 시리즈 도감과 같은 한국 카드 이미지를 쓴다(자체 CDN으로 제공).
-            if not card["image"].startswith(("https://", "http://")):
+            local = card["image"].startswith("/assets/cards/")
+            if local:
+                file = (root / card["image"].lstrip("/")).resolve()
+                source_url = urlparse(card["source"])
+                master = master_by_image.get(card["image"])
+                if (not file.is_relative_to(root / "assets/cards") or not file.is_file()
+                        or source_url.scheme != "https"
+                        or source_url.hostname not in {"pokemoncard.co.kr", "pokemonkorea.co.kr", "www.pokemonkorea.co.kr"}
+                        or not master or master[0].casefold() != card["set"].casefold()
+                        or master[1].get("name") != card["name"]
+                        or master[1].get("illustrator") != artist_name
+                        or master[1].get("source") != card["source"]
+                        or master[1]["code"].split("_", 1)[1] != card["cardNumber"].split(" ", 1)[0]):
+                    fail(f"{artist_name}: local image missing official master identity: {card['image']}")
+            elif not card["image"].startswith(("https://", "http://")):
                 fail(f"{artist_name}: invalid image URL: {card['image']}")
-            if not card["image"].startswith(OFFICIAL_IMAGE_PREFIX) and card["source"] != OFFICIAL_CARDS_URL:
+            if not local and not card["image"].startswith(OFFICIAL_IMAGE_PREFIX) and card["source"] != OFFICIAL_CARDS_URL:
                 fail(f"{artist_name}: catalog image without official card search source: {card['image']}")
             display_order = card.get("displayOrder")
             if display_order is not None and (not isinstance(display_order, int) or display_order < 1):
@@ -104,7 +128,7 @@ def main() -> None:
                 if card["source"] != OFFICIAL_CARDS_URL:
                     fail(f"Unexpected source for HYOGONOSUKE special row: {card['source']}")
                 hyogo_special = True
-            elif card["source"].startswith(OFFICIAL_DETAIL_PREFIX):
+            elif local or card["source"].startswith(OFFICIAL_DETAIL_PREFIX):
                 pass
             elif card["source"] == OFFICIAL_CARDS_URL:
                 # Some committed Korean catalog rows have an official image/name but
