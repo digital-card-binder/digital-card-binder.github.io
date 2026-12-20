@@ -2,6 +2,7 @@ import {artSlots} from "./official-additions.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import {createHash} from "node:crypto";
 import path from "node:path";
 
 const load=p=>JSON.parse(fs.readFileSync(path.join(import.meta.dirname,"..",p),"utf8"));
@@ -79,6 +80,8 @@ test("18DEC26 four M-P promos retain their existing identities and reviewed them
     assert.equal(m.accountIndex,c.accountIndex);
     assert.equal(m.illustrator,"5ban Graphics");
     assert.equal(m.image,c.image);
+    const bytes=fs.readFileSync(path.join(import.meta.dirname,"..",c.image.slice(1)));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"),c.sha256);
     for(const group of themes.groups){
       assert.equal(group.cards.filter(x=>x.code===c.code).length,Number(c.themesMatched.includes(group.code)));
     }
