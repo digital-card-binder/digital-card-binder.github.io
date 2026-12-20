@@ -60,7 +60,7 @@ window.DigitalCardBinder.signInWithGoogle = function signInWithGoogle(auth, sdk)
     const provider = new sdk.GoogleAuthProvider();
     provider.setCustomParameters?.({ prompt: "select_account" });
     if (window.DigitalCardBinder.isIosStandalone() && sdk.signInWithRedirect) {
-      return sdk.signInWithRedirect(auth, provider);
+      return sdk.signInWithRedirect(auth, provider, sdk.browserPopupRedirectResolver);
     }
     return sdk.signInWithPopup(auth, provider, sdk.browserPopupRedirectResolver);
   }).finally(() => {
@@ -72,7 +72,7 @@ window.DigitalCardBinder.signInWithGoogle = function signInWithGoogle(auth, sdk)
 window.DigitalCardBinder.resolveGoogleRedirect = async function resolveGoogleRedirect(auth, sdk) {
   if (!sdk.getRedirectResult) return null;
   try {
-    return await sdk.getRedirectResult(auth);
+    return await sdk.getRedirectResult(auth, sdk.browserPopupRedirectResolver);
   } catch (error) {
     console.warn("Google 리디렉션 로그인 결과 확인 실패", error);
     return null;
