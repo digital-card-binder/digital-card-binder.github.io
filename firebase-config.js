@@ -51,13 +51,23 @@ window.DigitalCardBinder.sessionAuth = function sessionAuth(app, sdk) {
     throw error;
   }
 };
-window.DigitalCardBinder.signInWithGoogle = async function signInWithGoogle(auth, sdk) {
-  const provider = new sdk.GoogleAuthProvider();
-  provider.setCustomParameters?.({ prompt: "select_account" });
-  if (window.DigitalCardBinder.isIosStandalone() && sdk.signInWithRedirect) {
-    return sdk.signInWithRedirect(auth, provider);
-  }
-  return sdk.signInWithPopup(auth, provider, sdk.browserPopupRedirectResolver);
+// Share one interactive request across all page modules using the same Auth instance.
+window.DigitalCardBinder.googleSignInRequests ||= new WeakMap();
+window.DigitalCardBinder.signInWithGoogle = function signInWithGoogle(auth, sdk) {
+  const pending = window.DigitalCardBinder.googleSignInRequests.get(auth);
+  if (pending) return pending;
+  const request = Promise.resolve().then(() => {
+    const provider = new sdk.GoogleAuthProvider();
+    provider.setCustomParameters?.({ prompt: "select_account" });
+    if (window.DigitalCardBinder.isIosStandalone() && sdk.signInWithRedirect) {
+      return sdk.signInWithRedirect(auth, provider);
+    }
+    return sdk.signInWithPopup(auth, provider, sdk.browserPopupRedirectResolver);
+  }).finally(() => {
+    if (window.DigitalCardBinder.googleSignInRequests.get(auth) === request) window.DigitalCardBinder.googleSignInRequests.delete(auth);
+  });
+  window.DigitalCardBinder.googleSignInRequests.set(auth, request);
+  return request;
 };
 window.DigitalCardBinder.resolveGoogleRedirect = async function resolveGoogleRedirect(auth, sdk) {
   if (!sdk.getRedirectResult) return null;
