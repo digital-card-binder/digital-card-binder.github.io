@@ -413,11 +413,7 @@
 
       firebase = { auth, db, authModule, firestoreModule };
 
-      try {
-        await authModule.getRedirectResult(auth, authModule.browserPopupRedirectResolver);
-      } catch (error) {
-        console.warn("Google 로그인 리디렉션 결과를 확인하지 못했습니다.", error);
-      }
+      await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
 
       currentUser = await firstAuthUser(auth, authModule);
       if (window.CollectorPublicView?.requested) {
@@ -554,11 +550,6 @@
     if (!firebase) return;
 
     const { auth, authModule } = firebase;
-    const provider = new authModule.GoogleAuthProvider();
-
-    provider.setCustomParameters({
-      prompt: "select_account",
-    });
 
     try {
       await authModule.setPersistence(
@@ -566,7 +557,7 @@
         authModule.browserLocalPersistence
       );
 
-      await authModule.signInWithPopup(auth, provider, authModule.browserPopupRedirectResolver);
+      await window.DigitalCardBinder.signInWithGoogle(auth, authModule);
 
       window.location.reload();
     } catch (error) {

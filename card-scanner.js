@@ -2193,6 +2193,7 @@
     ]);
     const app = appModule.getApps().length ? appModule.getApp() : appModule.initializeApp(config);
     const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
+    await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
     const db = firestoreModule.getFirestore(app);
     state.firebase = { app, auth, db, authModule, firestoreModule };
     state.user = await accountCore.firstAuthUser(auth, authModule);
@@ -2203,9 +2204,7 @@
     const firebase = await ensureFirebase();
     if (state.user) return state.user;
 
-    const provider = new firebase.authModule.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    const result = await firebase.authModule.signInWithPopup(firebase.auth, provider, firebase.authModule.browserPopupRedirectResolver);
+    const result = await window.DigitalCardBinder.signInWithGoogle(firebase.auth, firebase.authModule);
     state.user = result.user || firebase.auth.currentUser;
     if (!state.user) throw new Error("Google 로그인 후 다시 시도해 주세요.");
     state.documentCache.clear();

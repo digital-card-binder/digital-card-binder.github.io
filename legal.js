@@ -212,14 +212,13 @@
         ? appModule.getApp()
         : appModule.initializeApp(config);
       const auth = window.DigitalCardBinder.sessionAuth(app, authModule);
+      await window.DigitalCardBinder.resolveGoogleRedirect(auth, authModule);
       const user = await firstAuthUser(auth, authModule);
       updateUniversalPanel(panel, user, true);
 
       panel.querySelector("#firebase-login")?.addEventListener("click", async () => {
-        const provider = new authModule.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
         try {
-          await authModule.signInWithPopup(auth, provider, authModule.browserPopupRedirectResolver);
+          await window.DigitalCardBinder.signInWithGoogle(auth, authModule);
           window.location.reload();
         } catch (error) {
           if (error.code !== "auth/popup-closed-by-user") {
