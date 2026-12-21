@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-21",
+  "sourceOfTruth": "data/series.json illustrator + Pokemon Korea card image",
+  "scope": "all committed Korean series cards and artist-dex identities",
+  "corrected": [
+    {
+      "set": "sm9a",
+      "code": "sm9a_068/055",
+      "name": "전자레이더",
+      "from": "Yuka Morii",
+      "to": "Yoshinobu Saito",
+      "rarity": "UR",
+      "evidence": "Pokemon Korea Korean card image footer; existing official-card audit confirms 068/055 UR"
+    }
+  ],
+  "preserved": [
+    "Firebase UID",
+    "member collection records",
+    "card IDs",
+    "CDN URLs",
+    "wishlist data"
+  ]
+}
