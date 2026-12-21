@@ -1,0 +1,964 @@
+{
+  "seriesCards": 15772,
+  "artistsCards": 19149,
+  "artistCount": 307,
+  "conflicts": 64,
+  "officialMissing": 267,
+  "duplicateIdentities": 47,
+  "conflictRows": [
+    {
+      "set": "s5I",
+      "code": "s5i_086/070",
+      "name": "마스터드 일격의 태세",
+      "official": "Naoki Saito",
+      "owners": [
+        "Mitsuhiro Arita"
+      ]
+    },
+    {
+      "set": "s6K",
+      "code": "s6k_082/070",
+      "name": "즈미",
+      "official": "Hideki Ishikawa",
+      "owners": [
+        "kirisAki"
+      ]
+    },
+    {
+      "set": "s6K",
+      "code": "s6k_083/070",
+      "name": "카틀레야",
+      "official": "En Morikura",
+      "owners": [
+        "Hideki Ishikawa"
+      ]
+    },
+    {
+      "set": "s6K",
+      "code": "s6k_084/070",
+      "name": "세레비 VMAX",
+      "official": "5ban Graphics",
+      "owners": [
+        "PLANETA Tsuji"
+      ]
+    },
+    {
+      "set": "s6K",
+      "code": "s6k_086/070",
+      "name": "흑마 버드렉스 VMAX",
+      "official": "aky CG Works",
+      "owners": [
+        "Mitsuhiro Arita"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_257/184",
+      "name": "두송",
+      "official": "GOSSAN",
+      "owners": [
+        "Hideki Ishikawa"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_260/184",
+      "name": "마스터드 일격의 태세",
+      "official": "Souichirou Gunjima",
+      "owners": [
+        "Sanosuke Sakuma"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_261/184",
+      "name": "마쿠와",
+      "official": "Ryuta Fuse",
+      "owners": [
+        "Souichirou Gunjima"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_262/184",
+      "name": "멜론",
+      "official": "nagimiso",
+      "owners": [
+        "Ryuta Fuse"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_263/184",
+      "name": "모험가의 발견",
+      "official": "Taira Akitsu",
+      "owners": [
+        "nagimiso"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_264/184",
+      "name": "박사의 연구(주박사)",
+      "official": "Yuu Nishida",
+      "owners": [
+        "GOSSAN"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_266/184",
+      "name": "보스의 지령(플라드리)",
+      "official": "NC Empire",
+      "owners": [
+        "Yuu Nishida"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_270/184",
+      "name": "아킬",
+      "official": "Sanosuke Sakuma",
+      "owners": [
+        "Ryuta Fuse"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_271/184",
+      "name": "야청",
+      "official": "saino misaki",
+      "owners": [
+        "Sanosuke Sakuma"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_272/184",
+      "name": "어니언",
+      "official": "Jiro Sasumo",
+      "owners": [
+        "Souichirou Gunjima"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_274/184",
+      "name": "저지맨",
+      "official": "Ryuta Fuse",
+      "owners": [
+        "nagimiso"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_275/184",
+      "name": "채두",
+      "official": "Souichirou Gunjima",
+      "owners": [
+        "Sanosuke Sakuma"
+      ]
+    },
+    {
+      "set": "s8b",
+      "code": "s8b_276/184",
+      "name": "쿡",
+      "official": "Sanosuke Sakuma",
+      "owners": [
+        "Naoki Saito"
+      ]
+    },
+    {
+      "set": "s9",
+      "code": "s9_113/100",
+      "name": "난천의 패기",
+      "official": "Megumi Mizutani",
+      "owners": [
+        "Hitoshi Ariga"
+      ]
+    },
+    {
+      "set": "s9",
+      "code": "s9_114/100",
+      "name": "체렌의 배려심",
+      "official": "Ryuta Fuse",
+      "owners": [
+        "Megumi Mizutani"
+      ]
+    },
+    {
+      "set": "s9",
+      "code": "s9_115/100",
+      "name": "캠프파이어",
+      "official": "Hitoshi Ariga",
+      "owners": [
+        "Ryuta Fuse"
+      ]
+    },
+    {
+      "set": "s9",
+      "code": "s9_121/100",
+      "name": "난천의 패기",
+      "official": "Megumi Mizutani",
+      "owners": [
+        "Hitoshi Ariga"
+      ]
+    },
+    {
+      "set": "s9",
+      "code": "s9_122/100",
+      "name": "체렌의 배려심",
+      "official": "Ryuta Fuse",
+      "owners": [
+        "Megumi Mizutani"
+      ]
+    },
+    {
+      "set": "s9",
+      "code": "s9_123/100",
+      "name": "캠프파이어",
+      "official": "Hitoshi Ariga",
+      "owners": [
+        "Ryuta Fuse"
+      ]
+    },
+    {
+      "set": "s10P",
+      "code": "s10p_077/067",
+      "name": "경채",
+      "official": "Hitoshi Ariga",
+      "owners": [
+        "kirisAki"
+      ]
+    },
+    {
+      "set": "s10P",
+      "code": "s10p_079/067",
+      "name": "주혜",
+      "official": "kirisAki",
+      "owners": [
+        "Hitoshi Ariga"
+      ]
+    },
+    {
+      "set": "s10P",
+      "code": "s10p_083/067",
+      "name": "경채",
+      "official": "Hitoshi Ariga",
+      "owners": [
+        "kirisAki"
+      ]
+    },
+    {
+      "set": "s10P",
+      "code": "s10p_085/067",
+      "name": "주혜",
+      "official": "kirisAki",
+      "owners": [
+        "Hitoshi Ariga"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_084/071",
+      "name": "성화",
+      "official": "You Iribi",
+      "owners": [
+        "kirisAki"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_085/071",
+      "name": "야적 세 자매",
+      "official": "Souichirou Gunjima",
+      "owners": [
+        "Hitoshi Ariga"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_086/071",
+      "name": "억새",
+      "official": "Hitoshi Ariga",
+      "owners": [
+        "You Iribi"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_087/071",
+      "name": "월로",
+      "official": "kirisAki",
+      "owners": [
+        "Souichirou Gunjima"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_093/071",
+      "name": "성화",
+      "official": "You Iribi",
+      "owners": [
+        "kirisAki"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_094/071",
+      "name": "야적 세 자매",
+      "official": "Souichirou Gunjima",
+      "owners": [
+        "Hitoshi Ariga"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_095/071",
+      "name": "억새",
+      "official": "Hitoshi Ariga",
+      "owners": [
+        "You Iribi"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_096/071",
+      "name": "월로",
+      "official": "kirisAki",
+      "owners": [
+        "Souichirou Gunjima"
+      ]
+    },
+    {
+      "set": "s11",
+      "code": "s11_113/100",
+      "name": "멜리사",
+      "official": "Ryuta Fuse",
+      "owners": [
+        "Naoki Saito"
+      ]
+    },
+    {
+      "set": "s11",
+      "code": "s11_115/100",
+      "name": "아기씨",
+      "official": "saino misaki",
+      "owners": [
+        "Hideki Ishikawa"
+      ]
+    },
+    {
+      "set": "s11",
+      "code": "s11_116/100",
+      "name": "아크로마의 실험",
+      "official": "Naoki Saito",
+      "owners": [
+        "Ryuta Fuse"
+      ]
+    },
+    {
+      "set": "s11",
+      "code": "s11_121/100",
+      "name": "멜리사",
+      "official": "Ryuta Fuse",
+      "owners": [
+        "Naoki Saito"
+      ]
+    },
+    {
+      "set": "s11",
+      "code": "s11_123/100",
+      "name": "아기씨",
+      "official": "saino misaki",
+      "owners": [
+        "Hideki Ishikawa"
+      ]
+    },
+    {
+      "set": "s11",
+      "code": "s11_124/100",
+      "name": "아크로마의 실험",
+      "official": "Naoki Saito",
+      "owners": [
+        "Ryuta Fuse"
+      ]
+    },
+    {
+      "set": "s11a",
+      "code": "s11a_081/068",
+      "name": "기모노드레스",
+      "official": "saino misaki",
+      "owners": [
+        "Megumi Mizutani"
+      ]
+    },
+    {
+      "set": "s11a",
+      "code": "s11a_089/068",
+      "name": "기모노드레스",
+      "official": "saino misaki",
+      "owners": [
+        "Megumi Mizutani"
+      ]
+    },
+    {
+      "set": "s12",
+      "code": "s12_111/098",
+      "name": "기선",
+      "official": "Hideki Ishikawa",
+      "owners": [
+        "Yuu Nishida"
+      ]
+    },
+    {
+      "set": "s12",
+      "code": "s12_112/098",
+      "name": "목호",
+      "official": "Ryuta Fuse",
+      "owners": [
+        "Hideki Ishikawa"
+      ]
+    },
+    {
+      "set": "s12",
+      "code": "s12_114/098",
+      "name": "작업원",
+      "official": "Yuu Nishida",
+      "owners": [
+        "Ryuta Fuse"
+      ]
+    },
+    {
+      "set": "s12",
+      "code": "s12_119/098",
+      "name": "기선",
+      "official": "Hideki Ishikawa",
+      "owners": [
+        "Yuu Nishida"
+      ]
+    },
+    {
+      "set": "s12",
+      "code": "s12_120/098",
+      "name": "목호",
+      "official": "Ryuta Fuse",
+      "owners": [
+        "Hideki Ishikawa"
+      ]
+    },
+    {
+      "set": "s12",
+      "code": "s12_122/098",
+      "name": "작업원",
+      "official": "Yuu Nishida",
+      "owners": [
+        "Ryuta Fuse"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_235/172",
+      "name": "금랑",
+      "official": "GIDORA",
+      "owners": [
+        "kantaro"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_236/172",
+      "name": "난천의 패기",
+      "official": "Atsuya Uki",
+      "owners": [
+        "Naoki Saito"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_238/172",
+      "name": "아크로마의 실험",
+      "official": "kantaro",
+      "owners": [
+        "Oswaldo KATO"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_240/172",
+      "name": "유채의 활기",
+      "official": "Yoriyuki Ikegami",
+      "owners": [
+        "Naoki Saito"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_241/172",
+      "name": "자크로",
+      "official": "Oswaldo KATO",
+      "owners": [
+        "chibi"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_245/172",
+      "name": "박사의 연구(마박사)",
+      "official": "Sanosuke Sakuma",
+      "owners": [
+        "Souichirou Gunjima"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_246/172",
+      "name": "보스의 지령(태홍)",
+      "official": "Mitsuhiro Arita",
+      "owners": [
+        "Megumi Mizutani"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_248/172",
+      "name": "월로",
+      "official": "Souichirou Gunjima",
+      "owners": [
+        "Sanosuke Sakuma"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_250/172",
+      "name": "히스이의 동료들",
+      "official": "Kinu Nishimura",
+      "owners": [
+        "Mitsuhiro Arita"
+      ]
+    },
+    {
+      "set": "sm11a",
+      "code": "sm11a_073/064",
+      "name": "오박사의 세팅",
+      "official": "Nabana Kensaku",
+      "owners": [
+        "nagimiso"
+      ]
+    },
+    {
+      "set": "sm11b",
+      "code": "sm11b_067/049",
+      "name": "릴리에의 전력",
+      "official": "Noriko Uono",
+      "owners": [
+        "kirisAki"
+      ]
+    },
+    {
+      "set": "sm12a",
+      "code": "sm12a_194/173",
+      "name": "보미카",
+      "official": "Jumpei Akasaka",
+      "owners": [
+        "Sanosuke Sakuma"
+      ]
+    },
+    {
+      "set": "MG",
+      "code": "mg_003/038",
+      "name": "메가장크로다일 ex",
+      "official": "5ban Graphics",
+      "owners": [
+        "Atsuko Nishida"
+      ]
+    },
+    {
+      "set": "MG",
+      "code": "mg_006/038",
+      "name": "꼬치조",
+      "official": "Kyoko Umemoto",
+      "owners": [
+        "sui"
+      ]
+    }
+  ],
+  "duplicateRows": [
+    {
+      "set": "s10a",
+      "code": "s10a_014/071",
+      "owners": [
+        "kurumitsu",
+        "kurumitsu"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_015/071",
+      "owners": [
+        "GIDORA",
+        "GIDORA"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_019/071",
+      "owners": [
+        "Kouki Saitou",
+        "Kouki Saitou"
+      ]
+    },
+    {
+      "set": "s10a",
+      "code": "s10a_053/071",
+      "owners": [
+        "Oswaldo KATO",
+        "Oswaldo KATO"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_002/172",
+      "owners": [
+        "Pani kobayashi",
+        "Pani kobayashi"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_006/172",
+      "owners": [
+        "Narumi Sato",
+        "Narumi Sato"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_016/172",
+      "owners": [
+        "Shinji Kanda",
+        "Shinji Kanda"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_017/172",
+      "owners": [
+        "AKIRA EGAWA",
+        "AKIRA EGAWA"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_029/172",
+      "owners": [
+        "HYOGONOSUKE",
+        "HYOGONOSUKE"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_034/172",
+      "owners": [
+        "OKACHEKE",
+        "OKACHEKE"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_035/172",
+      "owners": [
+        "AKIRA EGAWA",
+        "AKIRA EGAWA"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_036/172",
+      "owners": [
+        "Yukiko Baba",
+        "Yukiko Baba"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_037/172",
+      "owners": [
+        "OKACHEKE",
+        "OKACHEKE"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_056/172",
+      "owners": [
+        "Narumi Sato",
+        "Narumi Sato"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_058/172",
+      "owners": [
+        "miki kudo",
+        "miki kudo"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_061/172",
+      "owners": [
+        "Yuka Morii",
+        "Yuka Morii"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_074/172",
+      "owners": [
+        "OKACHEKE",
+        "OKACHEKE"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_084/172",
+      "owners": [
+        "sui",
+        "sui"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_088/172",
+      "owners": [
+        "Narumi Sato",
+        "Narumi Sato"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_090/172",
+      "owners": [
+        "ryoma uratsuka",
+        "ryoma uratsuka"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_092/172",
+      "owners": [
+        "Naoyo Kimura",
+        "Naoyo Kimura"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_095/172",
+      "owners": [
+        "Saya Tsuruta",
+        "Saya Tsuruta"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_112/172",
+      "owners": [
+        "Oswaldo KATO",
+        "Oswaldo KATO"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_118/172",
+      "owners": [
+        "ryoma uratsuka",
+        "ryoma uratsuka"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_121/172",
+      "owners": [
+        "Naoyo Kimura",
+        "Naoyo Kimura"
+      ]
+    },
+    {
+      "set": "s12a",
+      "code": "s12a_211/172",
+      "owners": [
+        "Oswaldo KATO",
+        "Oswaldo KATO"
+      ]
+    },
+    {
+      "set": "sm3H",
+      "code": "sm3h_010/051",
+      "owners": [
+        "kawayoo",
+        "kawayoo"
+      ]
+    },
+    {
+      "set": "sm9",
+      "code": "sm9_044/095",
+      "owners": [
+        "kawayoo",
+        "kawayoo"
+      ]
+    },
+    {
+      "set": "sm9",
+      "code": "sm9_101/095",
+      "owners": [
+        "5ban Graphics",
+        "5ban Graphics"
+      ]
+    },
+    {
+      "set": "sm9b",
+      "code": "sm9b_040/054",
+      "owners": [
+        "kawayoo",
+        "kawayoo"
+      ]
+    },
+    {
+      "set": "sv2D",
+      "code": "sv2d_062/071",
+      "owners": [
+        "Oswaldo KATO",
+        "Oswaldo KATO"
+      ]
+    },
+    {
+      "set": "sv2a",
+      "code": "sv2a_007/165",
+      "owners": [
+        "kantaro",
+        "kantaro"
+      ]
+    },
+    {
+      "set": "sv2a",
+      "code": "sv2a_008/165",
+      "owners": [
+        "kantaro",
+        "kantaro"
+      ]
+    },
+    {
+      "set": "sv2a",
+      "code": "sv2a_018/165",
+      "owners": [
+        "Oswaldo KATO",
+        "Oswaldo KATO"
+      ]
+    },
+    {
+      "set": "sv2a",
+      "code": "sv2a_016/165",
+      "owners": [
+        "Oswaldo KATO",
+        "Oswaldo KATO"
+      ]
+    },
+    {
+      "set": "sv2a",
+      "code": "sv2a_017/165",
+      "owners": [
+        "Oswaldo KATO",
+        "Oswaldo KATO"
+      ]
+    },
+    {
+      "set": "sv2a",
+      "code": "sv2a_037/165",
+      "owners": [
+        "kawayoo",
+        "kawayoo"
+      ]
+    },
+    {
+      "set": "sv2a",
+      "code": "sv2a_038/165",
+      "owners": [
+        "kawayoo",
+        "kawayoo"
+      ]
+    },
+    {
+      "set": "sv4K",
+      "code": "sv4k_016/066",
+      "owners": [
+        "Oswaldo KATO",
+        "Oswaldo KATO"
+      ]
+    },
+    {
+      "set": "sv6a",
+      "code": "sv6a_090/064",
+      "owners": [
+        "kantaro",
+        "kantaro"
+      ]
+    },
+    {
+      "set": "sv6a",
+      "code": "sv6a_087/064",
+      "owners": [
+        "kantaro",
+        "kantaro"
+      ]
+    },
+    {
+      "set": "sv8",
+      "code": "sv8_022/106",
+      "owners": [
+        "kantaro",
+        "kantaro"
+      ]
+    },
+    {
+      "set": "m1L",
+      "code": "m1l_053/063",
+      "owners": [
+        "Saboteri",
+        "Saboteri"
+      ]
+    },
+    {
+      "set": "m2a",
+      "code": "m2a_223/193",
+      "owners": [
+        "Saboteri",
+        "Saboteri"
+      ]
+    },
+    {
+      "set": "SV-P",
+      "code": "sv-p_156/SV-P",
+      "owners": [
+        "Kagemaru Himeno",
+        "Narumi Sato"
+      ]
+    },
+    {
+      "set": "SH",
+      "code": "sh_007/053",
+      "owners": [
+        "Megumi Mizutani",
+        "Megumi Mizutani"
+      ]
+    },
+    {
+      "set": "S-P",
+      "code": "s-p_008/S-P",
+      "owners": [
+        "Akira Komayama",
+        "Naoki Saito"
+      ]
+    }
+  ]
+}
