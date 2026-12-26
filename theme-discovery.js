@@ -71,7 +71,7 @@
             arrow.textContent = "→";
             footer.append(action, arrow);
             card.append(top, title, description, footer);
-            grid.insertBefore(card, grid.querySelector(".theme-card--art"));
+            const evolutionFamilyCard = grid.querySelector('a[href*="families=1"]');\n            if (evolutionFamilyCard) evolutionFamilyCard.after(card);\n            else grid.insertBefore(card, grid.querySelector(".theme-card--art"));
             entries.push({
               card, category: "story",
               text: card.textContent.toLocaleLowerCase("ko-KR").replace(/\s+/g, "")
