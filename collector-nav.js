@@ -11,7 +11,7 @@
   const SHARED_MOBILE_COLUMNS_STORAGE_KEY = "pokemonDexSharedMobileColumnsV2";
   const COMPACT_CARD_LAYOUT_QUERY = "(max-width: 920px)";
   const MOBILE_CARD_LAYOUT_QUERY = "(max-width: 690px)";
-  const SITE_BUILD_VERSION = "b-f4e1d9e6f64b";
+  const SITE_BUILD_VERSION = "b-5b6d04b970b7";
   const CARD_SCANNER_JS_VERSION = "4276011a3072";
   const CARD_SCANNER_CSS_VERSION = "1f4470ec220e";
   const NAV_ACCORDION_STORAGE_KEY = "digitalCardBinderNavAccordionV1";
