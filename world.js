@@ -468,6 +468,7 @@
     });
 
     article.append(openButton, ownedButton);
+    window.DcbThemeSelection?.register(article, { ...item, name: item.cardName });
     return article;
   }
 

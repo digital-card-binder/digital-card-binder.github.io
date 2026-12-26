@@ -325,6 +325,7 @@
       } else {
         article.append(open, ownedButton(card));
       }
+      window.DcbThemeSelection?.register(article, card);
       destination.append(article);
     });
     if (savedCard) {
