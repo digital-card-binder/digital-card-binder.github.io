@@ -730,10 +730,14 @@
         mode === "series" || Boolean(options.backgroundPublicSync);
 
       const isEvolutionFamily = mode === "artThemes" && /^family-\d+::/.test(key);
-      if (isEvolutionFamily) {
+      if (mode === "artThemes") {
         const fs = firebase.firestoreModule;
-        await fs.updateDoc(userDocumentRef, new fs.FieldPath("overrides", key), Boolean(savedItem.owned), "updatedAt", fs.serverTimestamp());
-      } else if (isLargeFixedCatalog || mode === "artThemes") {
+        // A field-level merge keeps concurrent edits and compact family entries intact.
+        await fs.setDoc(userDocumentRef, {
+          overrides: { [key]: isEvolutionFamily ? Boolean(savedItem.owned) : savedItem },
+          updatedAt: fs.serverTimestamp(),
+        }, { mergeFields: [new fs.FieldPath("overrides", key), "updatedAt"] });
+      } else if (isLargeFixedCatalog) {
         await accountCore.writeOverrideEntry(firebase.firestoreModule, userDocumentRef, key, savedItem);
       } else {
         await firebase.firestoreModule.setDoc(
