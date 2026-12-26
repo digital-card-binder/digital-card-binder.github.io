@@ -106,3 +106,13 @@ html[data-card-columns="3"] .art-theme-card-grid{grid-template-columns:repeat(3,
 .family-back{display:inline-block;margin:0 0 12px;font-weight:700}
 .art-theme-search-field select{width:100%;min-height:42px;padding:7px;border:1px solid #cbd5e1;border-radius:8px;background:var(--surface,#fff);color:inherit}
 .family-no-image{min-height:130px;display:grid;place-items:center;text-align:center;font-size:.8rem;color:#64748b}
+
+/* Quick collection uses the existing account preference and keeps a separate detail target. */
+.art-theme-quick-collect .art-theme-card .art-theme-owned-button{display:none}
+.art-theme-quick-collect .art-theme-card .art-theme-card-body{padding-bottom:12px}
+.art-theme-quick-collect .art-theme-card .art-theme-card-open{inset:auto 8px 8px auto;z-index:4;width:42px;height:42px;border:1px solid #d9e0eb;border-radius:10px;background:rgba(255,255,255,.96);color:#17233f;pointer-events:auto}
+.art-theme-quick-collect .art-theme-card .art-theme-card-open::before{content:"•••";font-size:16px;font-weight:900}
+.art-theme-quick-card{position:absolute;inset:0;z-index:2;border:0;background:transparent;cursor:pointer}
+.art-theme-quick-card:focus-visible{outline:3px solid #3978b7;outline-offset:-4px}
+.art-theme-quick-card:disabled{cursor:wait}
+.art-theme-quick-collect .art-theme-card .wish-heart,.art-theme-quick-collect .art-theme-card .theme-select-check{z-index:5}
