@@ -732,7 +732,7 @@
       const isEvolutionFamily = mode === "artThemes" && /^family-\d+::/.test(key);
       if (mode === "artThemes") {
         const fs = firebase.firestoreModule;
-        // A field-level merge keeps concurrent edits and compact family entries intact.
+        // A field-level merge keeps concurrent edits and new family boolean entries intact.
         await fs.setDoc(userDocumentRef, {
           overrides: { [key]: isEvolutionFamily ? Boolean(savedItem.owned) : savedItem },
           updatedAt: fs.serverTimestamp(),
