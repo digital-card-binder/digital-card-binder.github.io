@@ -1705,6 +1705,7 @@
   }
   async function search() {
     if (state.searching) return;
+    window.DcbAnalytics?.track("radar_search");
     state.searching = true;
     state.hasSearched = true;
     const button = byId("radar-search");
@@ -1717,10 +1718,12 @@
         state.mapChecked=true;
         state.progress={completed:1,total:1,successes:0,failures:0,active:false};
         updateProgress("공식 위치 검색 완료");
+        window.DcbAnalytics?.track("radar_vending_lookup");
         setStatus("");
       }catch(_){
         state.progress={completed:1,total:1,successes:0,failures:1,active:false};
         updateProgress("자판기 위치 확인 불가");
+        window.DcbAnalytics?.track("radar_search_error");
         setStatus("공식 자판기 위치 목록을 불러오지 못했습니다. 공식 자판기 페이지에서 확인해 주세요.",true);
       }finally{
         state.searching=false;button.disabled=false;render();
@@ -1818,6 +1821,8 @@
     const candidates = mergeInventory(state.shops).filter(selectedKind)
       .filter((store)=>withinSearchArea(store));
     const positive = candidates.filter((store)=>inventoryLabel(store).known).length;
+    window.DcbAnalytics?.track(positive > 0 ? "radar_stock_found" :
+      candidates.some((store)=>inventoryLabel(store).checked) ? "radar_stock_not_found" : "radar_stock_unverified");
     const stockRequested=jobs.length;
     const stockAttempted=Object.values(state.providerOutcomes).reduce(
       (total,counters)=>total+counters.attempts,0);
