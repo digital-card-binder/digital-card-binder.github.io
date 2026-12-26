@@ -1064,6 +1064,7 @@
   }
 
   function openScanner() {
+    window.DcbAnalytics?.track("scanner_open");
     resetScanner();
     if (typeof els.dialog.showModal === "function") els.dialog.showModal();
     else els.dialog.setAttribute("open", "");
@@ -1516,6 +1517,7 @@
 
   async function analyzeFile(file, options = {}) {
     if (!file) return;
+    window.DcbAnalytics?.track("scanner_attempt");
     const token = ++state.analysisToken;
 
     if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
@@ -1634,15 +1636,18 @@
         await selectCard(auto.card);
         if (token !== state.analysisToken) return;
         setStatus("자동 인식 완료 · " + auto.reason + " 등록할 도감을 선택해 주세요.", "success");
+        window.DcbAnalytics?.track("scanner_auto_match");
       } else {
         const visible = visibleScanCandidates(mergedCandidates);
         renderCandidates(visible);
         if (!visible.length) {
+          window.DcbAnalytics?.track("scanner_no_match");
           setStatus(
             "자동 인식 후보를 찾지 못했습니다. 세트코드·카드번호·카드명으로 직접 검색해 주세요.",
             "error",
           );
         } else {
+          window.DcbAnalytics?.track("scanner_candidates");
           setStatus(
             "확신이 부족한 경우만 후보를 표시합니다. 실제 카드와 같은 항목을 선택해 주세요.",
             "success",
@@ -1653,6 +1658,7 @@
     } catch (error) {
       if (token !== state.analysisToken) return;
       console.error(error);
+      window.DcbAnalytics?.track("scanner_error");
       setStatus("자동 인식에 실패했습니다. 직접 검색은 계속 사용할 수 있습니다.", "error");
       setProgress(0);
     } finally {
@@ -2752,6 +2758,7 @@
       }
 
       await syncPublicCollections(changed);
+      window.DcbAnalytics?.track("scanner_saved");
       setProgress(100);
       renderMemberships();
       setStatus(targets.length + "개 도감에 등록했습니다. 다음 카드를 계속 스캔할 수 있습니다.", "success");
