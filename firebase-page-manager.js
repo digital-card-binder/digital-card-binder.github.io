@@ -729,7 +729,15 @@
       const backgroundPublicSync =
         mode === "series" || Boolean(options.backgroundPublicSync);
 
-      if (isLargeFixedCatalog) {
+      const isEvolutionFamily = mode === "artThemes" && /^family-\d+::/.test(key);
+      if (mode === "artThemes") {
+        const fs = firebase.firestoreModule;
+        // A field-level merge keeps concurrent edits and new family boolean entries intact.
+        await fs.setDoc(userDocumentRef, {
+          overrides: { [key]: isEvolutionFamily ? Boolean(savedItem.owned) : savedItem },
+          updatedAt: fs.serverTimestamp(),
+        }, { mergeFields: [new fs.FieldPath("overrides", key), "updatedAt"] });
+      } else if (isLargeFixedCatalog) {
         await accountCore.writeOverrideEntry(firebase.firestoreModule, userDocumentRef, key, savedItem);
       } else {
         await firebase.firestoreModule.setDoc(
@@ -750,6 +758,7 @@
         ...resolvedOverrides,
         [key]: savedItem,
       };
+      if (isEvolutionFamily) return remoteOverrides[key];
       notifyOwnerSheets(key);
       if (isLargeFixedCatalog && backgroundPublicSync) {
         queueLargeCatalogPublicSync({ key, owned: Boolean(savedItem.owned) });
@@ -862,3 +871,4 @@
 
   initializeFirebase();
 })();
+
