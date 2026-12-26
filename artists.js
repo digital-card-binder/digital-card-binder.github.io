@@ -378,6 +378,7 @@ function createCard(card){
   button.append(imageWrap,body);
   button.addEventListener("click",()=>openDialog(card));
   article.append(button,makeCompletionButton(card));
+  window.DcbThemeSelection?.register(article, card);
   return article;
 }
 

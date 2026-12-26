@@ -733,6 +733,7 @@ function makeCard(card) {
   });
 
   article.append(button, complete, detail);
+  window.DcbThemeSelection?.register(article, card);
   return article;
 }
 

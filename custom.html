@@ -44,10 +44,12 @@
     <script src="./collector-collection-registry.js?v=97e84366c43f" defer></script>
     <script src="./custom-sharing.js?v=e7ddd1d8a62f" defer></script>
     <script src="./collector-public-sync.js?v=ecbb5d1ba6a1" defer></script>
-    <script src="./collector-nav.js?v=d94223399f51" defer></script><script src="./card-scanner.js?v=ce7d0816441e" defer data-card-scanner-script="true"></script>
+    <script src="./collector-nav.js?v=6307e500f39c" defer></script><script src="./card-scanner.js?v=ce7d0816441e" defer data-card-scanner-script="true"></script>
     <script src="./collection-preview.js?v=3c032388ba5a" defer></script>
     <script src="./owner-sheets-sync.js?v=42cee677f9af" defer></script>
-    <script src="./custom-loader.js?v=1dfe8f916d1f" defer></script>
+    <link rel="stylesheet" href="./theme-custom-selection.css?v=9d6c624fbf81" />
+    <script src="./theme-custom-selection.js?v=eb0ea7e89129" defer></script>
+    <script src="./custom-loader.js?v=406eaf2ae0c0" defer></script>
     <script src="./dex-compact.js?v=24e6b56bc070" defer></script>
     <script src="./custom-grid-density.js?v=ecd8931f8011" defer></script>
     <script src="./custom-binder-library.js?v=be7d014bd265" defer></script>
@@ -320,6 +322,23 @@
         </details>
         </div>
       </div>
+    </dialog>
+
+    <dialog id="theme-import-dialog" class="custom-dialog" aria-labelledby="theme-import-title">
+      <form id="theme-import-form" class="custom-dialog-inner">
+        <div class="custom-dialog-heading"><h2 id="theme-import-title">선택한 테마 카드 추가</h2></div>
+        <label for="theme-import-dex">추가할 나만의 도감</label>
+        <select id="theme-import-dex"></select>
+        <label id="theme-import-name-label" for="theme-import-name" hidden>새 도감 이름</label>
+        <input id="theme-import-name" maxlength="60" hidden />
+        <p id="theme-import-status" role="status" aria-live="polite"></p>
+        <p>새로 추가하는 카드는 미보유로 시작하며 기존 수집 기록은 변경하지 않습니다.</p>
+        <div class="custom-dialog-actions">
+          <button type="button" id="theme-import-login" class="primary-button" hidden>Google 로그인</button>
+          <button type="button" id="theme-import-cancel" class="custom-secondary-button">취소</button>
+          <button type="submit" id="theme-import-submit" class="primary-button">일괄 추가</button>
+        </div>
+      </form>
     </dialog>
 
     <dialog id="custom-quick-add-dialog" class="custom-dialog" aria-labelledby="custom-quick-add-title">

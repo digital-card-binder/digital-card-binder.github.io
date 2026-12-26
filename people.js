@@ -430,6 +430,7 @@ function renderDialogCardList(person) {
     const meta = document.createElement("small");
     meta.textContent = `${card.set} · ${card.number} · 한국어판`;
     cardItem.append(image, name, meta);
+    window.DcbThemeSelection?.register(cardItem, card);
     list.append(cardItem);
   });
 }

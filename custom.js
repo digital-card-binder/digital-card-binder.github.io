@@ -21,6 +21,7 @@
     dexes: {},
     catalog: [],
     catalogMap: new Map(),
+    catalogAliases: new Map(),
     catalogSetCodes: new Set(),
     pickerVisibleCount: PICKER_PAGE_SIZE,
     customCardVisibleCount: CUSTOM_CARD_PAGE_SIZE,
@@ -382,7 +383,10 @@
         if (!current) continue;
         for (const legacyCode of card.legacyCodes || []) {
           const legacyKey = `${clean(group.code)}::${clean(legacyCode)}`;
-          if (!state.catalogMap.has(legacyKey)) state.catalogMap.set(legacyKey, { ...current, key: legacyKey });
+          if (!state.catalogMap.has(legacyKey)) {
+            state.catalogMap.set(legacyKey, { ...current, key: legacyKey });
+            state.catalogAliases.set(legacyKey, current.key);
+          }
         }
       }
     }
@@ -1402,6 +1406,129 @@
     }
   }
 
+  function offerThemeImport() {
+    if (new URLSearchParams(location.search).get("fromTheme") !== "1") return;
+    const helper = window.DcbThemeSelection;
+    if (!helper) return;
+    let payload;
+    try { payload = JSON.parse(sessionStorage.getItem(helper.storageKey) || "null"); } catch { /* invalid handoff */ }
+    const dialog = $("theme-import-dialog");
+    const status = $("theme-import-status");
+    const selector = $("theme-import-dex");
+    const title = $("theme-import-name");
+    const label = $("theme-import-name-label");
+    const submit = $("theme-import-submit");
+    const discard = () => {
+      try { sessionStorage.removeItem(helper.storageKey); } catch { /* storage unavailable */ }
+      const url = new URL(location.href);
+      url.searchParams.delete("fromTheme");
+      history.replaceState(history.state, "", url);
+    };
+    $("theme-import-cancel").onclick = () => { discard(); dialog.close(); };
+    dialog.addEventListener("cancel", event => {
+      if (state.bulkSaving) event.preventDefault();
+      else discard();
+    });
+    if (!payload || !Array.isArray(payload.cards) || !payload.cards.length ||
+        payload.cards.length > helper.max || !Number.isFinite(payload.createdAt) ||
+        Date.now() - payload.createdAt > 3600000) {
+      status.textContent = "전달된 카드가 없습니다. 테마도감에서 다시 선택해 주세요.";
+      submit.disabled = true;
+      dialog.showModal();
+      return;
+    }
+    if (!state.user || !state.documentRef) {
+      status.textContent = "Google 로그인 후 선택한 카드를 이어서 추가할 수 있습니다.";
+      $("theme-import-login").hidden = false;
+      $("theme-import-login").onclick = () => void signIn();
+      submit.disabled = true;
+      dialog.showModal();
+      return;
+    }
+    const resolver = helper.resolver(state.catalog, state.catalogAliases);
+    const resolved = payload.cards.map(r => r && typeof r === "object" ? resolver.resolve(r) : null);
+    const keys = [...new Set(resolved.filter(Boolean))];
+    const unresolved = resolved.filter(k => !k).length;
+    const addOption = (value, text) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = text;
+      selector.append(option);
+    };
+    selector.replaceChildren();
+    for (const dex of orderedDexes()) addOption(dex.id, dex.title);
+    if (orderedDexes().length < MAX_DEXES) addOption("__new__", "새 도감 만들기");
+    const summary = () => {
+      const dex = state.dexes[selector.value];
+      label.hidden = title.hidden = selector.value !== "__new__";
+      title.required = selector.value === "__new__";
+      try {
+        const pending = helper.plan(keys, dex?.cards || [], resolver.canonical);
+        status.textContent = `선택 ${payload.cards.length}장 · 추가 가능 ${pending.length}장 · 중복 ${resolved.length - unresolved - pending.length}장` +
+          (unresolved ? ` · 확인할 수 없는 카드 ${unresolved}장 제외` : "");
+        submit.disabled = !selector.value || !pending.length;
+      } catch (error) {
+        status.textContent = error.message;
+        submit.disabled = true;
+      }
+    };
+    selector.onchange = summary;
+    summary();
+    $("theme-import-form").onsubmit = async event => {
+      event.preventDefault();
+      if (submit.disabled || state.bulkSaving || !state.user || !state.documentRef) return;
+      const target = selector.value;
+      const creating = target === "__new__";
+      const name = clean(title.value).slice(0, 60);
+      if (creating && !name) { title.focus(); return; }
+      const dexId = creating ? makeId("dex") : target;
+      state.bulkSaving = true;
+      submit.disabled = selector.disabled = title.disabled = $("theme-import-cancel").disabled = true;
+      const preventCancel = event => event.preventDefault();
+      dialog.addEventListener("cancel", preventCancel);
+      status.textContent = "저장 중입니다…";
+      try {
+        const { db, firestoreModule: fs } = state.firebase;
+        // Read the latest document inside a transaction; preserve other devices' changes
+        // and every existing card entry, including ownership and legacy identifiers.
+        const result = await fs.runTransaction(db, async tx => {
+          const snapshot = await tx.get(state.documentRef);
+          if (!snapshot.exists()) throw new Error("계정 도감을 다시 열어 주세요.");
+          const raw = snapshot.data().customDexes || {};
+          const now = new Date().toISOString();
+          if (creating && Object.keys(raw).length >= MAX_DEXES) throw new Error("나만의 도감은 최대 30개까지 만들 수 있습니다.");
+          const old = creating ? { id: dexId, title: name, description: "", cards: [], createdAt: now } : raw[dexId];
+          if (!old || !Array.isArray(old.cards)) throw new Error("선택한 도감이 변경되었습니다. 다시 열어 주세요.");
+          const added = helper.plan(keys, old.cards, resolver.canonical);
+          if (!added.length) return { dexes: raw, count: 0 };
+          const next = { ...old, cards: [...old.cards, ...added], updatedAt: now };
+          tx.update(state.documentRef, new fs.FieldPath("customDexes", dexId), next, "updatedAt", fs.serverTimestamp());
+          return { dexes: { ...raw, [dexId]: next }, count: added.length };
+        });
+        state.dexes = normalizeDexes(result.dexes);
+        state.selectedDexId = dexId;
+        state.customCardPageStart = 0;
+        state.customCardVisibleCount = CUSTOM_CARD_PAGE_SIZE;
+        discard();
+        renderAll();
+        dialog.close();
+        alert(`${result.count}장 추가 완료` + (unresolved ? ` · 확인할 수 없는 ${unresolved}장 제외` : ""));
+        if (window.CollectorPublicSync) {
+          void window.CollectorPublicSync.syncCollectionWithRetry({ db, firestoreModule: fs, user: state.user, collectionId: "custom", preferServer: true }).catch(error => console.warn("나만의 도감 공개 동기화 실패", error));
+        }
+        const tile = [...document.querySelectorAll("#custom-dex-list .custom-dex-tile")].find(node => node.dataset.dexId === dexId);
+        if (window.matchMedia?.("(max-width: 760px)").matches) tile?.click();
+      } catch (error) {
+        status.textContent = error.message || "저장에 실패했습니다. 다시 시도해 주세요.";
+      } finally {
+        state.bulkSaving = false;
+        submit.disabled = selector.disabled = title.disabled = $("theme-import-cancel").disabled = false;
+        dialog.removeEventListener("cancel", preventCancel);
+      }
+    };
+    dialog.showModal();
+  }
+
   async function addCatalogCard(key) {
     const dex = currentDex();
     if (!dex || !state.catalogMap.has(key)) return;
@@ -1780,7 +1907,7 @@
     });
     for (const dialog of document.querySelectorAll("dialog")) {
       dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog && dialog.id !== "theme-import-dialog") dialog.close();
       });
     }
   }
@@ -1820,6 +1947,7 @@
       await Promise.all([loadCatalog(), initializeFirebase()]);
       renderAll();
       offerSearchQuickAdd();
+      offerThemeImport();
     } catch (error) {
       console.error(error);
       $("custom-error").hidden = false;
