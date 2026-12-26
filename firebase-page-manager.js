@@ -729,7 +729,11 @@
       const backgroundPublicSync =
         mode === "series" || Boolean(options.backgroundPublicSync);
 
-      if (isLargeFixedCatalog) {
+      const isEvolutionFamily = mode === "artThemes" && /^family-\d+::/.test(key);
+      if (isEvolutionFamily) {
+        const fs = firebase.firestoreModule;
+        await fs.updateDoc(userDocumentRef, new fs.FieldPath("overrides", key), Boolean(savedItem.owned), "updatedAt", fs.serverTimestamp());
+      } else if (isLargeFixedCatalog || mode === "artThemes") {
         await accountCore.writeOverrideEntry(firebase.firestoreModule, userDocumentRef, key, savedItem);
       } else {
         await firebase.firestoreModule.setDoc(
@@ -750,6 +754,7 @@
         ...resolvedOverrides,
         [key]: savedItem,
       };
+      if (isEvolutionFamily) return remoteOverrides[key];
       notifyOwnerSheets(key);
       if (isLargeFixedCatalog && backgroundPublicSync) {
         queueLargeCatalogPublicSync({ key, owned: Boolean(savedItem.owned) });
@@ -862,3 +867,4 @@
 
   initializeFirebase();
 })();
+

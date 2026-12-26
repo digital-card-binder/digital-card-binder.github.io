@@ -1,0 +1,22 @@
+import { test, expect } from "@playwright/test";
+test("evolution index search, family detail, member filters and multi-select", async ({page}) => {
+  test.setTimeout(90000);
+  await page.route("**/*", route => ["GET","HEAD","OPTIONS"].includes(route.request().method()) ? route.continue() : route.abort());
+  await page.goto("theme.html",{waitUntil:"domcontentloaded"});
+  await page.getByRole("link",{name:/진화 계열 도감/}).click();
+  await expect(page.locator(".family-link").first()).toBeVisible({timeout:45000});
+  expect(await page.locator(".family-link").count()).toBe(340);
+  await page.locator("#family-search").fill("0009");
+  await expect(page.locator(".family-link")).toHaveCount(1);
+  await expect(page.locator(".family-link").first()).toContainText("꼬부기 계열");
+  await page.locator(".family-link").first().click();
+  await expect(page.locator("#art-theme-card-grid article").first()).toBeVisible({timeout:45000});
+  expect(await page.locator("#art-theme-card-grid article").count()).toBeGreaterThanOrEqual(65);
+  await expect(page.locator("#art-theme-card-grid .art-story-section-header h3")).toHaveText(["#0007 꼬부기","#0008 어니부기","#0009 거북왕"]);
+  await page.getByLabel("진화체 선택").selectOption("8");
+  await expect(page.locator("#art-theme-card-grid .art-story-section-header h3")).toHaveText("#0008 어니부기");
+  await page.getByRole("button",{name:"카드 선택",exact:true}).click();
+  await page.getByRole("button",{name:"현재 카드 전체 선택",exact:true}).click();
+  expect(await page.locator("#art-theme-card-grid .theme-select-check:checked").count()).toBe(await page.locator("#art-theme-card-grid article").count());
+  expect(await page.locator("#art-theme-card-grid img[loading=lazy]").count()).toBeGreaterThan(0);
+});

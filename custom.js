@@ -347,6 +347,17 @@
     const response = await fetch(SERIES_URL, { cache: "no-store" });
     if (!response.ok) throw new Error(`series.json ${response.status}`);
     const groups = await response.json();
+    // Older Korean cards can be added from the evolution family catalog too.
+    try {
+      const legacyResponse = await fetch("./data/series-legacy.json", { cache: "no-store" });
+      if (legacyResponse.ok) {
+        const existing = new Set(groups.map(g=>clean(g.code).toLowerCase()));
+        const older = await legacyResponse.json();
+        for(const group of older) if (!existing.has(clean(group.code).toLowerCase())) {
+          groups.push(group);existing.add(clean(group.code).toLowerCase());
+        }
+      }
+    } catch (error) { console.warn("구시리즈 목록 로딩 실패", error); }
     const catalog = [];
     for (const group of groups || []) {
       for (const card of group.cards || []) {
@@ -1956,3 +1967,4 @@
 
   init();
 })();
+

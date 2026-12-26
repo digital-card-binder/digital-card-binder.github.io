@@ -1,7 +1,8 @@
 "use strict";
 
 (function () {
-  const EEVEE_MODE = new URL(window.location.href).searchParams.get("eevee") === "1";
+  const FAMILY_MODE = new URL(window.location.href).searchParams.get("families") === "1";
+  const EEVEE_MODE = !FAMILY_MODE && new URL(window.location.href).searchParams.get("eevee") === "1";
   const DATA_URL = EEVEE_MODE ? "./data/eevee-dex.json?v=20261209" : "./data/art-themes.json?v=20261209-m6a-ko";
   const THEME_DESCRIPTIONS = Object.freeze({
     crying: "울거나 슬프고, 속상하거나 외로워 보이는 한국판 포켓몬 카드의 일러스트를 모았습니다.",
@@ -24,6 +25,7 @@
   let selectedTheme = "";
   let statusFilter = "all";
   let searchQuery = "";
+  let familyMember = "";
   let activeCard = null;
   let storyReview = null;
   const storyModes = new Set(["connected", "evolution"]);
@@ -49,7 +51,7 @@
   const rate = (owned, total) => total ? Math.round((owned / total) * 1000) / 10 : 0;
   const allCards = () => (dataset?.groups || []).flatMap((group) => reviewedCards(group));
   const visibleGroups = () => (dataset?.groups || []).filter((group) => !EEVEE_MODE || !group.hiddenInNavigation);
-  const currentGroup = () => visibleGroups().find((group) => group.code === selectedTheme) || visibleGroups()[0] || null;
+  const currentGroup = () => visibleGroups().find((group) => group.code === selectedTheme) || (FAMILY_MODE ? null : visibleGroups()[0]) || null;
   const isVariantGroup = (group) => EEVEE_MODE && group?.code === "eevee-c";
 
   // Keep all three original account identities, even though the UI shows one combined dex.
@@ -65,13 +67,13 @@
   }
 
   const collectionCards = (group) => reviewedCards(group).flatMap((card) => variantsOf(card, group));
-  const reviewedImage = (card) => repairedImage(window.DigitalCardBinderImageCdn?.reviewedSource?.(card.code, card.image) || card.image);
+  const reviewedImage = (card) => FAMILY_MODE && card.unavailable ? "" : repairedImage(window.DigitalCardBinderImageCdn?.reviewedSource?.(card.code, card.image) || card.image);
   const repairedImage = (source) => window.DigitalCardBinderImageCdn?.resolve?.(source) || window.DigitalCardBinderImageCdn?.repairSource?.(source) || source || "";
 
   function requestedTheme() {
     const value = new URL(window.location.href).searchParams.get("theme") || "";
     if (EEVEE_MODE && ["eevee-pokeball", "eevee-masterball"].includes(value)) return "eevee-c";
-    return visibleGroups().some((group) => group.code === value) ? value : visibleGroups()[0]?.code || "";
+    return visibleGroups().some((group) => group.code === value) ? value : FAMILY_MODE ? "" : visibleGroups()[0]?.code || "";
   }
 
 
@@ -116,6 +118,7 @@
   }
 
   function matches(card) {
+    if (FAMILY_MODE && familyMember && !card.memberIds.includes(Number(familyMember))) return false;
     if (rarityCtl && !rarityCtl.matches(card)) return false;
     const versions = variantsOf(card);
     if (statusFilter === "owned" && !versions.some((version) => version.owned)) return false;
@@ -125,6 +128,7 @@
     return [
       card.name, card.series, card.set, card.setName, card.cardNumber,
       card.rarity, card.category, card.storyTitle, card.evidence,
+      ...(FAMILY_MODE ? (currentGroup()?.members || []).filter(m => card.memberIds.includes(m.number)).flatMap(m => [m.name, m.en, "#"+String(m.number).padStart(4,"0"), String(m.number)]) : []),
     ].filter(Boolean).join(" ").normalize("NFKC").toLowerCase().includes(query);
   }
 
@@ -163,7 +167,8 @@
     activeCard = card;
     const group = currentGroup();
     const dialog = el("art-theme-dialog");
-    el("art-theme-dialog-image").src = reviewedImage(card);
+    if (reviewedImage(card)) el("art-theme-dialog-image").src = reviewedImage(card);
+    else el("art-theme-dialog-image").removeAttribute("src");
     el("art-theme-dialog-image").alt = card.name || "카드 이미지";
     el("art-theme-dialog-image").classList.toggle("is-missing", !card.owned);
     el("art-theme-dialog-number").textContent = card.cardNumber || card.code || "";
@@ -253,7 +258,7 @@
     const top = anchor?.getBoundingClientRect().top;
     const scrollY = window.scrollY;
     grid.replaceChildren();
-    grid.classList.toggle("is-story-groups", isStory);
+    grid.classList.toggle("is-story-groups", isStory || FAMILY_MODE);
     const search = el("art-theme-search");
     if (search) search.placeholder = isStory
       ? "포켓몬 이름 또는 이야기 세트 이름으로 검색"
@@ -265,7 +270,26 @@
 
     cards.forEach((card) => {
       let destination = grid;
-      if (isStoryGroup(group)) {
+      if (FAMILY_MODE) {
+        const member = group.members.find(m => m.number === card.memberId);
+        if (!sections.has(member.number)) {
+          const section = document.createElement("section");
+          section.className = "art-story-section";
+          const head = document.createElement("div");
+          head.className = "art-story-section-header";
+          const heading = document.createElement("h3");
+          heading.textContent = "#" + String(member.number).padStart(4,"0") + " " + member.name;
+          const detail = document.createElement("span");
+          const entries = all.filter(c => c.memberId === member.number);
+          detail.textContent = "보유 " + entries.filter(c=>c.owned).length + "/" + entries.length + "장";
+          head.append(heading, detail);
+          const root = document.createElement("div");
+          root.className = "art-theme-card-grid";
+          section.append(head,root); grid.append(section);
+          sections.set(member.number,{root});
+        }
+        destination = sections.get(member.number).root;
+      } else if (isStoryGroup(group)) {
         const title = card.storyTitle || card.category || "연결 그룹";
         if (!sections.has(title)) {
           const section = document.createElement("section");
@@ -300,6 +324,7 @@
       const article = document.createElement("article");
       article.className = "art-theme-card";
       article.__dcbCard = card;
+      if (FAMILY_MODE) article.dataset.cardKey = card.meta;
       const anyOwned = variantsOf(card, group).some((version) => version.owned);
       article.classList.toggle("is-owned", anyOwned);
       article.classList.toggle("is-missing", !anyOwned);
@@ -314,7 +339,12 @@
           <p class="art-theme-card-scene">${card.storyTitle || card.category || ""}</p>
         </div>
       `;
-      article.querySelector(".art-theme-card-image img").src = image;
+      if (image) article.querySelector(".art-theme-card-image img").src = image;
+      else {
+        const placeholder = article.querySelector(".art-theme-card-image");
+        placeholder.textContent = "한글판 이미지 준비 중";
+        placeholder.classList.add("family-no-image");
+      }
       const open = document.createElement("button");
       open.type = "button";
       open.className = "art-theme-card-open";
@@ -362,17 +392,73 @@
     const owned = cards.filter((card) => card.owned).length;
     recentDex.remember({
       collectionId: "artThemes",
-      title: EEVEE_MODE ? "이브이 도감" : "아트 테마 도감",
+      title: FAMILY_MODE ? "진화 계열 도감" : EEVEE_MODE ? "이브이 도감" : "아트 테마 도감",
       detail: group.name || "테마",
-      href: `./art-themes.html?${EEVEE_MODE ? "eevee=1&" : ""}theme=${encodeURIComponent(group.code || "")}`,
+      href: `./art-themes.html?${FAMILY_MODE ? "families=1&" : EEVEE_MODE ? "eevee=1&" : ""}theme=${encodeURIComponent(group.code || "")}`,
       owned,
       total: cards.length,
       unit: "장",
     });
   }
 
+  function setupFamily() {
+    document.title = "진화 계열 도감 | 디지털 카드 바인더";
+    el("page-title").textContent = "진화 계열 도감";
+    document.querySelector(".hero-description").textContent = "진화 계열별로 한글판 카드를 모으고 수집 현황을 확인하세요.";
+    document.querySelector(".art-theme-kicker").textContent = "EVOLUTION FAMILY";
+    document.querySelector(".stats-grid .stat-card--owned div span").textContent = "진화 계열";
+    const panel = document.querySelector(".art-theme-catalog");
+    if (currentGroup()) {
+      const back = document.createElement("a");
+      back.className = "family-back"; back.href = "./art-themes.html?families=1";
+      back.textContent = "← 전체 진화 계열";
+      panel.before(back);
+      const label = document.createElement("label");
+      label.className = "art-theme-search-field";
+      label.textContent = "진화체 선택";
+      const select = document.createElement("select");
+      select.setAttribute("aria-label","진화체 선택");
+      select.add(new Option("전체 진화체",""));
+      for (const m of currentGroup().members) select.add(new Option("#"+String(m.number).padStart(4,"0")+" "+m.name,String(m.number)));
+      select.addEventListener("change",()=>{familyMember=select.value;renderCards();});
+      label.append(select);document.querySelector(".art-theme-filter-panel").prepend(label);
+      const note = document.createElement("p");
+      note.className = "family-note";
+      note.textContent = "진화 단계 → 발매일 → 카드 번호순. 발매일 미확인 시 기존 시리즈 목록 순서를 사용합니다. 한글판 이미지 미확보 카드는 이미지 없이 표시합니다.";
+      document.querySelector(".art-theme-filter-panel").after(note);
+      el("art-theme-dialog-category").previousElementSibling.textContent = "진화체";
+      return;
+    }
+    panel.hidden = true; panel.style.display = "none";
+    document.querySelector(".stats-grid").hidden = true;
+    document.querySelector(".stats-grid").style.display = "none";
+    const listing = document.createElement("section");
+    listing.className = "catalog-panel";
+    listing.innerHTML = '<div class="catalog-heading"><h2>진화 계열 선택</h2></div><label class="art-theme-search-field"><span>포켓몬 이름 또는 전국도감 번호</span><input id="family-search" type="search" autocomplete="off" placeholder="꼬부기, 거북왕, 0007"/></label><p id="family-count"></p><div class="family-list" id="family-list"></div>';
+    panel.before(listing);
+    const refresh = () => {
+      const groups = visibleGroups().filter(g => window.DcbEvolutionFamilies.matchesGroup(g,el("family-search").value));
+      el("family-count").textContent = groups.length + "개 계열";
+      const fragment=document.createDocumentFragment();
+      for (const g of groups) {
+        const a=document.createElement("a");
+        a.className="family-link";
+        a.href="./art-themes.html?families=1&theme="+encodeURIComponent(g.code);
+        const title=document.createElement("strong");
+        title.textContent="#"+String(g.number).padStart(4,"0")+" "+g.name;
+        const names=document.createElement("span");names.textContent=g.description;
+        const count=document.createElement("small");
+        const owned=g.cards.filter(c=>c.owned).length;
+        count.textContent=owned+"/"+g.cards.length+"장 · "+rate(owned,g.cards.length)+"%";
+        a.append(title,names,count);fragment.append(a);
+      }
+      el("family-list").replaceChildren(fragment);
+    };
+    el("family-search").addEventListener("input",refresh);refresh();
+  }
   function render(savedCard = null) {
     renderSummary();
+    if (FAMILY_MODE && !currentGroup()) return;
     renderStatusFilters();
     renderCards(savedCard);
     rememberCurrentTheme();
@@ -380,10 +466,13 @@
 
   async function initialize() {
     try {
-      const response = await fetch(DATA_URL, { cache: "no-store" });
-      if (!response.ok) throw new Error(`${DATA_URL} ${response.status}`);
-      dataset = await response.json();
-      if (!EEVEE_MODE) {
+      if (FAMILY_MODE) dataset = await window.DcbEvolutionFamilies.load();
+      else {
+        const response = await fetch(DATA_URL, { cache: "no-store" });
+        if (!response.ok) throw new Error(`${DATA_URL} ${response.status}`);
+        dataset = await response.json();
+      }
+      if (!EEVEE_MODE && !FAMILY_MODE) {
         // Supplemental themes share a lightweight index with the theme landing
         // page. Existing card identities, original catalog and ownership remain intact.
         let supplementalPaths = ["./data/art-themes-crying.json?v=20261108"];
@@ -465,6 +554,7 @@
           document.querySelector(".art-theme-filter-panel")?.after(mirrorNote);
         }
       }
+      if (FAMILY_MODE) setupFamily();
       renderSources();
       render();
 
@@ -492,3 +582,4 @@
 
   initialize();
 })();
+
