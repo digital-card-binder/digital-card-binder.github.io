@@ -27,6 +27,46 @@
   let searchQuery = "";
   let familyMember = "";
   let activeCard = null;
+  const QUICK_COLLECT_STORAGE_KEY = "pokemonDexQuickCollectV1";
+  let quickCollectMode = false;
+  const quickCollectCanEdit = () => Boolean(account()?.canEdit?.());
+  const quickCollectAvailable = () => Boolean(currentGroup() && !isVariantGroup(currentGroup()));
+  function readQuickCollectPreference() {
+    try { return window.localStorage.getItem(QUICK_COLLECT_STORAGE_KEY) === "1"; }
+    catch { return false; }
+  }
+  function renderQuickCollectControl() {
+    if (!quickCollectAvailable()) return;
+    let wrap = el("catalog-quick-collect");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "catalog-quick-collect";
+      wrap.className = "catalog-quick-collect catalog-quick-collect--inline";
+      wrap.innerHTML = '<div class="catalog-quick-collect-copy"><strong>빠른 수집</strong><span>카드를 한 번 눌러 보유 · 미보유를 바로 바꿉니다.</span></div><label class="catalog-quick-collect-switch"><input id="catalog-quick-collect-toggle" type="checkbox" aria-label="빠른 수집 모드"/><span aria-hidden="true"></span><b>OFF</b></label>';
+      const anchor = document.querySelector(".catalog-panel .results-bar .results-bar-actions");
+      if (anchor) anchor.prepend(wrap);
+      else document.querySelector(".art-theme-catalog .results-bar")?.append(wrap);
+      el("catalog-quick-collect-toggle").addEventListener("change", event => {
+        const next = event.target.checked;
+        if (next && !quickCollectCanEdit()) {
+          event.target.checked = false;
+          (window.DcbLoginPrompt || window.alert)("Google 로그인 후 빠른 수집 모드를 사용할 수 있습니다.");
+          return;
+        }
+        quickCollectMode = next;
+        try { window.localStorage.setItem(QUICK_COLLECT_STORAGE_KEY, next ? "1" : "0"); } catch {}
+        void account()?.writeQuickCollectPreference?.(next);
+        renderQuickCollectControl();
+        renderCards();
+      });
+    }
+    el("catalog-quick-collect-toggle").checked = quickCollectMode;
+    wrap.querySelector("b").textContent = quickCollectMode ? "ON" : "OFF";
+    wrap.classList.toggle("is-active", quickCollectMode);
+    wrap.dataset.editable = String(quickCollectCanEdit());
+    document.body.classList.toggle("is-quick-collect", quickCollectMode);
+    document.body.classList.toggle("art-theme-quick-collect", quickCollectMode);
+  }
   let storyReview = null;
   const storyModes = new Set(["connected", "evolution"]);
   const isStoryGroup = (group) => !EEVEE_MODE && storyModes.has(group?.code);
@@ -132,33 +172,59 @@
     ].filter(Boolean).join(" ").normalize("NFKC").toLowerCase().includes(query);
   }
 
-  function ownedButton(card) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "art-theme-owned-button collection-complete-button";
+  function paintOwnedButton(button, card) {
     button.classList.toggle("is-owned", Boolean(card.owned));
     button.classList.toggle("is-complete", Boolean(card.owned));
     button.setAttribute("aria-pressed", String(Boolean(card.owned)));
     button.textContent = card.owned ? "✓ 수집완료" : "수집완료";
     button.setAttribute("aria-label", `${card.name} ${card.owned ? "보유 해제" : "보유 등록"}`);
-    button.addEventListener("click", async (event) => {
-      event.stopPropagation();
+  }
+
+  async function saveThemeOwned(card, button, quick = false, article = null) {
       const manager = account();
       if (!manager?.canEdit?.()) {
         (window.DcbLoginPrompt || window.alert)("Google 로그인 후 내 도감을 수정할 수 있습니다.");
         return;
       }
+      if (card.quickCollectSaving) return;
+      card.quickCollectSaving = true;
       button.disabled = true;
       try {
         const next = !card.owned;
         await manager.saveOwned(card.accountKey, next);
         card.owned = next;
-        render(card);
+        if (quick && article?.isConnected) {
+          article.classList.toggle("is-owned", next);
+          article.classList.toggle("is-missing", !next);
+          button.setAttribute("aria-pressed", String(next));
+          button.setAttribute("aria-label", card.name + (next ? " 보유 해제" : " 보유 등록"));
+          paintOwnedButton(article.querySelector(".art-theme-owned-button"), card);
+          const section = article.closest(".art-story-section");
+          const detail = section?.querySelector(".art-story-section-header span");
+          if (detail) {
+            const entries = reviewedCards(currentGroup()).filter(c => FAMILY_MODE ? c.memberId === card.memberId : (c.storyTitle || c.category || "연결 그룹") === (card.storyTitle || card.category || "연결 그룹"));
+            detail.textContent = (FAMILY_MODE ? "" : (card.storyKind || "연결 이야기") + " · ") + "보유 " + entries.filter(c=>c.owned).length + "/" + entries.length + "장";
+          }
+          renderSummary();
+          rememberCurrentTheme();
+        } else render(card);
       } catch (error) {
         console.error("아트 테마 보유 상태 저장 실패", error);
         alert(error?.message || "보유 상태를 저장하지 못했습니다.");
+      } finally {
+        card.quickCollectSaving = false;
         button.disabled = false;
       }
+  }
+
+  function ownedButton(card) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "art-theme-owned-button collection-complete-button";
+    paintOwnedButton(button, card);
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+      void saveThemeOwned(card, button);
     });
     return button;
   }
@@ -353,7 +419,25 @@
       if (isVariantGroup(group)) {
         article.append(open, variantButtons(card));
       } else {
-        article.append(open, ownedButton(card));
+        const complete = ownedButton(card);
+        article.append(open, complete);
+        if (quickCollectMode) {
+          const quick = document.createElement("button");
+          quick.type = "button";
+          quick.className = "art-theme-quick-card";
+          quick.setAttribute("aria-pressed", String(Boolean(card.owned)));
+          quick.setAttribute("aria-label", card.name + (card.owned ? " 보유 해제" : " 보유 등록"));
+          quick.addEventListener("click", event => {
+            event.stopPropagation();
+            // Selecting cards for a custom binder must not change ownership.
+            if (grid.classList.contains("theme-select-active")) {
+              article.querySelector(".theme-select-check")?.click();
+              return;
+            }
+            void saveThemeOwned(card, quick, true, article);
+          });
+          article.append(quick);
+        }
       }
       window.DcbThemeSelection?.register(article, card);
       destination.append(article);
@@ -555,6 +639,11 @@
         }
       }
       if (FAMILY_MODE) setupFamily();
+      if (quickCollectAvailable()) {
+        await manager?.syncQuickCollectPreference?.();
+        quickCollectMode = readQuickCollectPreference() && quickCollectCanEdit();
+        renderQuickCollectControl();
+      }
       renderSources();
       render();
 
