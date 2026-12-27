@@ -1,6 +1,6 @@
 "use strict";
 
-const DATA_URL="./data/artists-lite.json?v=20261227-1";
+const DATA_URL="./data/artists-lite.json?v=20261227-2";
 const $=id=>document.getElementById(id);
 
 let dataset=null;
