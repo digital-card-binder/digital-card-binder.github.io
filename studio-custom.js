@@ -5473,7 +5473,7 @@
         schemaVersion: BINDER_SCHEMA_VERSION,
         ownerUid: state.user.uid,
         title,
-        linkedDexId: state.linkedDexId || "",
+        linkedDexId: binderId,
         pageOrder: state.pages.map((page) => page.id),
         summary: {
           pageCount: state.pages.length,
@@ -5494,59 +5494,64 @@
       await batch.commit();
 
       let linkedDexAddedCount = 0;
-      if (state.linkedDexId) {
-        const binderCards = state.pages.flatMap((page) =>
-          (page.placements || []).map((entry) => entry.card || {}),
-        );
-        const dexReference = firestoreModule.doc(
-          state.firebase.db,
-          "users",
-          state.user.uid,
-          CONFIG.userCollection || "collections",
-          "pokemonCollectionsDex",
-        );
-        const linkedDexId = state.linkedDexId;
-        linkedDexAddedCount = await firestoreModule.runTransaction(
-          state.firebase.db,
-          async (transaction) => {
-            const snapshot = await transaction.get(dexReference);
-            const rawDexes = snapshot.exists() ? snapshot.data()?.customDexes || {} : {};
-            const oldDex = rawDexes[linkedDexId];
-            if (!oldDex || !Array.isArray(oldDex.cards)) {
-              throw new Error("연결된 나만의 도감을 찾지 못했습니다.");
+      const binderDexId = binderId;
+      const binderCards = state.pages.flatMap((page) =>
+        (page.placements || []).map((entry) => entry.card || {}),
+      );
+      const dexReference = firestoreModule.doc(
+        state.firebase.db,
+        "users",
+        state.user.uid,
+        CONFIG.userCollection || "collections",
+        "pokemonCollectionsDex",
+      );
+      linkedDexAddedCount = await firestoreModule.runTransaction(
+        state.firebase.db,
+        async (transaction) => {
+          const snapshot = await transaction.get(dexReference);
+          const rawDexes = snapshot.exists() ? snapshot.data()?.customDexes || {} : {};
+          const oldDex = rawDexes[binderDexId];
+          const existing = new Map(
+            (oldDex?.cards || [])
+              .map((card) => [clean(card?.key), card])
+              .filter(([key]) => key),
+          );
+          const cards = [];
+          binderCards.forEach((card) => {
+            const key = clean(card.customDexKey || card.key || card.sourceKey);
+            if (!key || existing.has(key)) {
+              if (key && existing.has(key)) cards.push(existing.get(key));
+              return;
             }
-            const existing = new Set(oldDex.cards.map((card) => clean(card?.key)).filter(Boolean));
-            const added = [];
-            binderCards.forEach((card) => {
-              const key = clean(card.customDexKey || card.key || card.sourceKey);
-              if (!key || existing.has(key)) return;
-              existing.add(key);
-              added.push({
-                key,
-                owned: false,
-                manual: {
-                  name: clean(card.name).slice(0, 80),
-                  setCode: clean(card.setCode).slice(0, 30),
-                  cardNumber: clean(card.cardNumber).slice(0, 40),
-                  imageUrl: clean(card.normalImage || card.image).slice(0, 600),
-                },
-              });
+            cards.push({
+              key,
+              owned: false,
+              manual: {
+                name: clean(card.name).slice(0, 80),
+                setCode: clean(card.setCode).slice(0, 30),
+                cardNumber: clean(card.cardNumber).slice(0, 40),
+                imageUrl: clean(card.normalImage || card.image).slice(0, 600),
+              },
             });
-            if (!added.length) return 0;
-            const next = { ...oldDex, cards: [...oldDex.cards, ...added], updatedAt: new Date().toISOString() };
-            transaction.update(
-              dexReference,
-              new firestoreModule.FieldPath("customDexes", linkedDexId),
-              next,
-              "updatedAt",
-              firestoreModule.serverTimestamp(),
-            );
-            return added.length;
-          },
-        );
-        await loadCustomDexes();
-      }
-
+          });
+          const next = {
+            id: binderDexId,
+            title,
+            description: "바인더 스튜디오에서 저장한 카드 도감",
+            cards,
+            createdAt: oldDex?.createdAt || new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          transaction.set(
+            dexReference,
+            { customDexes: { ...rawDexes, [binderDexId]: next }, updatedAt: firestoreModule.serverTimestamp() },
+            { merge: true },
+          );
+          return cards.length;
+        },
+      );
+      state.linkedDexId = binderDexId;
+      await loadCustomDexes();
       const [savedRoot, savedPagesSnapshot] = await Promise.all([
         firestoreModule.getDoc(reference),
         firestoreModule.getDocs(firestoreModule.collection(reference, "pages")),
