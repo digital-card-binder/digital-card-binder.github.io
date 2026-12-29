@@ -5493,6 +5493,60 @@
       batch.set(reference, metadata);
       await batch.commit();
 
+      let linkedDexAddedCount = 0;
+      if (state.linkedDexId) {
+        const binderCards = state.pages.flatMap((page) =>
+          (page.placements || []).map((entry) => entry.card || {}),
+        );
+        const dexReference = firestoreModule.doc(
+          state.firebase.db,
+          "users",
+          state.user.uid,
+          CONFIG.userCollection || "collections",
+          "pokemonCollectionsDex",
+        );
+        const linkedDexId = state.linkedDexId;
+        linkedDexAddedCount = await firestoreModule.runTransaction(
+          state.firebase.db,
+          async (transaction) => {
+            const snapshot = await transaction.get(dexReference);
+            const rawDexes = snapshot.exists() ? snapshot.data()?.customDexes || {} : {};
+            const oldDex = rawDexes[linkedDexId];
+            if (!oldDex || !Array.isArray(oldDex.cards)) {
+              throw new Error("연결된 나만의 도감을 찾지 못했습니다.");
+            }
+            const existing = new Set(oldDex.cards.map((card) => clean(card?.key)).filter(Boolean));
+            const added = [];
+            binderCards.forEach((card) => {
+              const key = clean(card.customDexKey || card.key || card.sourceKey);
+              if (!key || existing.has(key)) return;
+              existing.add(key);
+              added.push({
+                key,
+                owned: false,
+                manual: {
+                  name: clean(card.name).slice(0, 80),
+                  setCode: clean(card.setCode).slice(0, 30),
+                  cardNumber: clean(card.cardNumber).slice(0, 40),
+                  imageUrl: clean(card.normalImage || card.image).slice(0, 600),
+                },
+              });
+            });
+            if (!added.length) return 0;
+            const next = { ...oldDex, cards: [...oldDex.cards, ...added], updatedAt: new Date().toISOString() };
+            transaction.update(
+              dexReference,
+              new firestoreModule.FieldPath("customDexes", linkedDexId),
+              next,
+              "updatedAt",
+              firestoreModule.serverTimestamp(),
+            );
+            return added.length;
+          },
+        );
+        await loadCustomDexes();
+      }
+
       const [savedRoot, savedPagesSnapshot] = await Promise.all([
         firestoreModule.getDoc(reference),
         firestoreModule.getDocs(firestoreModule.collection(reference, "pages")),
@@ -5540,7 +5594,11 @@
 
       setBinderUrl(binderId);
       renderPageControls();
-      updateSaveUi(`${state.pages.length}페이지를 나만의도감에 저장했습니다.`);
+      updateSaveUi(
+        linkedDexAddedCount
+          ? `${state.pages.length}페이지 저장 · 내 도감에 ${linkedDexAddedCount}장 추가했습니다.`
+          : `${state.pages.length}페이지를 나만의도감에 저장했습니다.`,
+      );
       await refreshLibrary();
       renderShareUi();
       if (state.isPublished && !options.skipPublicSync) {
