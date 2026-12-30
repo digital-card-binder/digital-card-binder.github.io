@@ -166,7 +166,7 @@
       const media = document.createElement("figure");
       media.className = "news-item-media";
       const image = document.createElement("img");
-      image.src = item.media.previewSrc || item.media.src;
+      image.src = item.media.src;
       image.alt = item.media.alt || item.title;
       image.loading = "lazy";
       image.decoding = "async";
