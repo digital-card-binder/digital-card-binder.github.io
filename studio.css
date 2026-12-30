@@ -4750,3 +4750,9 @@ body[data-page="binder-studio"] {
     max-width: none;
   }
 }
+
+
+/* 2026-12-30 Binder Studio: keep quick photo fill visible while configuring pages */
+.studio-custom-workspace.wizard-step-2 .studio-quick-editor {
+  display: grid !important;
+}
