@@ -4680,3 +4680,73 @@ body[data-page="binder-studio"] {
 .studio-custom-workspace.wizard-step-3 .studio-quick-actions>:nth-child(n+4){display:none!important}
 .studio-custom-workspace.wizard-step-3 .studio-quick-editor-copy strong{color:#123b52;font-size:1rem}
 .studio-custom-workspace.wizard-step-3 .studio-quick-editor{border:2px solid #b9dce3;background:#f8fdfe}
+
+
+/* 2026-12-30 Binder Studio mobile horizontal overflow guard */
+.studio-main,
+.studio-workspace,
+.studio-layout,
+.studio-controls,
+.studio-control-card,
+.studio-custom-layout,
+.studio-custom-page-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.studio-workspace,
+.studio-layout,
+.studio-custom-layout {
+  overflow-x: clip;
+}
+
+.studio-custom-page-list {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.studio-custom-page-toolbar,
+.studio-custom-page-actions,
+.studio-custom-grid-options,
+.studio-size-options,
+.studio-owned-options {
+  min-width: 0;
+}
+
+.studio-custom-page-toolbar button,
+.studio-custom-page-actions button,
+.studio-custom-page-chip,
+.studio-custom-grid-options label,
+.studio-size-options label,
+.studio-owned-options label {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 690px) {
+  .studio-custom-grid-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .studio-custom-page-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .studio-custom-page-toolbar {
+    width: 100%;
+  }
+
+  .studio-custom-preview-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .studio-custom-preview-stage {
+    max-width: none;
+  }
+}
