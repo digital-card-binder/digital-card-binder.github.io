@@ -1535,6 +1535,27 @@
           startBackgroundTileDrag(node, slot.index, event)
         );
       }
+      node.addEventListener("dragover", (event) => {
+        if (!state.candidateDrag) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        node.classList.add("is-candidate-drop-target");
+      });
+      node.addEventListener("dragleave", () => {
+        node.classList.remove("is-candidate-drop-target");
+      });
+      node.addEventListener("drop", (event) => {
+        if (!state.candidateDrag) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const dragged = state.candidateDrag;
+        state.candidateDrag = null;
+        node.classList.remove("is-candidate-drop-target");
+        replaceSlotWithCard(dragged.card, slot.index);
+        state.photoReview?.delete(slot.index);
+        renderPhotoRecognitionReview();
+        updatePhotoImportUi(String(slot.index + 1) + "번 슬롯에 후보 카드를 넣었습니다.");
+      });
       node.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -3006,10 +3027,31 @@
     return entry;
   }
 
+  function openManualPhotoSearch(slotIndex) {
+    selectQuickSlot(slotIndex);
+    focusQuickCardSearch();
+    updatePhotoImportUi(String(slotIndex + 1) + "번 슬롯을 이름 또는 카드번호로 검색하세요.");
+  }
+
   function recognitionCandidateButton(slotIndex, match) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "studio-photo-candidate";
+    button.draggable = true;
+    button.dataset.candidateSlot = String(slotIndex);
+    button.addEventListener("dragstart", (event) => {
+      state.candidateDrag = { slotIndex, card: match.card };
+      event.dataTransfer?.setData("text/plain", "binder-card-candidate");
+      if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
+      button.classList.add("is-dragging");
+    });
+    button.addEventListener("dragend", () => {
+      state.candidateDrag = null;
+      button.classList.remove("is-dragging");
+      slotLayer?.querySelectorAll(".is-candidate-drop-target").forEach((node) =>
+        node.classList.remove("is-candidate-drop-target")
+      );
+    });
     const image = document.createElement("img");
     image.src = match.card.image;
     image.alt = "";
@@ -3054,12 +3096,20 @@
     head.className = "studio-slot-candidate-head";
     const title = document.createElement("strong");
     title.textContent = `${slotIndex + 1}번 칸 · 맞는 카드를 고르세요`;
+    const manual = document.createElement("button");
+    manual.type = "button";
+    manual.className = "studio-slot-candidate-manual";
+    manual.textContent = "이름/번호로 찾기";
+    manual.addEventListener("click", () => {
+      closeSlotCandidateSheet();
+      openManualPhotoSearch(slotIndex);
+    });
     const keep = document.createElement("button");
     keep.type = "button";
     keep.className = "studio-slot-candidate-close";
     keep.textContent = "사진 그대로 두기";
     keep.addEventListener("click", closeSlotCandidateSheet);
-    head.append(title, keep);
+    head.append(title, manual, keep);
     const list = document.createElement("div");
     list.className = "studio-photo-candidates";
     matches.slice(0, 8).forEach((match) => list.append(recognitionCandidateButton(slotIndex, match)));
@@ -3091,7 +3141,12 @@
       matches.slice(0, shown).forEach((match) => {
         candidates.append(recognitionCandidateButton(slotIndex, match));
       });
-      row.append(heading, candidates);
+      const manual = document.createElement("button");
+      manual.type = "button";
+      manual.className = "studio-photo-manual-search";
+      manual.textContent = "후보에 없어요 · 이름/번호로 찾기";
+      manual.addEventListener("click", () => openManualPhotoSearch(slotIndex));
+      row.append(heading, candidates, manual);
       if (matches.length > shown) {
         const more = document.createElement("details");
         more.className = "studio-photo-more";
