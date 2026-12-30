@@ -4544,7 +4544,7 @@
     });
   }
 
-  async function renderPublicPageSnapshot(page) {
+  async function renderPageCanvas(page, { gif = false } = {}) {
     await hydratePageBackground(page);
     await hydratePageImages(page);
 
@@ -4557,16 +4557,21 @@
     canvas.height = height;
     const context = canvas.getContext("2d", { alpha: false });
     if (!context) throw new Error("공개 바인더 렌더링을 시작하지 못했습니다.");
-    context.fillStyle = "#ffffff";
+    context.fillStyle = gif ? "#eaf0f4" : "#ffffff";
     context.fillRect(0, 0, width, height);
 
     const imageCache = new Map();
     if (page.objectUrl) {
       const background = await imageForCanvas(page.objectUrl, imageCache);
-      context.drawImage(background, 0, 0, width, height);
+      if (gif) {
+        const scale = Math.max(width / background.naturalWidth, height / background.naturalHeight);
+        const cropWidth = width / scale, cropHeight = height / scale;
+        context.drawImage(background, (background.naturalWidth - cropWidth) / 2, (background.naturalHeight - cropHeight) / 2, cropWidth, cropHeight, 0, 0, width, height);
+      } else context.drawImage(background, 0, 0, width, height);
     }
 
-    for (const slot of page.slots || []) {
+    for (const rawSlot of page.slots || []) {
+      const slot = gif ? imageUnderlaySlot(rawSlot, Number(rawSlot.index)) : rawSlot;
       if (slot.type !== "image") continue;
       const source = (page.images || []).find((image) => image.id === slot.imageId);
       if (!source?.objectUrl) continue;
@@ -4591,6 +4596,12 @@
       );
     }
 
+    if (gif) {
+      context.strokeStyle = "rgba(255,255,255,.72)";
+      context.lineWidth = 2;
+      for (let row=0;row<rows;row++) for(let col=0;col<cols;col++)
+        context.strokeRect(col*width/cols,row*height/rows,width/cols,height/rows);
+    }
     const placements = (page.placements || []).slice().sort((a, b) => a.z - b.z);
     for (const entry of placements) {
       const ownership = ownershipForCard(entry.card);
@@ -4640,6 +4651,12 @@
       context.restore();
     }
 
+    return canvas;
+  }
+
+  async function renderPublicPageSnapshot(page) {
+    const canvas = await renderPageCanvas(page);
+    const { width, height } = canvas;
     const blob = await canvasBlob(canvas);
     if (blob.size > CHUNK_BYTES * 24) {
       throw new Error(
@@ -4651,6 +4668,94 @@
       width,
       height,
     };
+  }
+
+  let gifExportActive = false;
+  async function exportBinderGif() {
+    if (gifExportActive || state.saving || state.publishing || state.switchingPage) return;
+    if (!window.StudioBinderGif) { alert("GIF 저장 기능을 불러오지 못했습니다. 새로고침해 주세요."); return; }
+    captureCurrentPage();
+    const pages = state.pages.slice();
+    if (!pages.length) return;
+    gifExportActive = true;
+    const controller = new AbortController();
+    const dialog = document.createElement("dialog");
+    dialog.className = "studio-gif-dialog";
+    dialog.setAttribute("aria-label", "바인더 GIF 저장");
+    const heading = document.createElement("h3");
+    heading.textContent = "바인더 GIF 저장";
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    status.textContent = "GIF 만드는 중…";
+    const actions = document.createElement("div");
+    actions.className = "studio-gif-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "studio-text-button";
+    cancel.textContent = "취소";
+    cancel.onclick = () => dialog.close();
+    actions.append(cancel);
+    dialog.append(heading, status, actions);
+    document.body.append(dialog);
+    let objectUrl = "";
+    let completed = false;
+    dialog.addEventListener("close", () => {
+      controller.abort();
+      if (objectUrl) window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      dialog.remove();
+      if (completed) gifExportActive = false;
+    }, { once:true });
+    const button = panel.querySelector("#studio-custom-gif-button");
+    button.disabled = true;
+    try {
+      dialog.showModal();
+      const blob = await window.StudioBinderGif.exportBinder({
+        ratios: pages.map(page => (Number(page.grid?.cols)||3)*CARD_WIDTH_MM / ((Number(page.grid?.rows)||4)*CARD_HEIGHT_MM)),
+        renderPage: index => renderPageCanvas(pages[index], { gif: true }),
+        onProgress: message => { status.textContent = message; },
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      objectUrl = URL.createObjectURL(blob);
+      const download = document.createElement("a");
+      download.className = "studio-primary-button";
+      download.href = objectUrl;
+      const name = clean(titleInput.value).replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").slice(0,60) || "나의 바인더";
+      download.download = `${name}.gif`;
+      download.textContent = "GIF 다운로드";
+      status.textContent = `완성 · ${pages.length}페이지 · ${(blob.size / 1048576).toFixed(1)}MB`;
+      cancel.textContent = "닫기";
+      actions.prepend(download);
+      const file = new File([blob], download.download, { type: "image/gif" });
+      if (navigator.canShare?.({ files: [file] })) {
+        const share = document.createElement("button");
+        share.type = "button";
+        share.className = "studio-text-button";
+        share.textContent = "공유";
+        share.onclick = async () => {
+          try { await navigator.share({ files: [file] }); }
+          catch (error) { if (error?.name !== "AbortError") status.textContent = "공유하지 못했습니다. GIF 다운로드를 이용해 주세요."; }
+        };
+        actions.insertBefore(share, cancel);
+      }
+      if (window.POKEMON_DEX_ANDROID_APP) {
+        const note = document.createElement("p");
+        note.textContent = "앱에서 파일이 저장되지 않으면 Chrome에서 같은 바인더를 열어 주세요.";
+        dialog.insertBefore(note, actions);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        console.warn("바인더 GIF 저장 실패", error);
+        status.textContent = error?.name === "SecurityError"
+          ? "일부 이미지의 다운로드 권한을 확인할 수 없습니다."
+          : error?.message || "GIF를 만들지 못했습니다. 다시 시도해 주세요.";
+        cancel.textContent = "닫기";
+      }
+    } finally {
+      completed = true;
+      button.disabled = false;
+      if (!dialog.open) gifExportActive = false;
+    }
   }
 
   async function writePublicBlobChunks(reference, blob, chunkSet, publicId, binderId) {
@@ -5915,6 +6020,7 @@
     renderShareUi();
   });
   customPrintButton.addEventListener("click", () => void startCustomPrint());
+  panel.querySelector("#studio-custom-gif-button")?.addEventListener("click", () => void exportBinderGif());
   updateArtUi();
   updatePhotoImportUi();
   updateQuickEditorUi();

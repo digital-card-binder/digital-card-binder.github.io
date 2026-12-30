@@ -4261,3 +4261,13 @@ body[data-page="binder-studio"] {
 .studio-print-summary-card .studio-primary-button:not(:disabled):hover {
   background: linear-gradient(135deg, #7ae8ef, #8bb2ff);
 }
+
+/* Local animated binder export, next to account save. */
+.studio-gif-button{font-weight:750;color:#3d4cab}
+.studio-gif-dialog{width:min(440px,calc(100% - 32px));max-width:none;box-sizing:border-box;border:1px solid #dce5ec;border-radius:18px;padding:22px;background:#fff;color:#263746;box-shadow:0 18px 50px #17283e35}
+.studio-gif-dialog::backdrop{background:#14223988}
+.studio-gif-dialog h3{margin:0 0 12px;font-size:1.16rem}
+.studio-gif-dialog p{margin:0 0 20px;line-height:1.6}
+.studio-gif-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.studio-gif-actions .studio-primary-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
+.studio-gif-actions .studio-text-button{min-height:44px}
