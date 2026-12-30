@@ -4,7 +4,7 @@ import fs from "node:fs";
 
 const read = (path) => fs.readFileSync(path, "utf8");
 
-test("Android v1.0.3 keeps FCM, camera, GIF download, update-check and trusted WebView GPS aligned", () => {
+test("Android v1.0.4 keeps FCM, camera, GIF download, update-check and trusted WebView GPS aligned", () => {
   const appGradle = read("android-app/app/build.gradle");
   const rootGradle = read("android-app/build.gradle");
   const manifest = read("android-app/app/src/main/AndroidManifest.xml");
@@ -16,8 +16,8 @@ test("Android v1.0.3 keeps FCM, camera, GIF download, update-check and trusted W
   const buildWorkflow = read(".github/workflows/build-android-apk.yml");
   const pushWorkflow = read(".github/workflows/send-android-news-notification.yml");
 
-  assert.match(appGradle, /versionCode\s+18/);
-  assert.match(appGradle, /versionName\s+'1\.0\.3'/);
+  assert.match(appGradle, /versionCode\s+19/);
+  assert.match(appGradle, /versionName\s+'1\.0\.4'/);
   assert.match(rootGradle, /com\.google\.gms\.google-services/);
   assert.match(appGradle, /firebase-bom:34\.18\.0/);
   assert.match(appGradle, /firebase-messaging/);
@@ -47,11 +47,11 @@ test("Android v1.0.3 keeps FCM, camera, GIF download, update-check and trusted W
   assert.match(manifest, /androidx[.]core[.]content[.]FileProvider/);
   assert.match(filePaths, /external-cache-path/);
 
-  assert.equal(version.versionCode, 18);
-  assert.equal(version.versionName, "1.0.3");
-  assert.match(version.apkUrl, /DigitalCardBinder_v1\.0\.3\.apk$/);
+  assert.equal(version.versionCode, 19);
+  assert.equal(version.versionName, "1.0.4");
+  assert.match(version.apkUrl, /DigitalCardBinder_v1\.0\.4\.apk$/);
 
-  assert.match(buildWorkflow, /Build Android APK v1\.0\.3/);
+  assert.match(buildWorkflow, /Build Android APK v1\.0\.4/);
   assert.match(buildWorkflow, /google-services\.json/);
   assert.match(pushWorkflow, /news\.json/);
   assert.match(pushWorkflow, /send-android-news-notification\.mjs/);
@@ -84,13 +84,13 @@ test("Native Android WebView location permission requests are scoped and consent
   assert.match(activity,/completeGeolocationRequest\(hasForegroundLocationPermission\(\)\)/);
   assert.doesNotMatch(activity,/setGeolocationEnabled\(false\)/);
   assert.doesNotMatch(activity,/callback[.]invoke\(origin, true, true\)/);
-  assert.match(gradle,/versionCode\s+18/);
-  assert.match(gradle,/versionName\s+'1[.]0[.]3'/);
-  assert.match(workflow,/DigitalCardBinder_v1[.]0[.]3[.]apk/);
-  assert.match(workflow,/Build Android APK v1[.]0[.]3/);
-  assert.equal(version.versionCode,18);
-  assert.equal(version.versionName,"1.0.3");
-  assert.match(version.apkUrl,/DigitalCardBinder_v1[.]0[.]3[.]apk$/);
+  assert.match(gradle,/versionCode\s+19/);
+  assert.match(gradle,/versionName\s+'1[.]0[.]4'/);
+  assert.match(workflow,/DigitalCardBinder_v1[.]0[.]4[.]apk/);
+  assert.match(workflow,/Build Android APK v1[.]0[.]4/);
+  assert.equal(version.versionCode,19);
+  assert.equal(version.versionName,"1.0.4");
+  assert.match(version.apkUrl,/DigitalCardBinder_v1[.]0[.]4[.]apk$/);
 });
 
 test("Android update dialog and homepage install use the latest release metadata, never hardcoded v1.0",()=>{
@@ -103,7 +103,7 @@ test("Android update dialog and homepage install use the latest release metadata
   assert.match(pwa,/const \{ apkUrl, versionName \} = await latestAndroidRelease\(\)/);
   assert.match(pwa,/link[.]download = `DigitalCardBinder_v\$\{versionName\}[.]apk`/);
   assert.doesNotMatch(pwa,/v1[.]0 업데이트|DigitalCardBinder_v1[.]0[.]apk|v1[.]0 파일을 준비 중/);
-  assert.equal(current.versionName,"1.0.3");
+  assert.equal(current.versionName,"1.0.4");
   assert.ok(current.apkUrl.endsWith("/DigitalCardBinder_v"+current.versionName+".apk"));
   const home=read("index.html");
   assert.match(home,/pwa[.]js[?]v=[a-f0-9]{12}/,"pwa.js must use versioned URL for updated screens");

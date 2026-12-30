@@ -4724,18 +4724,20 @@
       download.download = `${name}.gif`;
       download.textContent = "GIF 다운로드";
       let nativeSaved = false;
-      if (window.POKEMON_DEX_ANDROID_APP && window.DigitalCardBinderApp?.saveDownloadedFile) {
+      if (window.POKEMON_DEX_ANDROID_APP && window.DigitalCardBinderApp?.beginDownloadedFile) {
         const raw = new Uint8Array(await blob.arrayBuffer());
-        let binary = "";
+        const begin = window.DigitalCardBinderApp.beginDownloadedFile(download.download, "image/gif");
+        if (begin !== "ready") throw new Error("앱 다운로드 파일을 열지 못했습니다.");
         const chunkSize = 0x8000;
         for (let offset = 0; offset < raw.length; offset += chunkSize) {
-          binary += String.fromCharCode(...raw.subarray(offset, offset + chunkSize));
+          let binary = "";
+          const chunk = raw.subarray(offset, offset + chunkSize);
+          for (let index = 0; index < chunk.length; index += 1) binary += String.fromCharCode(chunk[index]);
+          if (window.DigitalCardBinderApp.appendDownloadedFile(btoa(binary)) !== "ok") {
+            throw new Error("앱 다운로드 파일을 기록하지 못했습니다.");
+          }
         }
-        nativeSaved = window.DigitalCardBinderApp.saveDownloadedFile(
-          download.download,
-          "image/gif",
-          btoa(binary),
-        ) === "saved";
+        nativeSaved = window.DigitalCardBinderApp.finishDownloadedFile() === "saved";
       }
       status.textContent = nativeSaved
         ? `저장 완료 · 다운로드 폴더 · ${pages.length}페이지 · ${(blob.size / 1048576).toFixed(1)}MB`

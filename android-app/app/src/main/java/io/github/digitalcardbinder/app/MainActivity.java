@@ -91,6 +91,9 @@ public class MainActivity extends Activity {
     private String pendingGeolocationOrigin;
     private boolean signInInProgress = false;
     private boolean sheetsAuthorizationInProgress = false;
+    private OutputStream pendingDownloadOutput;
+    private Uri pendingDownloadUri;
+    private File pendingDownloadFile;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -399,9 +402,79 @@ public class MainActivity extends Activity {
 
     public final class NativeAuthBridge {
         @JavascriptInterface
-        public String saveDownloadedFile(String fileName, String mimeType, String base64) {
-            if (!isTrustedWebPage() || base64 == null || base64.length() == 0) return "error";
+        public synchronized String beginDownloadedFile(String fileName, String mimeType) {
             try {
+                if (!isTrustedWebPage()) return "error";
+                closePendingDownload(false);
+                String safeName = sanitizeDownloadName(fileName);
+                String safeMime = mimeType == null || mimeType.trim().isEmpty()
+                        ? "application/octet-stream" : mimeType.trim();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, safeMime);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH,
+                            Environment.DIRECTORY_DOWNLOADS + "/Digital Card Binder");
+                    values.put(MediaStore.Downloads.IS_PENDING, 1);
+                    pendingDownloadUri = getContentResolver().insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (pendingDownloadUri == null) return "error";
+                    pendingDownloadOutput = getContentResolver().openOutputStream(pendingDownloadUri);
+                    if (pendingDownloadOutput == null) {
+                        closePendingDownload(false);
+                        return "error";
+                    }
+                } else {
+                    File directory = Environment.getExternalStoragePublicDirectory(
+                            Environment.DIRECTORY_DOWNLOADS);
+                    if (!directory.exists() && !directory.mkdirs()) return "error";
+                    pendingDownloadFile = new File(directory, safeName);
+                    pendingDownloadOutput = new FileOutputStream(pendingDownloadFile);
+                }
+                return "ready";
+            } catch (Throwable error) {
+                closePendingDownload(false);
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public synchronized String appendDownloadedFile(String base64Chunk) {
+            try {
+                if (pendingDownloadOutput == null || base64Chunk == null) return "error";
+                pendingDownloadOutput.write(Base64.decode(base64Chunk, Base64.DEFAULT));
+                return "ok";
+            } catch (Throwable error) {
+                closePendingDownload(false);
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public synchronized String finishDownloadedFile() {
+            try {
+                if (pendingDownloadOutput == null) return "error";
+                pendingDownloadOutput.flush();
+                pendingDownloadOutput.close();
+                pendingDownloadOutput = null;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pendingDownloadUri != null) {
+                    ContentValues ready = new ContentValues();
+                    ready.put(MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(pendingDownloadUri, ready, null, null);
+                }
+                pendingDownloadUri = null;
+                pendingDownloadFile = null;
+                return "saved";
+            } catch (Throwable error) {
+                closePendingDownload(false);
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public String saveDownloadedFile(String fileName, String mimeType, String base64) {
+            try {
+                if (!isTrustedWebPage() || base64 == null || base64.length() == 0) return "error";
                 String safeName = sanitizeDownloadName(fileName);
                 String safeMime = mimeType == null || mimeType.trim().isEmpty()
                         ? "application/octet-stream" : mimeType.trim();
@@ -447,6 +520,22 @@ public class MainActivity extends Activity {
             if (name.isEmpty()) name = "binder.gif";
             if (!name.toLowerCase().endsWith(".gif")) name += ".gif";
             return name.length() > 120 ? name.substring(0, 116) + ".gif" : name;
+        }
+
+        private void closePendingDownload(boolean keepFile) {
+            try {
+                if (pendingDownloadOutput != null) pendingDownloadOutput.close();
+            } catch (Throwable ignored) {
+                // Cleanup must not mask the original download error.
+            }
+            pendingDownloadOutput = null;
+            if (!keepFile && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pendingDownloadUri != null) {
+                try { getContentResolver().delete(pendingDownloadUri, null, null); }
+                catch (Throwable ignored) { }
+            }
+            if (!keepFile && pendingDownloadFile != null) pendingDownloadFile.delete();
+            pendingDownloadUri = null;
+            pendingDownloadFile = null;
         }
 
         @JavascriptInterface
