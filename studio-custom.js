@@ -6080,7 +6080,9 @@
       const copy = stepCopy[currentStep];
       wizardStatus.innerHTML = `<strong>${copy[0]}</strong><span>${copy[1]}</span>`;
       if (wizardNext) {
-        wizardNext.hidden = currentStep === 1 || currentStep === 4;
+        const hideNext = currentStep === 1 || currentStep === 4;
+        wizardNext.hidden = hideNext;
+        wizardNext.style.display = hideNext ? "none" : "block";
         wizardNext.textContent = currentStep === 2
           ? "다음 단계 · 카드 채우기"
           : "다음 단계 · 저장·내보내기";
