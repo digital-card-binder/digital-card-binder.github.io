@@ -4613,3 +4613,10 @@ body[data-page="binder-studio"] {
     font-size: .66rem;
   }
 }
+
+.studio-history-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:2px}
+.studio-history-actions button{min-height:34px;padding:6px 12px;border:1px solid #d6e1e7;border-radius:9px;background:#f8fafb;color:#315266;font:inherit;font-size:.68rem;font-weight:800;cursor:pointer}
+.studio-history-actions button:disabled{opacity:.4;cursor:default}
+.studio-history-actions button:not(:disabled):hover{border-color:#66b9c4;background:#effbfc}
+.studio-history-actions span{color:#7a8993;font-size:.62rem}
+@media (max-width:690px){.studio-history-actions{justify-content:space-between}.studio-history-actions span{flex:1;min-width:150px}}
