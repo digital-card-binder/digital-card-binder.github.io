@@ -78,20 +78,20 @@
         <div>
           <span class="studio-kicker">BINDER STUDIO</span>
           <h1 id="page-title">바인더 스튜디오</h1>
-          <p>내 도감의 카드를 불러와 원하는 범위와 실제 크기로 바로 인쇄하세요.</p>
+          <p>나만의 바인더를 만들고 저장하거나, 도감 카드를 실제 크기로 인쇄하세요.</p>
         </div>
       </section>
 
       <section class="studio-tabs" aria-label="바인더 스튜디오 기능">
-        <a class="is-active" href="#studio-print" aria-current="page" data-studio-tab="print">
+        <a class="is-active" href="#studio-custom" aria-current="page" data-studio-tab="custom">
           <span>01</span>
-          <strong>인쇄하기</strong>
-          <small>도감 선택 · 보유 필터 · 실제 크기</small>
-        </a>
-        <a href="#studio-custom" data-studio-tab="custom">
-          <span>02</span>
           <strong>커스텀 바인더</strong>
-          <small>확장아트 이미지 · 그리드 미리보기</small>
+          <small>페이지 만들기 · 저장 · GIF</small>
+        </a>
+        <a href="#studio-print" data-studio-tab="print">
+          <span>02</span>
+          <strong>도감 카드 인쇄</strong>
+          <small>보유 카드 · 실제 크기 · PDF</small>
         </a>
       </section>
 
@@ -157,7 +157,7 @@
             <section class="studio-control-card">
               <div class="studio-step-heading">
                 <span>3</span>
-                <div><strong>인쇄 크기</strong><small>실제 크기 모드는 카드 크기를 유지한 채 A4 여러 장으로 자동 분할합니다.</small></div>
+                <div><strong>출력 방식</strong><small>실제 크기 모드는 카드 크기를 유지한 채 A4 여러 장으로 자동 분할합니다.</small></div>
               </div>
               <div class="studio-size-options">
                 <label>
@@ -181,7 +181,7 @@
                 <strong id="studio-selection-count">도감을 불러오는 중…</strong>
                 <small id="studio-page-note">선택한 카드 수와 예상 A4 페이지를 계산합니다.</small>
               </div>
-              <button id="studio-print-button" class="studio-primary-button" type="button" disabled>인쇄 · PDF 저장</button>
+              <button id="studio-print-button" class="studio-primary-button" type="button" disabled>인쇄 / PDF 저장</button>
               <p class="studio-scale-warning"><strong>중요</strong> 실제 카드/슬리브 크기 인쇄 시 인쇄 대화상자에서 배율을 <b>100% · 실제 크기</b>로 설정하세요.</p>
             </section>
           </form>
