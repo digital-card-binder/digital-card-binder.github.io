@@ -9,8 +9,12 @@ const catalogSource = await readFile(new URL("../core/catalog/catalog-service.js
 const identitySource = await readFile(new URL("../core/catalog/card-identity.js", import.meta.url), "utf8");
 // 작가도감은 자동 동기화로 늘어나므로 기대값을 데이터 파일에서 읽는다.
 const artistData = JSON.parse(await readFile(new URL("../data/artists.json", import.meta.url), "utf8"));
-const artistCardCount = artistData.cardCount;
-const artistGroupCount = artistData.artistCount;
+const artistGroups = Array.isArray(artistData.artists) ? artistData.artists : [];
+const artistCardCount = artistGroups.reduce(
+  (total, artist) => total + (Array.isArray(artist?.cards) ? artist.cards.length : 0),
+  0,
+);
+const artistGroupCount = artistGroups.length;
 const source = await readFile(new URL("../collector-collection-registry.js", import.meta.url), "utf8");
 
 function localPath(input) {
