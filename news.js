@@ -16,7 +16,12 @@
       return null;
     }
     const media = item?.media && typeof item.media === "object" && item.media.type === "gif" && typeof item.media.src === "string"
-      ? { type: "gif", src: item.media.src, alt: String(item.media.alt || title) }
+      ? {
+          type: "gif",
+          src: item.media.src,
+          fallbackSrc: typeof item.media.fallbackSrc === "string" ? item.media.fallbackSrc : "",
+          alt: String(item.media.alt || title)
+        }
       : null;
     return { id, date, category, title, summary, details, media, index };
   }
@@ -164,6 +169,11 @@
       image.alt = item.media.alt || item.title;
       image.loading = "lazy";
       image.decoding = "async";
+      if (item.media.fallbackSrc) {
+        image.addEventListener("error", () => {
+          if (image.src !== item.media.fallbackSrc) image.src = item.media.fallbackSrc;
+        }, { once: true });
+      }
       media.append(image);
       body.append(media);
     }
