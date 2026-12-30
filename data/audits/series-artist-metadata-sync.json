@@ -2,36 +2,36 @@
   "schemaVersion": 1,
   "source": "data/artists.json",
   "policy": "Fill only missing series rarity/illustrator metadata when artist-dex evidence resolves to exactly one artist+rarity signature by image, or by normalized set+printed-number fallback. Existing metadata is never overwritten and ambiguous matches are skipped.",
-  "artistGroupCount": 307,
-  "artistCardCount": 19153,
+  "artistGroupCount": 318,
+  "artistCardCount": 20092,
   "files": [
     {
       "sourceFile": "data/series.json",
       "groupCount": 188,
       "cardCount": 15772,
-      "matchedByImage": 14117,
-      "matchedBySetNumber": 790,
-      "uniqueMatches": 14853,
-      "conflictsSkipped": 54,
-      "illustratorFilled": 0,
-      "rarityFilled": 0,
-      "unchangedMatches": 14853,
+      "matchedByImage": 14207,
+      "matchedBySetNumber": 759,
+      "uniqueMatches": 14871,
+      "conflictsSkipped": 95,
+      "illustratorFilled": 1,
+      "rarityFilled": 1,
+      "unchangedMatches": 14870,
       "eras": {
         "S": {
           "groupCount": 60,
           "cardCount": 4769,
-          "uniqueMatches": 4537,
-          "illustratorFilled": 0,
-          "rarityFilled": 0,
-          "conflictsSkipped": 18
+          "uniqueMatches": 4533,
+          "illustratorFilled": 1,
+          "rarityFilled": 1,
+          "conflictsSkipped": 26
         },
         "SM": {
           "groupCount": 49,
           "cardCount": 3950,
-          "uniqueMatches": 3674,
+          "uniqueMatches": 3648,
           "illustratorFilled": 0,
           "rarityFilled": 0,
-          "conflictsSkipped": 9
+          "conflictsSkipped": 42
         },
         "UNKNOWN": {
           "groupCount": 33,
@@ -44,7 +44,7 @@
         "M": {
           "groupCount": 18,
           "cardCount": 1368,
-          "uniqueMatches": 1248,
+          "uniqueMatches": 1293,
           "illustratorFilled": 0,
           "rarityFilled": 0,
           "conflictsSkipped": 9
@@ -52,7 +52,7 @@
         "SV": {
           "groupCount": 28,
           "cardCount": 1408,
-          "uniqueMatches": 1182,
+          "uniqueMatches": 1185,
           "illustratorFilled": 0,
           "rarityFilled": 0,
           "conflictsSkipped": 1
@@ -124,9 +124,9 @@
   ],
   "totals": {
     "cardCount": 20444,
-    "uniqueMatches": 19028,
-    "conflictsSkipped": 54,
-    "illustratorFilled": 0,
-    "rarityFilled": 0
+    "uniqueMatches": 19046,
+    "conflictsSkipped": 95,
+    "illustratorFilled": 1,
+    "rarityFilled": 1
   }
 }
