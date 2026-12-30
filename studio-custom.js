@@ -1450,6 +1450,25 @@
         }
         selectQuickSlot(slot.index);
       });
+      if (slot.type !== "empty") {
+        const removeButton = document.createElement("span");
+        removeButton.className = "studio-slot-remove";
+        removeButton.setAttribute("role", "button");
+        removeButton.tabIndex = 0;
+        removeButton.setAttribute("aria-label", `${slot.index + 1}번 칸 비우기`);
+        removeButton.textContent = "×";
+        const clear = (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          state.selectedSlots = new Set([slot.index]);
+          clearQuickSlot();
+        };
+        removeButton.addEventListener("click", clear);
+        removeButton.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") clear(event);
+        });
+        node.append(removeButton);
+      }
       const reviewMatches = slot.type === "card" ? null : state.photoReview?.get(slot.index);
       if (reviewMatches?.length) {
         const badge = document.createElement("span");
