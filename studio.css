@@ -4639,3 +4639,28 @@ body[data-page="binder-studio"] {
 .studio-custom-workspace.wizard-step-2 .studio-preview-panel,
 .studio-custom-workspace.wizard-step-3 .studio-preview-panel,
 .studio-custom-workspace.wizard-step-4 .studio-preview-panel{align-self:start}
+
+/* 2026-12-30 Binder Studio visual hierarchy */
+.studio-start-choice{gap:14px;margin:8px 0 16px}
+.studio-start-option{min-height:96px;padding:18px 20px;border-width:2px;box-shadow:0 8px 22px rgba(27,57,77,.07);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.studio-start-option>span:first-child{flex-basis:46px;width:46px;height:46px;border-radius:14px;font-size:1.25rem}
+.studio-start-option strong{font-size:.94rem}
+.studio-start-option small{font-size:.64rem}
+.studio-start-option.is-primary{border-color:#49aebd;background:linear-gradient(135deg,#effcfd,#e5f7fa)}
+.studio-start-option:not(.is-primary){border-color:#cbdce4}
+.studio-start-option:hover{transform:translateY(-2px);border-color:#3dabbc;box-shadow:0 12px 26px rgba(27,83,103,.13)}
+.studio-flow-guide-item{opacity:.42;transition:opacity .16s ease,background .16s ease,transform .16s ease}
+.studio-flow-guide-item.is-current{opacity:1;background:#123b52;box-shadow:0 7px 18px rgba(18,59,82,.16);transform:translateY(-1px)}
+.studio-flow-guide-item.is-current strong{color:#fff}
+.studio-flow-guide-item.is-current small{color:#c5e9ee}
+.studio-flow-guide-item.is-current>span{background:#55c0ca;color:#123b52}
+.studio-wizard-status{position:relative;display:grid;gap:3px;padding:13px 16px 12px;border:1px solid #b9dce3;border-left:5px solid #55b9c4;border-radius:13px;background:#f1fbfc;box-shadow:0 6px 16px rgba(39,92,107,.06)}
+.studio-wizard-status strong{color:#123b52;font-size:.82rem}
+.studio-wizard-status span{color:#526e7d;font-size:.65rem}
+.studio-wizard-status small{margin-top:4px;color:#167281;font-size:.65rem;font-weight:850}
+.studio-custom-workspace.wizard-step-3 .studio-custom-preview-panel{border:2px solid #55b9c4;box-shadow:0 12px 30px rgba(38,120,135,.14)}
+.studio-custom-workspace.wizard-step-3 .studio-custom-preview-heading h2{color:#123b52}
+@media(max-width:690px){
+  .studio-start-option{min-height:82px;padding:14px}
+  .studio-flow-guide-item.is-current{transform:none}
+}
