@@ -305,7 +305,7 @@
         <section class="studio-quick-editor" aria-label="간편 바인더 편집">
           <div class="studio-quick-editor-copy">
             <strong>간편 편집</strong>
-            <span id="studio-quick-slot-status">페이지를 만든 뒤 카드를 채워보세요.</span>
+            <span id="studio-quick-slot-status" aria-live="polite">미리보기에서 원하는 칸을 먼저 눌러 선택하세요.</span>
           </div>
           <div class="studio-quick-actions">
             <button id="studio-quick-card" type="button" disabled><span aria-hidden="true">▣</span><strong>카드 찾기</strong></button>
@@ -334,11 +334,17 @@
                 <div><strong>바인더 페이지 <span class="studio-step-badge is-required">필수</span></strong><small>페이지를 추가하고 순서를 바꾸며 실제 바인더처럼 구성하세요.</small></div><button class="studio-help-button" type="button" data-studio-help="1" aria-label="바인더 페이지 도움말">?</button>
               </div>
               <div class="studio-custom-page-toolbar">
-                <button id="studio-custom-page-prev" type="button" aria-label="이전 페이지">‹</button>
-                <strong id="studio-custom-page-position">1 / 1</strong>
-                <button id="studio-custom-page-next" type="button" aria-label="다음 페이지">›</button>
-                <button id="studio-custom-page-add" type="button">＋ 페이지</button>
+                <div class="studio-page-position-copy">
+                  <small>현재 페이지</small>
+                  <strong id="studio-custom-page-position">1 / 1</strong>
+                </div>
+                <div class="studio-page-navigation">
+                  <button id="studio-custom-page-prev" type="button" aria-label="이전 페이지"><span aria-hidden="true">‹</span><small>이전</small></button>
+                  <button id="studio-custom-page-next" type="button" aria-label="다음 페이지"><span aria-hidden="true">›</span><small>다음</small></button>
+                  <button id="studio-custom-page-add" type="button"><span aria-hidden="true">＋</span><small>페이지 추가</small></button>
+                </div>
               </div>
+              <p class="studio-page-hint">페이지를 추가한 뒤 아래 번호를 눌러 이동하세요. 카드 배치는 페이지마다 따로 저장됩니다.</p>
               <div id="studio-custom-page-list" class="studio-custom-page-list" aria-label="바인더 페이지 목록"></div>
               <div class="studio-custom-page-actions">
                 <button id="studio-custom-page-duplicate" type="button">복제</button>
@@ -374,7 +380,8 @@
                 <span>우리 도감 카드 검색</span>
                 <input id="studio-custom-card-search" class="studio-custom-search-input" type="search" autocomplete="off" placeholder="예: 이브이, sv2a, 142/165" />
               </label>
-              <div id="studio-custom-card-search-status" class="studio-custom-search-status">검색어를 입력하면 전체 시리즈 도감에서 찾습니다.</div>
+              <div id="studio-custom-card-search-status" class="studio-custom-search-status" aria-live="polite">검색어를 입력하면 전체 시리즈 도감에서 찾습니다.</div>
+              <p class="studio-search-hint">카드를 넣을 칸을 먼저 선택하면 검색 결과를 눌러 바로 배치할 수 있습니다.</p>
               <div id="studio-custom-card-results" class="studio-custom-card-results" hidden></div>
             </section>
 
@@ -499,7 +506,8 @@
                 </select>
               </label>
               <p id="studio-custom-linked-dex-status" class="studio-custom-link-status">로그인 후 나만의 도감과 연결할 수 있습니다.</p>
-              <p id="studio-custom-save-status" class="studio-custom-save-status">로그인 상태를 확인하고 있습니다.</p>
+              <p id="studio-custom-save-status" class="studio-custom-save-status" aria-live="polite">로그인 상태를 확인하고 있습니다.</p>
+              <p class="studio-save-hint">완성한 뒤 여기서 도감 저장·GIF 저장·PDF 출력을 선택하세요.</p>
               <div class="studio-custom-save-actions">
                 <button id="studio-custom-save-button" class="studio-primary-button" type="button" disabled>나만의도감에 저장</button>
                 <button id="studio-custom-gif-button" class="studio-text-button studio-gif-button" type="button">GIF 저장</button>
