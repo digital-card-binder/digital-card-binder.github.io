@@ -4801,3 +4801,9 @@ body[data-page="binder-studio"] {
   outline-offset: -3px;
   background: rgba(85,203,208,.18);
 }
+
+
+/* Allow empty binder slots to receive selection and candidate drops */
+.studio-custom-slot-layer > .studio-custom-slot {
+  pointer-events: auto;
+}
