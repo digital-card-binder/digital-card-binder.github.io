@@ -6281,7 +6281,7 @@
 
   resetEditor(false);
   initializeStudioWizard();
-  activateTab(window.location.hash === "#studio-custom" ? "custom" : "print", false);
+  activateTab(window.location.hash === "#studio-print" ? "print" : "custom", false);
   updateSaveUi();
   updateCustomPrintUi();
   renderShareUi();
