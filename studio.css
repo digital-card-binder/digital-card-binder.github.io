@@ -4484,3 +4484,104 @@ body[data-page="binder-studio"] {
     font-size: .54rem;
   }
 }
+
+
+/* 2026-12-30 Binder Studio third-step wizard */
+.studio-wizard-steps .studio-flow-guide-item {
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.studio-wizard-steps .studio-flow-guide-item:hover {
+  background: #f0f8fa;
+}
+.studio-wizard-steps .studio-flow-guide-item.is-current {
+  box-shadow: inset 0 0 0 1px rgba(85,175,190,.22);
+}
+.studio-wizard-status {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 9px;
+  padding: 11px 13px;
+  border: 1px solid #d9e8ed;
+  border-radius: 13px;
+  background: #fff;
+}
+.studio-wizard-status strong {
+  color: #165a6d;
+  font-size: .72rem;
+}
+.studio-wizard-status span {
+  color: #738591;
+  font-size: .59rem;
+  line-height: 1.45;
+}
+.studio-wizard-next {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin: 0 0 13px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #55cbd0, #719bfa);
+  color: #062a42;
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 7px 16px rgba(71,157,193,.16);
+}
+.studio-wizard-next:hover {
+  filter: brightness(1.03);
+}
+.studio-custom-workspace.wizard-step-1 .studio-custom-layout,
+.studio-custom-workspace.wizard-step-1 .studio-quick-editor,
+.studio-custom-workspace.wizard-step-1 .studio-custom-safe-note {
+  display: none;
+}
+.studio-custom-workspace.wizard-step-2 .studio-quick-editor,
+.studio-custom-workspace.wizard-step-2 .studio-custom-card-search-card,
+.studio-custom-workspace.wizard-step-2 .studio-custom-editor-tools,
+.studio-custom-workspace.wizard-step-2 .studio-custom-summary-card,
+.studio-custom-workspace.wizard-step-2 .studio-adv-group-box,
+.studio-custom-workspace.wizard-step-2 .studio-custom-save-card,
+.studio-custom-workspace.wizard-step-2 .studio-custom-print-card,
+.studio-custom-workspace.wizard-step-2 .studio-card-fill-heading,
+.studio-custom-workspace.wizard-step-2 .studio-save-heading {
+  display: none !important;
+}
+.studio-custom-workspace.wizard-step-3 .studio-custom-page-card,
+.studio-custom-workspace.wizard-step-3 .studio-custom-grid-card,
+.studio-custom-workspace.wizard-step-3 .studio-custom-save-card,
+.studio-custom-workspace.wizard-step-3 .studio-custom-print-card,
+.studio-custom-workspace.wizard-step-3 .studio-save-heading {
+  display: none !important;
+}
+.studio-custom-workspace.wizard-step-4 .studio-quick-editor,
+.studio-custom-workspace.wizard-step-4 .studio-custom-page-card,
+.studio-custom-workspace.wizard-step-4 .studio-custom-grid-card,
+.studio-custom-workspace.wizard-step-4 .studio-custom-card-search-card,
+.studio-custom-workspace.wizard-step-4 .studio-custom-editor-tools,
+.studio-custom-workspace.wizard-step-4 .studio-custom-summary-card,
+.studio-custom-workspace.wizard-step-4 .studio-adv-group-box,
+.studio-custom-workspace.wizard-step-4 .studio-card-fill-heading {
+  display: none !important;
+}
+.studio-custom-workspace.wizard-step-4 .studio-save-heading {
+  display: block;
+  margin-top: 0;
+}
+.studio-custom-workspace.wizard-step-4 .studio-custom-save-card,
+.studio-custom-workspace.wizard-step-4 .studio-custom-print-card {
+  display: block;
+}
+@media (max-width: 690px) {
+  .studio-wizard-status {
+    padding: 10px 11px;
+  }
+  .studio-wizard-next {
+    min-height: 40px;
+    font-size: .66rem;
+  }
+}
