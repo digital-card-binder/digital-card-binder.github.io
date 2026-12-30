@@ -94,6 +94,9 @@
   const quickBackgroundButton = panel.querySelector("#studio-quick-background");
   const quickAdvancedButton = panel.querySelector("#studio-quick-advanced");
   const quickSourceButton = panel.querySelector("#studio-quick-source");
+  const undoButton = panel.querySelector("#studio-undo-button");
+  const redoButton = panel.querySelector("#studio-redo-button");
+  const historyStatus = panel.querySelector("#studio-history-status");
   const backgroundMoveToggle = panel.querySelector("#studio-background-move-toggle");
   const backgroundMoveStatus = panel.querySelector("#studio-background-move-status");
   const cardAddDialog = document.querySelector("#studio-card-add-dialog");
@@ -187,6 +190,9 @@
     pendingResolvedCard: null,
     variantData: null,
     variantDataPromise: null,
+    undoStack: [],
+    redoStack: [],
+    historyApplying: false,
   };
   let activePlacementDrag = null;
   let activeBackgroundDrag = null;
@@ -686,6 +692,7 @@
   }
 
   function inferPlacementSlots() {
+    recordHistory();
     const { cols, rows } = selectedGrid();
     const count = cols * rows;
     state.slots = normalizeSlots(state.slots, count);
@@ -744,6 +751,89 @@
       page.background = null;
     }
     return page;
+  }
+
+  function cloneHistoryPage(page) {
+    return {
+      ...page,
+      placements: (page.placements || []).map(clonePlacement),
+      slots: (page.slots || []).map((slot) => ({
+        ...slot,
+        crop: slot.crop ? { ...slot.crop } : slot.crop,
+      })),
+      images: (page.images || []).map((image) => ({ ...image })),
+    };
+  }
+
+  function historySnapshot() {
+    captureCurrentPage();
+    return {
+      currentPageId: state.currentPageId,
+      pages: state.pages.map(cloneHistoryPage),
+    };
+  }
+
+  function updateHistoryUi(message = "") {
+    if (undoButton) undoButton.disabled = state.undoStack.length === 0 || state.historyApplying;
+    if (redoButton) redoButton.disabled = state.redoStack.length === 0 || state.historyApplying;
+    if (historyStatus && message) historyStatus.textContent = message;
+  }
+
+  function recordHistory() {
+    if (state.historyApplying) return;
+    state.undoStack.push(historySnapshot());
+    if (state.undoStack.length > 30) state.undoStack.shift();
+    state.redoStack = [];
+    updateHistoryUi();
+  }
+
+  function restoreHistoryUrls() {
+    state.pages.forEach((page) => {
+      if (page.sourceBlob) page.objectUrl = URL.createObjectURL(page.sourceBlob);
+      (page.images || []).forEach((image) => {
+        if (image.blob) image.objectUrl = URL.createObjectURL(image.blob);
+      });
+    });
+  }
+
+  async function restoreHistorySnapshot(snapshot) {
+    state.pages = snapshot.pages.map(cloneHistoryPage);
+    state.currentPageId = snapshot.currentPageId;
+    state.selectedId = "";
+    state.selectedSlots = new Set();
+    state.slotSelectMode = false;
+    restoreHistoryUrls();
+    const page = activePage() || state.pages[0];
+    if (page) await applyPage(page);
+    updateSaveUi("편집 내용을 복원했습니다. 저장하려면 저장 버튼을 눌러 주세요.");
+    updateCustomPrintUi();
+  }
+
+  async function moveHistory(direction) {
+    const source = direction === "undo" ? state.undoStack : state.redoStack;
+    const target = direction === "undo" ? state.redoStack : state.undoStack;
+    if (!source.length || state.historyApplying) return;
+    const current = historySnapshot();
+    const snapshot = source.pop();
+    target.push(current);
+    state.historyApplying = true;
+    updateHistoryUi();
+    try {
+      await restoreHistorySnapshot(snapshot);
+      updateHistoryUi(direction === "undo" ? "한 단계 되돌렸습니다." : "되돌린 작업을 다시 실행했습니다.");
+    } catch (error) {
+      console.error("바인더 편집 이력 복원 실패", error);
+      updateHistoryUi("편집 이력을 복원하지 못했습니다.");
+    } finally {
+      state.historyApplying = false;
+      updateHistoryUi();
+    }
+  }
+
+  function clearHistory() {
+    state.undoStack = [];
+    state.redoStack = [];
+    updateHistoryUi("새 작업을 시작했습니다.");
   }
 
   function releasePageObjectUrls() {
@@ -1221,6 +1311,7 @@
   }
 
   function clearSelectedSlots() {
+    recordHistory();
     const selected = selectedSlotIndexes();
     if (!selected.length) return;
     selected.forEach((index) => {
@@ -1677,6 +1768,7 @@
       window.alert(`바인더는 최대 ${MAX_BINDER_PAGES}페이지까지 만들 수 있습니다.`);
       return;
     }
+    recordHistory();
     const sourcePage = captureCurrentPage();
     if (!sourcePage) return;
     await hydratePageBackground(sourcePage);
@@ -2272,6 +2364,7 @@
   }
 
   function clearQuickSlot() {
+    recordHistory();
     const slotIndex = quickSelectedSlotIndex();
     if (slotIndex < 0) return;
     removeCardAtSlot(slotIndex);
@@ -2364,6 +2457,7 @@
       return state.variantData;
     })().catch((error) => {
       state.variantDataPromise = null;
+    clearHistory();
       throw error;
     });
     return state.variantDataPromise;
@@ -2863,6 +2957,7 @@
 
   function replaceSlotWithCard(card, slotIndex, { render = true, select = true } = {}) {
     if (!card || slotIndex < 0 || slotIndex >= state.slots.length) return null;
+    if (render) recordHistory();
     const underlay = imageUnderlaySlot(state.slots[slotIndex], slotIndex);
     removeCardAtSlot(slotIndex);
     const geometry = slotGeometry(slotIndex);
@@ -3254,6 +3349,7 @@
   }
 
   function applyArtToSelectedSlots() {
+    recordHistory();
     const selected = selectedSlotIndexes();
     if (!state.artBlob || !selected.length) return;
     const { cols } = selectedGrid();
@@ -5997,6 +6093,8 @@
   slotSelectionClearButton?.addEventListener("click", () => clearSlotSelection());
   artApplyButton?.addEventListener("click", () => applyArtToSelectedSlots());
   slotClearButton?.addEventListener("click", () => clearSelectedSlots());
+  undoButton?.addEventListener("click", () => void moveHistory("undo"));
+  redoButton?.addEventListener("click", () => void moveHistory("redo"));
 
   ["dragenter", "dragover"].forEach((type) => {
     dropzone.addEventListener(type, (event) => {
