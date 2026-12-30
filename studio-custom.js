@@ -3920,7 +3920,6 @@
         clearQuickSlot();
       }
     };
-    removeButton.addEventListener("pointerdown", clearPlacement);
     removeButton.addEventListener("click", clearPlacement);
     node.append(removeButton);
 
