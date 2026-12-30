@@ -4756,3 +4756,48 @@ body[data-page="binder-studio"] {
 .studio-custom-workspace.wizard-step-2 .studio-quick-editor {
   display: grid !important;
 }
+
+
+/* 2026-12-30 Binder Studio: reliable card search and candidate actions */
+.studio-custom-workspace.wizard-step-2.is-search-open .studio-controls > .studio-custom-card-search-card {
+  display: block !important;
+}
+
+.studio-photo-candidate {
+  touch-action: manipulation;
+  user-select: none;
+  cursor: grab;
+}
+
+.studio-photo-candidate.is-dragging {
+  opacity: .58;
+  cursor: grabbing;
+}
+
+.studio-photo-manual-search,
+.studio-slot-candidate-manual {
+  min-height: 38px;
+  border: 1px solid #9cced6;
+  border-radius: 10px;
+  background: #effbfc;
+  color: #176276;
+  cursor: pointer;
+  font: inherit;
+  font-size: .62rem;
+  font-weight: 850;
+  padding: 7px 11px;
+}
+
+.studio-photo-manual-search {
+  margin-top: 8px;
+}
+
+.studio-slot-candidate-manual {
+  margin-left: auto;
+}
+
+.studio-custom-slot.is-candidate-drop-target {
+  outline: 3px solid #55cbd0;
+  outline-offset: -3px;
+  background: rgba(85,203,208,.18);
+}
