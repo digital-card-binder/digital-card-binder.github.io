@@ -1906,7 +1906,34 @@ body[data-page="binder-studio"] .site-header .brand-copy strong {
   border: 1px solid rgba(77,177,197,.22);
   border-radius: 5px;
 }
-
+.studio-slot-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 6;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #d94e6a;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  opacity: .96;
+  box-shadow: 0 2px 7px rgba(18,35,55,.28);
+  transition: transform .15s ease, background .15s ease;
+}
+.studio-slot-remove:hover,
+.studio-slot-remove:focus-visible {
+  background: #b92f50;
+  outline: 2px solid rgba(255,255,255,.8);
+  outline-offset: 1px;
+  transform: scale(1.08);
+}
 .studio-custom-card-layer {
   z-index: 3;
 }
