@@ -4674,3 +4674,9 @@ body[data-page="binder-studio"] {
   .studio-card-remove{top:2px;right:2px;width:30px;height:30px;font-size:21px}
   .studio-history-actions{position:sticky;top:8px;z-index:15;justify-content:center;background:#f1fbfc;box-shadow:0 5px 14px rgba(24,65,82,.1)}
 }
+
+/* 카드 채우기 단계의 기본 도구만 크게 표시 */
+.studio-custom-workspace.wizard-step-3 .studio-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.studio-custom-workspace.wizard-step-3 .studio-quick-actions>:nth-child(n+4){display:none!important}
+.studio-custom-workspace.wizard-step-3 .studio-quick-editor-copy strong{color:#123b52;font-size:1rem}
+.studio-custom-workspace.wizard-step-3 .studio-quick-editor{border:2px solid #b9dce3;background:#f8fdfe}
