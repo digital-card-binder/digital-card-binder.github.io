@@ -230,20 +230,25 @@
           </button>
         </section>
 
-        <nav class="studio-flow-guide" aria-label="바인더 만들기 순서">
-          <div class="studio-flow-guide-item is-current">
+        <nav id="studio-wizard-steps" class="studio-flow-guide studio-wizard-steps" aria-label="바인더 만들기 단계">
+          <button type="button" class="studio-flow-guide-item is-current" data-wizard-step="1">
             <span>1</span><strong>시작</strong><small>빈 바인더·사진</small>
-          </div>
-          <div class="studio-flow-guide-item">
+          </button>
+          <button type="button" class="studio-flow-guide-item" data-wizard-step="2">
             <span>2</span><strong>페이지</strong><small>그리드·페이지 수</small>
-          </div>
-          <div class="studio-flow-guide-item">
+          </button>
+          <button type="button" class="studio-flow-guide-item" data-wizard-step="3">
             <span>3</span><strong>카드</strong><small>카드 채우기</small>
-          </div>
-          <div class="studio-flow-guide-item">
+          </button>
+          <button type="button" class="studio-flow-guide-item" data-wizard-step="4">
             <span>4</span><strong>저장</strong><small>도감·GIF·PDF</small>
-          </div>
+          </button>
         </nav>
+        <div id="studio-wizard-status" class="studio-wizard-status" role="status">
+          <strong>1단계 · 시작하기</strong>
+          <span>빈 바인더로 시작하거나 실제 바인더 사진을 선택하세요.</span>
+        </div>
+        <button id="studio-wizard-next" class="studio-wizard-next" type="button" hidden>다음 단계</button>
 
         <details class="studio-library-box" id="studio-library-box">
           <summary><strong>저장한 바인더</strong><small id="studio-library-count">불러오는 중</small></summary>
@@ -354,7 +359,7 @@
               </div>
             </section>
 
-            <section class="studio-control-card">
+            <section class="studio-control-card studio-custom-grid-card">
               <div class="studio-step-heading">
                 <span>2</span>
                 <div><strong>바인더 그리드 <span class="studio-step-badge is-required">필수</span></strong><small>현재 페이지의 카드 포켓 배열을 선택하세요.</small></div><button class="studio-help-button" type="button" data-studio-help="2" aria-label="바인더 그리드 도움말">?</button>
@@ -370,7 +375,7 @@
               </div>
             </section>
 
-            <h3 class="studio-adv-group">카드 채우기·수정</h3>
+            <h3 class="studio-adv-group studio-card-fill-heading">카드 채우기·수정</h3>
             <section class="studio-control-card studio-custom-card-search-card">
               <div class="studio-step-heading">
                 <span>5</span>
@@ -490,6 +495,7 @@
             </details>
 
             <h3 class="studio-adv-group">저장·출력</h3>
+            <h3 class="studio-adv-group studio-save-heading">저장·내보내기</h3>
             <section class="studio-control-card studio-custom-save-card">
               <div class="studio-step-heading">
                 <span>8</span>
