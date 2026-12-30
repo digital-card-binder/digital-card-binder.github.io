@@ -51,13 +51,12 @@ test("Pokemon search uses Korean progress copy without a platform-specific short
 test("obsolete Android v0.8 website migration references are retired", () => {
   const workflow = read(".github/workflows/build-android-apk.yml");
   const readme = read("android-app/README.md");
-
-  assert.doesNotMatch(workflow, /v0\.8|DigitalCardBinder_v0\.8/);
-  assert.doesNotMatch(readme, /v0\.8|DigitalCardBinder_v0\.8/);
   const appVersion = JSON.parse(read("app-version.json"));
   const artifact = `DigitalCardBinder_v${appVersion.versionName}.apk`;
-  const escapedArtifact = artifact.replace(/[.*+?^\${}()|[\]\\]/g, "\\\\  assert.match(workflow, /git add -- DigitalCardBinder_v1\.0\.2\.apk/);");
-  assert.match(workflow, new RegExp(`git add -- ${escapedArtifact}`));
+
+  assert.doesNotMatch(workflow, /v0\\.8|DigitalCardBinder_v0\\.8/);
+  assert.doesNotMatch(readme, /v0\\.8|DigitalCardBinder_v0\\.8/);
+  assert.match(workflow, new RegExp(`git add -- ${artifact.replace(/[.*+?^${}()|[\\]\\]/g, "\\\\$&")}`));
 });
 
 
