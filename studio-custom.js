@@ -3039,6 +3039,68 @@
     button.className = "studio-photo-candidate";
     button.draggable = true;
     button.dataset.candidateSlot = String(slotIndex);
+    button.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse") return;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      let active = false;
+      let timer = null;
+      let ghost = null;
+      const cleanup = () => {
+        if (timer) window.clearTimeout(timer);
+        window.removeEventListener("pointermove", move, true);
+        window.removeEventListener("pointerup", finish, true);
+        window.removeEventListener("pointercancel", finish, true);
+        ghost?.remove();
+        ghost = null;
+        if (state.candidateDrag?.source === button) state.candidateDrag = null;
+        button.classList.remove("is-dragging");
+      };
+      const begin = () => {
+        active = true;
+        state.candidateDrag = { slotIndex, card: match.card, source: button };
+        ghost = button.cloneNode(true);
+        ghost.classList.add("is-dragging", "studio-candidate-drag-ghost");
+        ghost.style.position = "fixed";
+        ghost.style.zIndex = "9999";
+        ghost.style.pointerEvents = "none";
+        ghost.style.width = `${button.getBoundingClientRect().width}px`;
+        document.body.append(ghost);
+        button.classList.add("is-dragging");
+      };
+      const move = (moveEvent) => {
+        if (!active && Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 10) {
+          cleanup();
+          return;
+        }
+        if (!active || !ghost) return;
+        moveEvent.preventDefault();
+        ghost.style.left = `${moveEvent.clientX + 10}px`;
+        ghost.style.top = `${moveEvent.clientY + 10}px`;
+        const target = slotIndexAtPoint(moveEvent.clientX, moveEvent.clientY);
+        showDragSlotHighlight(target);
+      };
+      const finish = (finishEvent) => {
+        if (active) {
+          finishEvent.preventDefault();
+          const target = slotIndexAtPoint(finishEvent.clientX, finishEvent.clientY);
+          if (target >= 0 && state.candidateDrag) {
+            replaceSlotWithCard(state.candidateDrag.card, target);
+            state.photoReview?.delete(target);
+            renderPhotoRecognitionReview();
+            updatePhotoImportUi(String(target + 1) + "번 슬롯에 후보 카드를 넣었습니다.");
+            state.candidateSuppressClick = true;
+          }
+        }
+        clearDragSlotHighlight();
+        cleanup();
+      };
+      window.addEventListener("pointermove", move, { capture: true, passive: false });
+      window.addEventListener("pointerup", finish, { capture: true, passive: false });
+      window.addEventListener("pointercancel", finish, { capture: true, passive: false });
+      timer = window.setTimeout(begin, 220);
+    });
+    button.dataset.candidateSlot = String(slotIndex);
     button.addEventListener("dragstart", (event) => {
       state.candidateDrag = { slotIndex, card: match.card };
       event.dataTransfer?.setData("text/plain", "binder-card-candidate");
@@ -3068,6 +3130,10 @@
     copy.append(name, meta);
     button.append(image, copy);
     button.addEventListener("click", () => {
+      if (state.candidateSuppressClick) {
+        state.candidateSuppressClick = false;
+        return;
+      }
       replaceSlotWithCard(match.card, slotIndex);
       state.photoReview.delete(slotIndex);
       renderPhotoRecognitionReview();
