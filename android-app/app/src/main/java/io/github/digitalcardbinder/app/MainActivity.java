@@ -3,6 +3,7 @@ package io.github.digitalcardbinder.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.IntentSender;
 import android.content.pm.PackageInfo;
@@ -12,6 +13,8 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.provider.MediaStore;
 import android.os.Build;
+import android.os.Environment;
+import android.util.Base64;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.os.Handler;
@@ -60,7 +63,9 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.Collections;
 import java.util.List;
 
@@ -393,6 +398,57 @@ public class MainActivity extends Activity {
     }
 
     public final class NativeAuthBridge {
+        @JavascriptInterface
+        public String saveDownloadedFile(String fileName, String mimeType, String base64) {
+            if (!isTrustedWebPage() || base64 == null || base64.length() == 0) return "error";
+            try {
+                String safeName = sanitizeDownloadName(fileName);
+                String safeMime = mimeType == null || mimeType.trim().isEmpty()
+                        ? "application/octet-stream" : mimeType.trim();
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                if (bytes.length == 0) return "error";
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, safeMime);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH,
+                            Environment.DIRECTORY_DOWNLOADS + "/Digital Card Binder");
+                    values.put(MediaStore.Downloads.IS_PENDING, 1);
+                    Uri uri = getContentResolver().insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) return "error";
+                    try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                        if (output == null) throw new IOException("다운로드 파일을 열 수 없습니다.");
+                        output.write(bytes);
+                    } catch (Throwable error) {
+                        getContentResolver().delete(uri, null, null);
+                        throw error;
+                    }
+                    ContentValues ready = new ContentValues();
+                    ready.put(MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(uri, ready, null, null);
+                    return "saved";
+                }
+                File directory = Environment.getExternalStoragePublicDirectory(
+                        Environment.DIRECTORY_DOWNLOADS);
+                if (!directory.exists() && !directory.mkdirs()) return "error";
+                try (FileOutputStream output = new FileOutputStream(new File(directory, safeName))) {
+                    output.write(bytes);
+                }
+                return "saved";
+            } catch (Throwable error) {
+                return "error";
+            }
+        }
+
+        private String sanitizeDownloadName(String value) {
+            String name = value == null ? "binder.gif" : value.trim();
+            name = name.replaceAll("[\\\\/:*?\"<>|\\u0000-\\u001F]", "_");
+            if (name.isEmpty()) name = "binder.gif";
+            if (!name.toLowerCase().endsWith(".gif")) name += ".gif";
+            return name.length() > 120 ? name.substring(0, 116) + ".gif" : name;
+        }
+
         @JavascriptInterface
         public void startGoogleSignIn() {
             runOnUiThread(() -> beginGoogleSignIn(true));

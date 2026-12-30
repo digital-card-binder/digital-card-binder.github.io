@@ -4723,7 +4723,23 @@
       const name = clean(titleInput.value).replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").slice(0,60) || "나의 바인더";
       download.download = `${name}.gif`;
       download.textContent = "GIF 다운로드";
-      status.textContent = `완성 · ${pages.length}페이지 · ${(blob.size / 1048576).toFixed(1)}MB`;
+      let nativeSaved = false;
+      if (window.POKEMON_DEX_ANDROID_APP && window.DigitalCardBinderApp?.saveDownloadedFile) {
+        const raw = new Uint8Array(await blob.arrayBuffer());
+        let binary = "";
+        const chunkSize = 0x8000;
+        for (let offset = 0; offset < raw.length; offset += chunkSize) {
+          binary += String.fromCharCode(...raw.subarray(offset, offset + chunkSize));
+        }
+        nativeSaved = window.DigitalCardBinderApp.saveDownloadedFile(
+          download.download,
+          "image/gif",
+          btoa(binary),
+        ) === "saved";
+      }
+      status.textContent = nativeSaved
+        ? `저장 완료 · 다운로드 폴더 · ${pages.length}페이지 · ${(blob.size / 1048576).toFixed(1)}MB`
+        : `완성 · ${pages.length}페이지 · ${(blob.size / 1048576).toFixed(1)}MB`;
       cancel.textContent = "닫기";
       actions.prepend(download);
       const file = new File([blob], download.download, { type: "image/gif" });

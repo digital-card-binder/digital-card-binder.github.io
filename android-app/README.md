@@ -2,6 +2,10 @@
 
 This Android WebView shell opens the live Digital Card Binder site so site updates are reflected without rebuilding the APK. Native bridges handle Google sign-in and owner-only Google Sheets authorization without loading Google OAuth inside the embedded WebView.
 
+## v1.0.3
+
+- Binder Studio animated GIF exports are saved directly to the device's `Downloads/Digital Card Binder` folder from the app.
+
 ## v1.0.2
 
 - Card Radar's '내 위치' button now requests Android foreground location permission through the native WebView; approximate or precise location works, only for the trusted HTTPS site.
