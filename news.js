@@ -20,6 +20,7 @@
           type: "gif",
           src: item.media.src,
           fallbackSrc: typeof item.media.fallbackSrc === "string" ? item.media.fallbackSrc : "",
+          previewSrc: typeof item.media.previewSrc === "string" ? item.media.previewSrc : "",
           alt: String(item.media.alt || title)
         }
       : null;
@@ -165,7 +166,7 @@
       const media = document.createElement("figure");
       media.className = "news-item-media";
       const image = document.createElement("img");
-      image.src = item.media.src;
+      image.src = item.media.previewSrc || item.media.src;
       image.alt = item.media.alt || item.title;
       image.loading = "lazy";
       image.decoding = "async";
