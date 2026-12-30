@@ -4359,3 +4359,128 @@ body[data-page="binder-studio"] {
     display: none;
   }
 }
+
+
+/* 2026-12-30 Binder Studio second-step editing clarity */
+.studio-custom-page-toolbar {
+  align-items: stretch;
+  gap: 10px;
+}
+.studio-page-position-copy {
+  display: grid;
+  align-content: center;
+  min-width: 74px;
+  padding: 7px 10px;
+  border: 1px solid #dce6ec;
+  border-radius: 11px;
+  background: #f8fbfc;
+}
+.studio-page-position-copy small {
+  color: #83919d;
+  font-size: .54rem;
+  font-weight: 800;
+}
+.studio-page-position-copy strong {
+  margin-top: 2px;
+  color: #1d3f55;
+  font-size: .78rem;
+}
+.studio-page-navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1;
+  gap: 6px;
+}
+.studio-page-navigation button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  border: 1px solid #dce6ec;
+  border-radius: 10px;
+  background: #fff;
+  color: #36586b;
+  cursor: pointer;
+  font: inherit;
+}
+.studio-page-navigation button:hover:not(:disabled) {
+  border-color: #78bdc7;
+  background: #f1fafb;
+}
+.studio-page-navigation button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+.studio-page-navigation button span {
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.studio-page-navigation button small {
+  font-size: .58rem;
+  font-weight: 850;
+}
+.studio-page-navigation button:last-child {
+  border-color: #9bcfd5;
+  background: #eaf9fb;
+  color: #165a6d;
+}
+.studio-page-hint {
+  margin: 8px 0 0;
+  color: #7b8c98;
+  font-size: .58rem;
+  line-height: 1.45;
+}
+.studio-quick-slot-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f0f5f7;
+  color: #5e7280;
+  font-size: .58rem;
+  font-weight: 750;
+}
+.studio-search-hint,
+.studio-save-hint {
+  margin: 7px 0 0;
+  color: #80909c;
+  font-size: .57rem;
+  line-height: 1.45;
+}
+.studio-custom-search-card .studio-custom-search-input:focus {
+  border-color: #55afbe;
+  box-shadow: 0 0 0 3px rgba(85,175,190,.13);
+}
+.studio-custom-save-card .studio-save-hint {
+  color: rgba(233,245,255,.68);
+}
+@media (max-width: 690px) {
+  .studio-custom-page-toolbar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .studio-page-position-copy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .studio-page-position-copy strong {
+    margin-top: 0;
+  }
+  .studio-page-navigation {
+    gap: 5px;
+  }
+  .studio-page-navigation button {
+    min-height: 40px;
+  }
+  .studio-page-navigation button span {
+    font-size: .9rem;
+  }
+  .studio-page-navigation button small {
+    font-size: .54rem;
+  }
+}
