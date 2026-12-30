@@ -4664,3 +4664,13 @@ body[data-page="binder-studio"] {
   .studio-start-option{min-height:82px;padding:14px}
   .studio-flow-guide-item.is-current{transform:none}
 }
+
+/* 카드 위 삭제 버튼과 항상 보이는 편집 이력 */
+.studio-history-actions{margin:10px 0 14px;padding:10px 12px;border:1px solid #b9dce3;border-radius:12px;background:#f1fbfc}
+.studio-card-remove{position:absolute;top:4px;right:4px;z-index:20;display:grid;width:28px;height:28px;place-items:center;padding:0;border:2px solid #fff;border-radius:50%;background:#d94161;color:#fff;font:inherit;font-size:20px;font-weight:900;line-height:1;cursor:pointer;opacity:.96;box-shadow:0 2px 8px rgba(14,35,55,.3);pointer-events:auto;touch-action:manipulation}
+.studio-card-remove:hover,.studio-card-remove:focus-visible{background:#b92548;outline:2px solid #fff;outline-offset:1px;transform:scale(1.08)}
+.studio-custom-card-placement{isolation:isolate}
+@media(max-width:690px){
+  .studio-card-remove{top:2px;right:2px;width:30px;height:30px;font-size:21px}
+  .studio-history-actions{position:sticky;top:8px;z-index:15;justify-content:center;background:#f1fbfc;box-shadow:0 5px 14px rgba(24,65,82,.1)}
+}
