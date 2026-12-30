@@ -4620,3 +4620,22 @@ body[data-page="binder-studio"] {
 .studio-history-actions button:not(:disabled):hover{border-color:#66b9c4;background:#effbfc}
 .studio-history-actions span{color:#7a8993;font-size:.62rem}
 @media (max-width:690px){.studio-history-actions{justify-content:space-between}.studio-history-actions span{flex:1;min-width:150px}}
+
+/* 초보자 흐름: 현재 단계의 핵심 영역만 보여 줍니다. */
+.studio-custom-workspace.wizard-step-2 .studio-controls> *{display:none!important}
+.studio-custom-workspace.wizard-step-2 .studio-controls>.studio-page-config-heading,
+.studio-custom-workspace.wizard-step-2 .studio-controls>.studio-custom-page-card,
+.studio-custom-workspace.wizard-step-2 .studio-controls>.studio-custom-grid-card{display:block!important}
+
+.studio-custom-workspace.wizard-step-3 .studio-controls> *{display:none!important}
+.studio-custom-workspace.wizard-step-3 .studio-controls>.studio-card-fill-heading,
+.studio-custom-workspace.wizard-step-3 .studio-controls>.studio-custom-card-search-card{display:block!important}
+
+.studio-custom-workspace.wizard-step-4 .studio-controls> *{display:none!important}
+.studio-custom-workspace.wizard-step-4 .studio-controls>.studio-save-heading,
+.studio-custom-workspace.wizard-step-4 .studio-controls>.studio-custom-save-card,
+.studio-custom-workspace.wizard-step-4 .studio-controls>.studio-custom-print-card{display:block!important}
+
+.studio-custom-workspace.wizard-step-2 .studio-preview-panel,
+.studio-custom-workspace.wizard-step-3 .studio-preview-panel,
+.studio-custom-workspace.wizard-step-4 .studio-preview-panel{align-self:start}
