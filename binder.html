@@ -27,11 +27,11 @@
     <link rel="stylesheet" href="./styles.css?v=17533484868c" />
     <link rel="stylesheet" href="./legal.css?v=03094f5ceaea" />
     <link rel="stylesheet" href="./collector.css?v=9d47e3881e9f" />
-    <link rel="stylesheet" href="./binder-public.css?v=7aedee0f110a" />
+    <link rel="stylesheet" href="./binder-public.css?v=0020d8e9b58e" />
     <script src="./firebase-config.js?v=9ceba1e98b9d" defer></script>
     <script src="./image-protection.js?v=0c2c642e2a17" defer></script>
     <script src="./legal.js?v=59ad97f87b77" defer></script>
-    <script src="./binder-public.js?v=76f07e0bf1c8" defer></script>
+    <script src="./binder-public.js?v=cac72ad68f70" defer></script>
     <script src="./site-analytics.js?v=b0a606795717" defer></script>
   </head>
   <body data-page="public-binder">
@@ -106,10 +106,17 @@
               <div class="binder-public-spine" aria-hidden="true">
                 <span></span><span></span><span></span><span></span>
               </div>
-              <div class="binder-public-page-frame">
-                <img id="binder-public-image" alt="" />
-                <div class="binder-public-pocket-grid" aria-hidden="true"></div>
-                <div class="binder-public-sheet-shine" aria-hidden="true"></div>
+              <div class="binder-public-spread" aria-label="바인더 양쪽 페이지">
+                <div id="binder-public-left-frame" class="binder-public-page-frame">
+                  <img id="binder-public-left-image" alt="" />
+                  <div class="binder-public-pocket-grid" aria-hidden="true"></div>
+                  <div class="binder-public-sheet-shine" aria-hidden="true"></div>
+                </div>
+                <div id="binder-public-right-frame" class="binder-public-page-frame">
+                  <img id="binder-public-right-image" alt="" />
+                  <div class="binder-public-pocket-grid" aria-hidden="true"></div>
+                  <div class="binder-public-sheet-shine" aria-hidden="true"></div>
+                </div>
               </div>
             </div>
           </div>
