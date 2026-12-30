@@ -10,7 +10,7 @@
   const state = {
     binder: null,
     pages: [],
-    pageIndex: 0,
+    spreadIndex: 0,
     profile: null,
   };
 
@@ -66,31 +66,53 @@
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = String(index + 1);
-      button.classList.toggle("is-active", index === state.pageIndex);
-      button.setAttribute("aria-label", `${index + 1}페이지 보기`);
+      button.classList.toggle("is-active", Math.floor(index / 2) === state.spreadIndex);
+      button.setAttribute("aria-label", String(index + 1) + "페이지 보기");
       button.addEventListener("click", () => {
-        state.pageIndex = index;
+        state.spreadIndex = Math.floor(index / 2);
         renderCurrentPage();
       });
       return button;
     }));
   }
 
-  function renderCurrentPage() {
-    const page = state.pages[state.pageIndex];
-    if (!page) return;
-    const image = $("binder-public-image");
-    const shell = $("binder-public-shell");
-    image.src = page.objectUrl;
-    image.alt = `${state.binder.title} ${state.pageIndex + 1}페이지`;
-    if (shell) {
-      shell.style.setProperty("--binder-cols", String(Math.max(1, Number(page.grid?.cols) || 3)));
-      shell.style.setProperty("--binder-rows", String(Math.max(1, Number(page.grid?.rows) || 4)));
+  function renderFrame(page, frame, image) {
+    if (!frame || !image) return;
+    frame.classList.toggle("is-blank", !page);
+    if (!page) {
+      image.removeAttribute("src");
+      image.alt = "";
+      return;
     }
-    $("binder-public-page-title").textContent = page.title || `${state.pageIndex + 1}페이지`;
-    $("binder-public-page-position").textContent = `${state.pageIndex + 1} / ${state.pages.length}`;
-    $("binder-public-prev").disabled = state.pageIndex <= 0;
-    $("binder-public-next").disabled = state.pageIndex >= state.pages.length - 1;
+    image.src = page.objectUrl;
+    image.alt = (state.binder.title || "커스텀 바인더") + " " + (page.title || "") + " 페이지";
+    frame.style.setProperty("--binder-cols", String(Math.max(1, Number(page.grid?.cols) || 3)));
+    frame.style.setProperty("--binder-rows", String(Math.max(1, Number(page.grid?.rows) || 4)));
+  }
+
+  function renderCurrentPage() {
+    const leftIndex = state.spreadIndex * 2;
+    const rightIndex = leftIndex + 1;
+    const leftPage = state.pages[leftIndex] || null;
+    const rightPage = state.pages[rightIndex] || null;
+    const reader = $("binder-public-reader");
+    renderFrame(leftPage, $("binder-public-left-frame"), $("binder-public-left-image"));
+    renderFrame(rightPage, $("binder-public-right-frame"), $("binder-public-right-image"));
+    if (reader) {
+      reader.classList.remove("is-turning-forward", "is-turning-back");
+      void reader.offsetWidth;
+      reader.classList.add(state.spreadIndex > 0 ? "is-turning-forward" : "is-turning-back");
+      window.setTimeout(() => reader.classList.remove("is-turning-forward", "is-turning-back"), 420);
+    }
+    const lastIndex = Math.min(rightIndex, state.pages.length - 1);
+    const label = leftIndex === lastIndex
+      ? String(leftIndex + 1) + "페이지"
+      : String(leftIndex + 1) + "–" + String(lastIndex + 1) + "페이지";
+    $("binder-public-page-title").textContent = label;
+    $("binder-public-page-position").textContent =
+      String(leftIndex + 1) + "–" + String(lastIndex + 1) + " / " + String(state.pages.length);
+    $("binder-public-prev").disabled = state.spreadIndex <= 0;
+    $("binder-public-next").disabled = rightIndex >= state.pages.length - 1;
     renderPageList();
   }
 
@@ -199,13 +221,13 @@
   }
 
   $("binder-public-prev")?.addEventListener("click", () => {
-    if (state.pageIndex <= 0) return;
-    state.pageIndex -= 1;
+    if (state.spreadIndex <= 0) return;
+    state.spreadIndex -= 1;
     renderCurrentPage();
   });
   $("binder-public-next")?.addEventListener("click", () => {
-    if (state.pageIndex >= state.pages.length - 1) return;
-    state.pageIndex += 1;
+    if ((state.spreadIndex + 1) * 2 >= state.pages.length) return;
+    state.spreadIndex += 1;
     renderCurrentPage();
   });
   $("binder-public-copy-link")?.addEventListener("click", () => void copyLink());
