@@ -26,7 +26,7 @@
     <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png" sizes="180x180" />
     <link rel="stylesheet" href="./styles.css?v=17533484868c" />
     <link rel="stylesheet" href="./legal.css?v=03094f5ceaea" />
-    <link rel="stylesheet" href="./studio.css?v=3189e7bf3cfc" />
+    <link rel="stylesheet" href="./studio.css?v=a2940b2db723" />
     <script src="./card-image-cdn.js?v=6432e95c9e39" defer></script>
     <script src="./firebase-config.js?v=9ceba1e98b9d" defer></script>
     <script src="./site-metrics.js?v=421688b495a7" defer></script>
@@ -39,7 +39,7 @@
     <script src="./card-visual-matcher.js?v=45d59061579c" defer></script>
     <script src="./binder-photo-scanner.js?v=e1eb68a1ca3e" defer></script>
     <script src="./studio-binder-gif.js?v=0ef873a65395" defer></script>
-    <script src="./studio-custom.js?v=5fc5eb9629df" defer></script>
+    <script src="./studio-custom.js?v=a1bb7cda5571" defer></script>
     <script src="./studio-help.js?v=183951dcda47" defer></script>
     <script src="./studio-start.js?v=35ab43fa6bdb" defer></script>
     <link rel="stylesheet" href="./ui-consistency.css?v=2f899200d4dc" />
@@ -266,6 +266,12 @@
           <small id="studio-wizard-task">지금 할 일 · 사진으로 시작하거나 빈 바인더로 시작하세요.</small>
         </div>
         <button id="studio-wizard-next" class="studio-wizard-next" type="button" hidden>다음 단계</button>
+          <div class="studio-history-actions" aria-label="편집 이력">
+            <button id="studio-undo-button" type="button" disabled>↶ 되돌리기</button>
+            <button id="studio-redo-button" type="button" disabled>↷ 다시 실행</button>
+            <span id="studio-history-status" aria-live="polite">최근 편집을 되돌릴 수 있습니다.</span>
+          </div>
+
 
         <details class="studio-binder-guide">
           <summary>
@@ -328,11 +334,6 @@
             <button id="studio-quick-variant" type="button" disabled><span aria-hidden="true">⇄</span><strong>버전 고르기</strong></button>
             <button id="studio-quick-background" type="button" disabled aria-pressed="false"><span aria-hidden="true">▦</span><strong>배경 이동</strong></button>
             <button id="studio-quick-advanced" type="button" aria-expanded="false"><span aria-hidden="true">•••</span><strong>더보기</strong></button>
-          </div>
-          <div class="studio-history-actions" aria-label="편집 이력">
-            <button id="studio-undo-button" type="button" disabled>↶ 되돌리기</button>
-            <button id="studio-redo-button" type="button" disabled>↷ 다시 실행</button>
-            <span id="studio-history-status" aria-live="polite">최근 편집을 되돌릴 수 있습니다.</span>
           </div>
           <button id="studio-quick-source" class="studio-quick-source" type="button" hidden>원본 도감에서 보기</button>
         </section>
