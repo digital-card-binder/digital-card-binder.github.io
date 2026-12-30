@@ -6168,15 +6168,16 @@
   function initializeStudioWizard() {
     const wizardButtons = [...panel.querySelectorAll("[data-wizard-step]")];
     const wizardStatus = panel.querySelector("#studio-wizard-status");
+    const wizardTask = panel.querySelector("#studio-wizard-task");
     const wizardNext = panel.querySelector("#studio-wizard-next");
     const startChoice = panel.querySelector("#studio-start-choice");
     if (!wizardButtons.length || !wizardStatus) return;
 
     const stepCopy = {
-      1: ["1단계 · 시작하기", "빈 바인더로 시작하거나 실제 바인더 사진을 선택하세요."],
-      2: ["2단계 · 페이지 구성", "페이지 수와 카드 포켓 그리드를 정한 뒤 다음 단계로 이동하세요."],
-      3: ["3단계 · 카드 채우기", "미리보기의 칸을 누르고 카드 찾기·사진 넣기·빈칸을 사용하세요."],
-      4: ["4단계 · 저장·내보내기", "완성한 바인더를 나만의 도감, GIF 또는 PDF로 저장하세요."],
+      1: ["1단계 · 시작하기", "빈 바인더로 시작하거나 실제 바인더 사진을 선택하세요.", "사진으로 시작하거나 빈 바인더로 시작하세요."],
+      2: ["2단계 · 페이지 구성", "페이지 수와 카드 포켓 그리드를 정한 뒤 다음 단계로 이동하세요.", "페이지를 추가하고 카드 칸 배열을 선택하세요."],
+      3: ["3단계 · 카드 채우기", "미리보기의 칸을 누르고 카드 찾기·사진 넣기·빈칸을 사용하세요.", "미리보기의 칸을 누른 뒤 카드를 넣으세요."],
+      4: ["4단계 · 저장·내보내기", "완성한 바인더를 나만의 도감, GIF 또는 PDF로 저장하세요.", "작업 이름을 입력하고 원하는 저장 방식을 선택하세요."],
     };
     let currentStep = startChoice?.hidden ? 2 : 1;
 
@@ -6196,6 +6197,7 @@
       });
       const copy = stepCopy[currentStep];
       wizardStatus.innerHTML = `<strong>${copy[0]}</strong><span>${copy[1]}</span>`;
+      if (wizardTask) wizardTask.textContent = `지금 할 일 · ${copy[2]}`;
       if (wizardNext) {
         const hideNext = currentStep === 1 || currentStep === 4;
         wizardNext.hidden = hideNext;
