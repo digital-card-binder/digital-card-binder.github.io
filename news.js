@@ -15,7 +15,10 @@
     if (!/^[a-z0-9-]+$/.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !title) {
       return null;
     }
-    return { id, date, category, title, summary, details, index };
+    const media = item?.media && typeof item.media === "object" && item.media.type === "gif" && typeof item.media.src === "string"
+      ? { type: "gif", src: item.media.src, alt: String(item.media.alt || title) }
+      : null;
+    return { id, date, category, title, summary, details, media, index };
   }
 
   function formatDate(date) {
@@ -153,6 +156,17 @@
       list.append(row);
     }
     body.append(list);
+    if (item.media?.type === "gif" && item.media.src) {
+      const media = document.createElement("figure");
+      media.className = "news-item-media";
+      const image = document.createElement("img");
+      image.src = item.media.src;
+      image.alt = item.media.alt || item.title;
+      image.loading = "lazy";
+      image.decoding = "async";
+      media.append(image);
+      body.append(media);
+    }
     details.append(heading, body);
     return details;
   }

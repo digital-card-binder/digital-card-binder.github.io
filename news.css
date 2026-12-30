@@ -450,3 +450,24 @@ body[data-page="dashboard"] .dashboard-news-row-title {
     font-size: .9rem;
   }
 }
+
+.news-item-media {
+  margin: 16px 0 0;
+  max-width: 760px;
+}
+.news-item-media img {
+  display: block;
+  width: min(100%, 760px);
+  height: auto;
+  border: 1px solid #e3e8ef;
+  border-radius: 14px;
+  background: #fff;
+}
+@media (max-width: 690px) {
+  .news-item-media {
+    margin-top: 13px;
+  }
+  .news-item-media img {
+    border-radius: 10px;
+  }
+}
