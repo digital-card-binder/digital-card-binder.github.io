@@ -219,6 +219,22 @@
           </div>
         </div>
 
+        <details class="studio-library-box" id="studio-library-box">
+          <summary><strong>저장한 바인더</strong><small id="studio-library-count">불러오는 중</small></summary>
+          <section class="studio-custom-library-panel" aria-labelledby="studio-custom-library-title">
+              <div class="studio-custom-library-heading">
+                <div>
+                  <span class="studio-kicker">MY WORKS</span>
+                  <h3 id="studio-custom-library-title">저장한 커스텀 바인더</h3>
+                </div>
+                <a href="./custom.html#custom-binders">나만의도감에서 보기</a>
+              </div>
+              <div id="studio-custom-library" class="studio-custom-library"></div>
+              <p id="studio-custom-library-empty" class="studio-custom-library-empty">저장한 작업이 없습니다.</p>
+            </section>
+        </details>
+
+
         <section id="studio-start-choice" class="studio-start-choice" aria-label="바인더 시작 방법">
           <label class="studio-start-option is-primary" for="studio-quick-page-scan">
             <span aria-hidden="true">⌗</span>
@@ -249,21 +265,6 @@
           <span>빈 바인더로 시작하거나 실제 바인더 사진을 선택하세요.</span>
         </div>
         <button id="studio-wizard-next" class="studio-wizard-next" type="button" hidden>다음 단계</button>
-
-        <details class="studio-library-box" id="studio-library-box">
-          <summary><strong>저장한 바인더</strong><small id="studio-library-count">불러오는 중</small></summary>
-          <section class="studio-custom-library-panel" aria-labelledby="studio-custom-library-title">
-              <div class="studio-custom-library-heading">
-                <div>
-                  <span class="studio-kicker">MY WORKS</span>
-                  <h3 id="studio-custom-library-title">저장한 커스텀 바인더</h3>
-                </div>
-                <a href="./custom.html#custom-binders">나만의도감에서 보기</a>
-              </div>
-              <div id="studio-custom-library" class="studio-custom-library"></div>
-              <p id="studio-custom-library-empty" class="studio-custom-library-empty">저장한 작업이 없습니다.</p>
-            </section>
-        </details>
 
         <details class="studio-binder-guide">
           <summary>
@@ -326,6 +327,11 @@
             <button id="studio-quick-variant" type="button" disabled><span aria-hidden="true">⇄</span><strong>버전 고르기</strong></button>
             <button id="studio-quick-background" type="button" disabled aria-pressed="false"><span aria-hidden="true">▦</span><strong>배경 이동</strong></button>
             <button id="studio-quick-advanced" type="button" aria-expanded="false"><span aria-hidden="true">•••</span><strong>더보기</strong></button>
+          </div>
+          <div class="studio-history-actions" aria-label="편집 이력">
+            <button id="studio-undo-button" type="button" disabled>↶ 되돌리기</button>
+            <button id="studio-redo-button" type="button" disabled>↷ 다시 실행</button>
+            <span id="studio-history-status" aria-live="polite">최근 편집을 되돌릴 수 있습니다.</span>
           </div>
           <button id="studio-quick-source" class="studio-quick-source" type="button" hidden>원본 도감에서 보기</button>
         </section>
