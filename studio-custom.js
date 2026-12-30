@@ -870,7 +870,7 @@
     const index = quickSelectedSlotIndex();
     const slot = index >= 0 ? state.slots[index] : null;
     const placement = selectedPlacement();
-    if (quickCardButton) quickCardButton.disabled = index < 0;
+    if (quickCardButton) quickCardButton.disabled = !state.pages.length;
     if (quickEmptyButton) quickEmptyButton.disabled = index < 0 || slot?.type === "empty";
     if (quickVariantButton) {
       quickVariantButton.disabled = !placement || !Number.isInteger(placement.slotIndex);
@@ -2266,10 +2266,7 @@
   }
 
   function openQuickMediaSourceDialog(mode) {
-    if (mode === "slot" && quickSelectedSlotIndex() < 0) {
-      window.alert("먼저 사진을 넣을 바인더 칸을 눌러 선택해 주세요.");
-      return;
-    }
+    if (mode === "slot") ensureQuickTargetSlot();
 
     const dialog = ensureQuickMediaSourceDialog();
     dialog.dataset.quickMediaMode = mode;
@@ -2296,12 +2293,7 @@
 
   async function loadQuickSlotPhoto(file) {
     if (!file) return;
-    const slotIndex = quickSelectedSlotIndex();
-    if (slotIndex < 0) {
-      window.alert("먼저 사진을 넣을 바인더 칸을 눌러 선택해 주세요.");
-      if (quickSlotPhotoInput) quickSlotPhotoInput.value = "";
-      return;
-    }
+    const slotIndex = ensureQuickTargetSlot();
     const allowed = new Set(["image/png", "image/jpeg", "image/webp"]);
     if (!allowed.has(file.type)) {
       window.alert("PNG, JPG, WEBP 이미지만 사용할 수 있습니다.");
@@ -2389,12 +2381,17 @@
     updateQuickEditorUi(`${slotIndex + 1}번 칸을 비웠습니다.`);
   }
 
+  function ensureQuickTargetSlot() {
+    const current = quickSelectedSlotIndex();
+    if (current >= 0) return current;
+    const empty = state.slots.find((slot) => slot?.type === "empty");
+    const target = Number.isInteger(empty?.index) ? empty.index : 0;
+    selectQuickSlot(target);
+    return target;
+  }
+
   function focusQuickCardSearch() {
-    const slotIndex = quickSelectedSlotIndex();
-    if (slotIndex < 0) {
-      window.alert("먼저 카드를 넣을 바인더 칸을 눌러 선택해 주세요.");
-      return;
-    }
+    const slotIndex = ensureQuickTargetSlot();
     panel.classList.add("is-search-open");
     searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
     searchInput.focus({ preventScroll: true });
@@ -3975,6 +3972,11 @@
       const startClientX = event.clientX;
       const startClientY = event.clientY;
       const pointerId = event.pointerId;
+      try {
+        node.setPointerCapture(pointerId);
+      } catch {
+        // 일부 모바일 브라우저에서는 포인터 캡처를 지원하지 않습니다.
+      }
       const offsetX = event.clientX - cardRect.left;
       const offsetY = event.clientY - cardRect.top;
       let lastClientX = event.clientX;
@@ -4042,6 +4044,11 @@
       activePlacementDrag = drag;
 
       const detach = () => {
+        try {
+          if (node.hasPointerCapture?.(pointerId)) node.releasePointerCapture(pointerId);
+        } catch {
+          // 포인터 캡처 해제 실패는 드래그 결과에 영향을 주지 않습니다.
+        }
         window.removeEventListener("pointermove", move, true);
         window.removeEventListener("pointerup", finish, true);
         window.removeEventListener("pointercancel", cancel, true);
