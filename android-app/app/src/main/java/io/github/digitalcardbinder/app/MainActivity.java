@@ -94,6 +94,8 @@ public class MainActivity extends Activity {
     private OutputStream pendingDownloadOutput;
     private Uri pendingDownloadUri;
     private File pendingDownloadFile;
+    private String pendingDownloadName;
+    private String pendingDownloadMime;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -404,33 +406,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public synchronized String beginDownloadedFile(String fileName, String mimeType) {
             try {
-                if (!isTrustedWebPage()) return "error";
                 closePendingDownload(false);
-                String safeName = sanitizeDownloadName(fileName);
-                String safeMime = mimeType == null || mimeType.trim().isEmpty()
+                pendingDownloadName = sanitizeDownloadName(fileName);
+                pendingDownloadMime = mimeType == null || mimeType.trim().isEmpty()
                         ? "application/octet-stream" : mimeType.trim();
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    ContentValues values = new ContentValues();
-                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
-                    values.put(MediaStore.Downloads.MIME_TYPE, safeMime);
-                    values.put(MediaStore.Downloads.RELATIVE_PATH,
-                            Environment.DIRECTORY_DOWNLOADS + "/Digital Card Binder");
-                    values.put(MediaStore.Downloads.IS_PENDING, 1);
-                    pendingDownloadUri = getContentResolver().insert(
-                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                    if (pendingDownloadUri == null) return "error";
-                    pendingDownloadOutput = getContentResolver().openOutputStream(pendingDownloadUri);
-                    if (pendingDownloadOutput == null) {
-                        closePendingDownload(false);
-                        return "error";
-                    }
-                } else {
-                    File directory = Environment.getExternalStoragePublicDirectory(
-                            Environment.DIRECTORY_DOWNLOADS);
-                    if (!directory.exists() && !directory.mkdirs()) return "error";
-                    pendingDownloadFile = new File(directory, safeName);
-                    pendingDownloadOutput = new FileOutputStream(pendingDownloadFile);
-                }
+                File directory = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                if (directory == null || (!directory.exists() && !directory.mkdirs())) return "error";
+                pendingDownloadFile = File.createTempFile("binder-gif-", ".part", directory);
+                pendingDownloadOutput = new FileOutputStream(pendingDownloadFile);
                 return "ready";
             } catch (Throwable error) {
                 closePendingDownload(false);
@@ -461,9 +444,45 @@ public class MainActivity extends Activity {
                     ContentValues ready = new ContentValues();
                     ready.put(MediaStore.Downloads.IS_PENDING, 0);
                     getContentResolver().update(pendingDownloadUri, ready, null, null);
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, pendingDownloadName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, pendingDownloadMime);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH,
+                            Environment.DIRECTORY_DOWNLOADS + "/Digital Card Binder");
+                    values.put(MediaStore.Downloads.IS_PENDING, 1);
+                    Uri uri = getContentResolver().insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) throw new IOException("다운로드 폴더를 열 수 없습니다.");
+                    try (OutputStream output = getContentResolver().openOutputStream(uri);
+                         java.io.InputStream input = new java.io.FileInputStream(pendingDownloadFile)) {
+                        if (output == null) throw new IOException("다운로드 파일을 열 수 없습니다.");
+                        byte[] buffer = new byte[8192];
+                        int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                    } catch (Throwable error) {
+                        getContentResolver().delete(uri, null, null);
+                        throw error;
+                    }
+                    ContentValues ready = new ContentValues();
+                    ready.put(MediaStore.Downloads.IS_PENDING, 0);
+                    getContentResolver().update(uri, ready, null, null);
+                } else {
+                    File directory = Environment.getExternalStoragePublicDirectory(
+                            Environment.DIRECTORY_DOWNLOADS);
+                    if (!directory.exists() && !directory.mkdirs()) throw new IOException("다운로드 폴더를 만들 수 없습니다.");
+                    try (OutputStream output = new FileOutputStream(new File(directory, pendingDownloadName));
+                         java.io.InputStream input = new java.io.FileInputStream(pendingDownloadFile)) {
+                        byte[] buffer = new byte[8192];
+                        int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                    }
                 }
+                if (pendingDownloadFile != null) pendingDownloadFile.delete();
                 pendingDownloadUri = null;
                 pendingDownloadFile = null;
+                pendingDownloadName = null;
+                pendingDownloadMime = null;
                 return "saved";
             } catch (Throwable error) {
                 closePendingDownload(false);
@@ -536,6 +555,8 @@ public class MainActivity extends Activity {
             if (!keepFile && pendingDownloadFile != null) pendingDownloadFile.delete();
             pendingDownloadUri = null;
             pendingDownloadFile = null;
+            pendingDownloadName = null;
+            pendingDownloadMime = null;
         }
 
         @JavascriptInterface

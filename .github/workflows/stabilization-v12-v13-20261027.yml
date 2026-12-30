@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="DigitalCardBinder_v1.0.4.apk"
+          APK="DigitalCardBinder_v1.0.5.apk"
           test -s "$APK"
           APK_SIGNER=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -n 1)
           AAPT=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name aapt | sort -V | tail -n 1)
@@ -43,7 +43,7 @@ jobs:
           test -n "$AAPT"
           "$APK_SIGNER" verify --verbose --print-certs "$APK"
           "$AAPT" dump badging "$APK" > /tmp/dcb-apk-badging.txt
-          grep -F "package: name='io.github.digitalcardbinder.app.test' versionCode='19' versionName='1.0.4'" /tmp/dcb-apk-badging.txt
+          grep -F "package: name='io.github.digitalcardbinder.app.test' versionCode='20' versionName='1.0.5'" /tmp/dcb-apk-badging.txt
           echo "Existing signed APK identity and version verified; binary was not rebuilt."
       - name: Synchronize HTML asset versions and metrics
         run: npm run site:prepare
