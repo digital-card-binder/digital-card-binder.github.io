@@ -3907,6 +3907,23 @@
     image.draggable = false;
     node.append(image);
 
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "studio-card-remove";
+    removeButton.setAttribute("aria-label", `${entry.card.name} 카드 삭제`);
+    removeButton.textContent = "×";
+    const clearPlacement = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (Number.isInteger(entry.slotIndex)) {
+        state.selectedSlots = new Set([entry.slotIndex]);
+        clearQuickSlot();
+      }
+    };
+    removeButton.addEventListener("pointerdown", clearPlacement);
+    removeButton.addEventListener("click", clearPlacement);
+    node.append(removeButton);
+
     if (ownership !== null) {
       const badge = document.createElement("span");
       badge.className = `studio-custom-ownership-badge ${ownership ? "is-owned" : "is-missing"}`;
