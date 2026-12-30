@@ -1,5 +1,7 @@
 "use strict";
 
+// Mobile refresh marker: 2026-12-30 news media update
+
 const DEFAULT_TITLE = "디지털 카드 바인더";
 const DEFAULT_URL = "/news.html";
 const NETWORK_FIRST_PATHS = new Set([
