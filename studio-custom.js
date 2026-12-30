@@ -5744,7 +5744,7 @@
         schemaVersion: BINDER_SCHEMA_VERSION,
         ownerUid: state.user.uid,
         title,
-        linkedDexId: binderId,
+        linkedDexId: state.linkedDexId,
         pageOrder: state.pages.map((page) => page.id),
         summary: {
           pageCount: state.pages.length,
@@ -5765,7 +5765,8 @@
       await batch.commit();
 
       let linkedDexAddedCount = 0;
-      const binderDexId = binderId;
+      const binderDexId = clean(state.linkedDexId);
+      if (binderDexId) {
       const binderCards = state.pages.flatMap((page) =>
         (page.placements || []).map((entry) => entry.card || {}),
       );
@@ -5822,8 +5823,7 @@
           return cards.length;
         },
       );
-      state.linkedDexId = binderDexId;
-      await loadCustomDexes();
+      }
       const [savedRoot, savedPagesSnapshot] = await Promise.all([
         firestoreModule.getDoc(reference),
         firestoreModule.getDocs(firestoreModule.collection(reference, "pages")),
