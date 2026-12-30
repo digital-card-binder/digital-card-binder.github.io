@@ -6048,6 +6048,71 @@
   });
   customPrintButton.addEventListener("click", () => void startCustomPrint());
   panel.querySelector("#studio-custom-gif-button")?.addEventListener("click", () => void exportBinderGif());
+  function initializeStudioWizard() {
+    const wizardButtons = [...panel.querySelectorAll("[data-wizard-step]")];
+    const wizardStatus = panel.querySelector("#studio-wizard-status");
+    const wizardNext = panel.querySelector("#studio-wizard-next");
+    const startChoice = panel.querySelector("#studio-start-choice");
+    if (!wizardButtons.length || !wizardStatus) return;
+
+    const stepCopy = {
+      1: ["1단계 · 시작하기", "빈 바인더로 시작하거나 실제 바인더 사진을 선택하세요."],
+      2: ["2단계 · 페이지 구성", "페이지 수와 카드 포켓 그리드를 정한 뒤 다음 단계로 이동하세요."],
+      3: ["3단계 · 카드 채우기", "미리보기의 칸을 누르고 카드 찾기·사진 넣기·빈칸을 사용하세요."],
+      4: ["4단계 · 저장·내보내기", "완성한 바인더를 나만의 도감, GIF 또는 PDF로 저장하세요."],
+    };
+    let currentStep = startChoice?.hidden ? 2 : 1;
+
+    function setWizardStep(step, { allowBeforeStart = false } = {}) {
+      const nextStep = Math.max(1, Math.min(4, Number(step) || 1));
+      if (nextStep > 1 && startChoice && !startChoice.hidden && !allowBeforeStart) {
+        currentStep = 1;
+      } else {
+        currentStep = nextStep;
+      }
+      panel.classList.remove("wizard-step-1", "wizard-step-2", "wizard-step-3", "wizard-step-4");
+      panel.classList.add(`wizard-step-${currentStep}`);
+      wizardButtons.forEach((button) => {
+        const active = Number(button.dataset.wizardStep) === currentStep;
+        button.classList.toggle("is-current", active);
+        button.setAttribute("aria-current", active ? "step" : "false");
+      });
+      const copy = stepCopy[currentStep];
+      wizardStatus.innerHTML = `<strong>${copy[0]}</strong><span>${copy[1]}</span>`;
+      if (wizardNext) {
+        wizardNext.hidden = currentStep === 1 || currentStep === 4;
+        wizardNext.textContent = currentStep === 2
+          ? "다음 단계 · 카드 채우기"
+          : "다음 단계 · 저장·내보내기";
+      }
+    }
+
+    wizardButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setWizardStep(Number(button.dataset.wizardStep));
+      });
+    });
+    wizardNext?.addEventListener("click", () => setWizardStep(currentStep + 1));
+    const advanceAfterStart = () => {
+      window.setTimeout(() => {
+        if (startChoice?.hidden) setWizardStep(2, { allowBeforeStart: true });
+      }, 0);
+    };
+    panel.querySelector("#studio-start-blank")?.addEventListener("click", advanceAfterStart);
+    panel.querySelector("#studio-quick-page-scan")?.addEventListener("change", advanceAfterStart);
+    panel.querySelector("#studio-custom-photo-camera")?.addEventListener("change", advanceAfterStart);
+    panel.querySelector("#studio-custom-photo-album")?.addEventListener("change", advanceAfterStart);
+    newButton?.addEventListener("click", () => window.setTimeout(() => setWizardStep(1), 0));
+    resetButton?.addEventListener("click", () => window.setTimeout(() => setWizardStep(1), 0));
+
+    if (startChoice) {
+      new MutationObserver(() => {
+        if (startChoice.hidden && currentStep === 1) setWizardStep(2, { allowBeforeStart: true });
+      }).observe(startChoice, { attributes: true, attributeFilter: ["hidden"] });
+    }
+    setWizardStep(currentStep, { allowBeforeStart: true });
+  }
+
   updateArtUi();
   updatePhotoImportUi();
   updateQuickEditorUi();
@@ -6070,6 +6135,7 @@
   });
 
   resetEditor(false);
+  initializeStudioWizard();
   activateTab(window.location.hash === "#studio-custom" ? "custom" : "print", false);
   updateSaveUi();
   updateCustomPrintUi();
