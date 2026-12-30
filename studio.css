@@ -4271,3 +4271,91 @@ body[data-page="binder-studio"] {
 .studio-gif-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .studio-gif-actions .studio-primary-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px}
 .studio-gif-actions .studio-text-button{min-height:44px}
+
+
+/* 2026-12-30 Binder Studio first-step flow */
+.studio-flow-guide {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px;
+  border: 1px solid #dce8ee;
+  border-radius: 16px;
+  background: #f8fcfd;
+}
+.studio-flow-guide-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 7px;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 11px;
+  color: #6d7d8b;
+}
+.studio-flow-guide-item:not(:last-child)::after {
+  content: "›";
+  position: absolute;
+  right: -4px;
+  color: #a9bac4;
+  font-size: .9rem;
+  font-weight: 900;
+}
+.studio-flow-guide-item > span {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9f0f4;
+  color: #5c7383;
+  font-size: .62rem;
+  font-weight: 900;
+}
+.studio-flow-guide-item strong,
+.studio-flow-guide-item small {
+  grid-column: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-flow-guide-item strong {
+  color: #3d5262;
+  font-size: .68rem;
+}
+.studio-flow-guide-item small {
+  margin-top: 1px;
+  color: #84939f;
+  font-size: .52rem;
+}
+.studio-flow-guide-item.is-current {
+  background: #eaf9fb;
+}
+.studio-flow-guide-item.is-current > span {
+  background: #55afbe;
+  color: #fff;
+}
+.studio-flow-guide-item.is-current strong {
+  color: #165a6d;
+}
+@media (max-width: 690px) {
+  .studio-flow-guide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+  }
+  .studio-flow-guide-item {
+    grid-template-columns: 23px minmax(0, 1fr);
+    padding: 7px;
+  }
+  .studio-flow-guide-item > span {
+    width: 23px;
+    height: 23px;
+  }
+  .studio-flow-guide-item:not(:last-child)::after {
+    display: none;
+  }
+}
