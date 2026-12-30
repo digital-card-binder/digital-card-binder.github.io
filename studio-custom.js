@@ -5536,6 +5536,7 @@
           });
           const next = {
             id: binderDexId,
+            binderId: binderDexId,
             title,
             description: "바인더 스튜디오에서 저장한 카드 도감",
             cards,
