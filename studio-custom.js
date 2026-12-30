@@ -4742,6 +4742,15 @@
       status.textContent = nativeSaved
         ? `저장 완료 · 다운로드 폴더 · ${pages.length}페이지 · ${(blob.size / 1048576).toFixed(1)}MB`
         : `완성 · ${pages.length}페이지 · ${(blob.size / 1048576).toFixed(1)}MB`;
+      if (nativeSaved && window.POKEMON_DEX_ANDROID_APP && window.DigitalCardBinderApp?.openLastDownloadedFile) {
+        download.textContent = "저장한 GIF 열기";
+        download.addEventListener("click", (event) => {
+          event.preventDefault();
+          if (!window.DigitalCardBinderApp.openLastDownloadedFile()) {
+            status.textContent = "파일을 열 수 없습니다. 다운로드 폴더에서 GIF를 확인해 주세요.";
+          }
+        });
+      }
       cancel.textContent = "닫기";
       actions.prepend(download);
       const file = new File([blob], download.download, { type: "image/gif" });

@@ -11,12 +11,12 @@ const app=read("android-app/app/src/main/java/io/github/digitalcardbinder/app/Bi
 const permissions=read("android-app/app/src/main/AndroidManifest.xml");
 const pwa=read("pwa.js");
 
-test("published Android v1.0.5 binary matches Gradle and remote update manifest",()=>{
-  assert.equal(config.versionCode,20);
-  assert.equal(config.versionName,"1.0.5");
+test("published Android v1.0.6 binary matches Gradle and remote update manifest",()=>{
+  assert.equal(config.versionCode,21);
+  assert.equal(config.versionName,"1.0.6");
   assert.match(gradle,/applicationId 'io\.github\.digitalcardbinder\.app\.test'/);
-  assert.match(gradle,/versionCode 20/);
-  assert.match(gradle,/versionName '1\.0\.5'/);
+  assert.match(gradle,/versionCode 21/);
+  assert.match(gradle,/versionName '1\.0\.6'/);
   assert.match(gradle,/minSdk 26/);
   assert.match(gradle,/targetSdk 35/);
   assert.match(gradle,/compileSdk 36/);
@@ -70,11 +70,11 @@ test("PWA home, global search, own dex, studio and card radar navigation are dis
   assert.match(read("card-radar.html"),/card-radar/);
 });
 
-test("Android build workflow and packaged artifact use matching v1.0.5 release names",()=>{
+test("Android build workflow and packaged artifact use matching v1.0.6 release names",()=>{
   const workflow=read(".github/workflows/build-android-apk.yml");
-  assert.match(workflow,/DigitalCardBinder_v1\.0\.5\.apk/);
+  assert.match(workflow,/DigitalCardBinder_v1\.0\.6\.apk/);
   assert.match(workflow,/assembleDebug/);
   assert.match(workflow,/google-services\.json/);
-  assert.match(workflow,/Build Android APK v1\.0\.5/);
-  assert.ok(statSync(new URL("../DigitalCardBinder_v1.0.5.apk",import.meta.url)).size>1_000_000);
+  assert.match(workflow,/Build Android APK v1\.0\.6/);
+  assert.ok(statSync(new URL("../DigitalCardBinder_v1.0.6.apk",import.meta.url)).size>1_000_000);
 });

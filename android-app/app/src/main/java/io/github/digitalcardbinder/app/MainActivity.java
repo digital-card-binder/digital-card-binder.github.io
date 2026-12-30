@@ -96,6 +96,7 @@ public class MainActivity extends Activity {
     private File pendingDownloadFile;
     private String pendingDownloadName;
     private String pendingDownloadMime;
+    private Uri lastDownloadedUri;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -467,6 +468,7 @@ public class MainActivity extends Activity {
                     ContentValues ready = new ContentValues();
                     ready.put(MediaStore.Downloads.IS_PENDING, 0);
                     getContentResolver().update(uri, ready, null, null);
+                    lastDownloadedUri = uri;
                 } else {
                     File directory = Environment.getExternalStoragePublicDirectory(
                             Environment.DIRECTORY_DOWNLOADS);
@@ -487,6 +489,20 @@ public class MainActivity extends Activity {
             } catch (Throwable error) {
                 closePendingDownload(false);
                 return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean openLastDownloadedFile() {
+            try {
+                if (lastDownloadedUri == null) return false;
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                intent.setDataAndType(lastDownloadedUri, "image/gif");
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(intent, "GIF 열기"));
+                return true;
+            } catch (Throwable error) {
+                return false;
             }
         }
 

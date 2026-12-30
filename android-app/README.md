@@ -2,9 +2,9 @@
 
 This Android WebView shell opens the live Digital Card Binder site so site updates are reflected without rebuilding the APK. Native bridges handle Google sign-in and owner-only Google Sheets authorization without loading Google OAuth inside the embedded WebView.
 
-## v1.0.5
+## v1.0.6
 
-- Binder Studio animated GIF exports are streamed to a temporary app file first, then moved to the device's `Downloads/Digital Card Binder` folder.
+- Binder Studio animated GIF exports are streamed to a temporary app file first, then moved to the device's `Downloads/Digital Card Binder` folder. The saved GIF can be opened from the completion dialog.
 
 ## v1.0.2
 
