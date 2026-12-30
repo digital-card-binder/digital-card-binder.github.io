@@ -1315,8 +1315,12 @@
     const selected = selectedSlotIndexes();
     if (!selected.length) return;
     selected.forEach((index) => {
+      const previousSlot = normalizeSlot(state.slots[index], index);
+      const restoredUnderlay = imageUnderlaySlot(previousSlot, index);
       removeCardAtSlot(index);
-      state.slots[index] = { index, type: "empty" };
+      state.slots[index] = restoredUnderlay.type === "image"
+        ? { ...restoredUnderlay }
+        : { index, type: "empty" };
     });
     pruneUnusedImages();
     state.selectedId = "";
@@ -2367,8 +2371,12 @@
     recordHistory();
     const slotIndex = quickSelectedSlotIndex();
     if (slotIndex < 0) return;
+    const previousSlot = normalizeSlot(state.slots[slotIndex], slotIndex);
+    const restoredUnderlay = imageUnderlaySlot(previousSlot, slotIndex);
     removeCardAtSlot(slotIndex);
-    state.slots[slotIndex] = { index: slotIndex, type: "empty" };
+    state.slots[slotIndex] = restoredUnderlay.type === "image"
+      ? { ...restoredUnderlay }
+      : { index: slotIndex, type: "empty" };
     state.selectedId = "";
     state.selectedSlots = new Set([slotIndex]);
     state.slotSelectMode = false;
