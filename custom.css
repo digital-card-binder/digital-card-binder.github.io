@@ -802,3 +802,21 @@ body[data-page="custom-dex"] #custom-card-grid .custom-card-actions .custom-card
   }
 }
 @media print{body[data-page="custom-dex"] #custom-card-grid .custom-card > .custom-owned-toggle{display:none}}
+
+#custom-workspace.is-binder-reader :is(#add-card-button,#custom-edit-order-button,#custom-dex-manage,.custom-workspace-filter,.custom-results-bar,#custom-bulk-toolbar,#custom-card-grid,#custom-cards-pagination,#custom-card-empty){display:none!important}
+#custom-binder-reader[hidden],#custom-binder-card-toggle[hidden]{display:none!important}
+.custom-binder-reader{display:grid;gap:14px;justify-items:center;min-width:0}
+.custom-binder-reader-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:12px;width:min(100%,520px);text-align:center}
+.custom-binder-reader-nav button{min-height:44px;border:1px solid #d7e0e8;border-radius:12px;background:#fff;color:#173c57;font-size:28px;line-height:1;cursor:pointer}
+.custom-binder-reader-nav button:disabled{opacity:.35;cursor:default}
+.custom-binder-reader-page{width:100%;min-width:0;touch-action:pan-y;user-select:none}
+.custom-binder-reader-stage{position:relative;isolation:isolate;overflow:hidden;width:100%;margin:0 auto;border:1px solid #d7e0e8;border-radius:12px;background:#eaf0f4;box-shadow:0 10px 25px rgba(26,44,64,.12)}
+.custom-binder-reader-background,.custom-binder-reader-grid,.custom-binder-reader-cards{position:absolute;inset:0;width:100%;height:100%}
+.custom-binder-reader-background{object-fit:cover}
+.custom-binder-reader-grid{display:grid}
+.custom-binder-reader-tile{border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(12,39,61,.22);background-repeat:no-repeat;min-width:0;min-height:0}
+.custom-binder-reader-card{position:absolute;filter:drop-shadow(0 3px 5px rgba(15,27,42,.2));transform-origin:center}
+.custom-binder-reader-card img{display:block;width:100%;height:auto;border-radius:3px}
+.custom-binder-reader-badge{position:absolute;top:3px;right:3px;padding:2px 4px;border-radius:4px;font-size:clamp(7px,1.7vw,11px);font-weight:700;background:rgba(82,91,103,.86);color:white}
+.custom-binder-reader-badge.is-owned{background:rgba(21,111,103,.88)}
+.custom-binder-reader-status{padding:24px;text-align:center;color:var(--ink-soft)}

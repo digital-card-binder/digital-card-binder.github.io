@@ -150,6 +150,7 @@
     return {
       id,
       title,
+      ...(clean(value.binderId) ? { binderId: clean(value.binderId) } : {}),
       description: clean(value.description).slice(0, 180),
       cards: uniqueCards,
       createdAt: clean(value.createdAt) || new Date().toISOString(),
@@ -444,7 +445,7 @@
         <span class="custom-dex-tile-icon ui-icon ui-icon--binder" aria-hidden="true"></span>
         <span class="custom-dex-tile-copy">
           <strong>${escapeHtml(dex.title)}</strong>
-          <small>${owned} / ${dex.cards.length}장 보유</small>
+          <small>${binderIdForDex(dex) ? "바인더 도감 · " : ""}${owned} / ${dex.cards.length}장 보유</small>
         </span>
         <span class="custom-dex-tile-arrow">›</span>
       `;
@@ -1095,9 +1096,36 @@
     $("custom-card-grid")?.scrollIntoView?.({ block: "start", behavior: "instant" });
   }
 
+  function binderIdForDex(dex) {
+    const id = clean(dex?.binderId || dex?.id);
+    return /^binder_[A-Za-z0-9_-]+$/.test(id) ? id : "";
+  }
+
+  let activeBinderDex = "";
+  let showBinderCards = false;
+
   function renderWorkspace() {
     const workspace = $("custom-workspace");
     const dex = currentDex();
+    const binderId = binderIdForDex(dex);
+    if (activeBinderDex !== binderId) {
+      window.CustomBinderReader?.close();
+      activeBinderDex = binderId;
+      showBinderCards = false;
+    }
+    const reader = $("custom-binder-reader");
+    const toggle = $("custom-binder-card-toggle");
+    workspace.classList.toggle("is-binder-reader", Boolean(binderId && !showBinderCards));
+    if (reader) reader.hidden = !binderId || showBinderCards;
+    if (toggle) {
+      toggle.hidden = !binderId;
+      toggle.textContent = showBinderCards ? "바인더 보기" : "카드 목록";
+      toggle.onclick = () => {
+        showBinderCards = !showBinderCards;
+        window.CustomBinderReader?.close();
+        renderWorkspace();
+      };
+    }
     renderBulkToolbar(dex);
     if (!dex) {
       workspace.hidden = true;
@@ -1112,6 +1140,14 @@
     $("selected-dex-description").textContent = dex.description || "설명 없음";
     const owned = dex.cards.filter((card) => card.owned).length;
     $("selected-dex-progress").textContent = `${owned} / ${dex.cards.length}장 보유`;
+
+    if (binderId && !showBinderCards && reader && window.CustomBinderReader) {
+      $("custom-card-grid").replaceChildren();
+      $("custom-cards-pagination").hidden = true;
+      $("custom-card-empty").hidden = true;
+      window.CustomBinderReader.open({ reader, binderId, dex, user: state.user, firebase: state.firebase });
+      return;
+    }
 
     const visibleEntries = filteredEntries(dex);
     $("custom-result-count").textContent = String(visibleEntries.length);

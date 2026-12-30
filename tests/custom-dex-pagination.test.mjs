@@ -24,7 +24,7 @@ function harness(total = 125) {
     }
   };
   const nodes = new Map([
-    ["custom-workspace",{hidden:true}],
+    ["custom-workspace",{hidden:true,classList:{toggle(){}}}],
     ["custom-no-selection",{hidden:false}],
     ["selected-dex-title",{textContent:""}],
     ["selected-dex-description",{textContent:""}],
@@ -39,6 +39,8 @@ function harness(total = 125) {
   ]);
   const state={customCardVisibleCount:50,customCardPageStart:0,bulkOrderMode:false,query:"",filter:"all"};
   const context={state,CUSTOM_CARD_PAGE_SIZE:50,
+    clean:(value)=>String(value||"").trim(),
+    window:{},
     $:(name)=>nodes.get(name),
     currentDex:()=>dex,
     filteredEntries:()=>dex.cards.filter(x=>
