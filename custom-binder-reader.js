@@ -11,13 +11,17 @@
     return node;
   };
 
-  function release(session) {
-    session.urls.forEach((url) => URL.revokeObjectURL(url));
-    session.urls.clear();
+  function release(session, urls = session.urls) {
+    for (const url of urls) {
+      URL.revokeObjectURL(url);
+      session.urls.delete(url);
+    }
   }
 
   function close() {
     if (!current) return;
+    current.animation?.cancel();
+    current.zoom?.close();
     release(current);
     current.reader.replaceChildren();
     current = null;
@@ -66,80 +70,151 @@
     return dex.cards.find((entry) => keys.includes(entry.key))?.owned;
   }
 
+  function pageRatio(page) {
+    return clamp(page.grid?.cols, 1, 5, 3) * 63 / (clamp(page.grid?.rows, 1, 5, 4) * 88);
+  }
+
+  async function buildStage(session, page, request) {
+    const cols = clamp(page.grid?.cols, 1, 5, 3);
+    const rows = clamp(page.grid?.rows, 1, 5, 4);
+    const stage = element("div", "custom-binder-reader-stage");
+    stage.style.aspectRatio = `${cols * 63} / ${rows * 88}`;
+
+    const images = new Map((page.images || []).map((image) => [image.id, image]));
+    const relevantIds = new Set((page.slots || []).map((slot) => slot.type === "card" ? slot.underlayImageId : slot.imageId).filter(Boolean));
+    const [background, tiles] = await Promise.all([
+      sourceUrl(session, page.background, request),
+      Promise.all([...relevantIds].map(async (id) => [id, await sourceUrl(session, images.get(id), request)])),
+    ]);
+    if (current !== session || request !== session.request) return null;
+    if (background) {
+      const image = element("img", "custom-binder-reader-background");
+      image.src = background;
+      image.alt = "";
+      stage.append(image);
+    }
+    const grid = element("div", "custom-binder-reader-grid");
+    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+    const tileUrls = new Map(tiles);
+    for (let i = 0; i < cols * rows; i++) {
+      const tile = element("div", "custom-binder-reader-tile");
+      const slot = (page.slots || [])[i];
+      const id = slot?.type === "card" ? slot.underlayImageId : slot?.imageId;
+      const url = tileUrls.get(id);
+      if (url) cropTile(tile, slot.type === "card" ? slot.underlayCrop : slot.crop, url);
+      grid.append(tile);
+    }
+    stage.append(grid);
+    const layer = element("div", "custom-binder-reader-cards");
+    for (const card of [...(page.cards || [])].sort((a, b) => Number(a.z) - Number(b.z))) {
+      const node = element("div", "custom-binder-reader-card");
+      node.style.left = `${Number(card.x) || 0}%`;
+      node.style.top = `${Number(card.y) || 0}%`;
+      node.style.width = `${Number(card.width) || 100 / cols}%`;
+      node.style.transform = `rotate(${Number(card.rotation) || 0}deg)`;
+      const image = element("img");
+      image.alt = clean(card.name);
+      image.src = clean(card.imageUrl || card.normalImageUrl);
+      image.draggable = false;
+      const owned = ownership(session.dex, card);
+      if (owned === false) {
+        const mode = session.binder.settings?.missingCardDisplay;
+        if (mode === "dim" || mode === "grayscale") image.style.filter = "grayscale(1)";
+        if (mode === "empty") image.style.visibility = "hidden";
+      }
+      node.append(image);
+      if (owned !== undefined) node.append(element("span", `custom-binder-reader-badge ${owned ? "is-owned" : ""}`, owned ? "보유" : "미보유"));
+      layer.append(node);
+    }
+    stage.append(layer);
+    return stage;
+  }
+
+  function leaf(stage, side) {
+    const node = element("div", `custom-binder-reader-leaf is-${side}`);
+    if (stage) node.append(stage);
+    return node;
+  }
+
+  function spreadFor(session, stages) {
+    const spread = element("div", "custom-binder-reader-spread");
+    spread.style.setProperty("--leaf-ratio", String(session.ratio));
+    spread.append(leaf(stages[0], "left"), leaf(stages[1], "right"));
+    return spread;
+  }
+
+  async function flip(session, oldSpread, newSpread, forward) {
+    if (!oldSpread || !oldSpread.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const scene = spreadFor(session, []);
+    scene.className += " is-flipping";
+    scene.setAttribute("aria-hidden", "true");
+    const oldLeaves = oldSpread.children;
+    const newLeaves = newSpread.children;
+    const fixedLeft = (forward ? oldLeaves[0] : newLeaves[0]).cloneNode(true);
+    const fixedRight = (forward ? newLeaves[1] : oldLeaves[1]).cloneNode(true);
+    const sheet = element("div", `custom-binder-reader-sheet is-${forward ? "forward" : "backward"}`);
+    const front = (forward ? oldLeaves[1] : oldLeaves[0]).cloneNode(true);
+    const back = (forward ? newLeaves[0] : newLeaves[1]).cloneNode(true);
+    front.className += " is-front";
+    back.className += " is-back";
+    sheet.append(front, back);
+    scene.replaceChildren(fixedLeft, fixedRight, sheet);
+    session.pageArea.replaceChildren(scene);
+    const animation = sheet.animate([
+      { transform: "rotateY(0deg)", offset: 0 },
+      { transform: `rotateY(${forward ? -94 : 94}deg)`, offset: .5 },
+      { transform: `rotateY(${forward ? -180 : 180}deg)`, offset: 1 },
+    ], { duration: 650, easing: "cubic-bezier(.4,0,.25,1)", fill: "forwards" });
+    session.animation = animation;
+    try { await animation.finished; } catch { /* Closing the reader cancels the flip. */ }
+    if (session.animation === animation) session.animation = null;
+  }
+
+  function updateNav(session) {
+    const { index, pages, prev, next, position, busy } = session;
+    position.textContent = index + 1 === pages.length
+      ? `${index + 1} / ${pages.length}`
+      : `${index + 1}–${index + 2} / ${pages.length}`;
+    prev.disabled = busy || index === 0;
+    next.disabled = busy || index + 2 >= pages.length;
+  }
+
   async function renderPage(session, index) {
-    if (current !== session || index < 0 || index >= session.pages.length) return;
+    if (current !== session || session.busy || index < 0 || index >= session.pages.length || index % 2) return;
     const request = ++session.request;
-    session.index = index;
-    release(session);
-    const { pageArea, position, prev, next } = session;
-    position.textContent = `${index + 1} / ${session.pages.length}`;
-    prev.disabled = index === 0;
-    next.disabled = index === session.pages.length - 1;
-    pageArea.replaceChildren(element("p", "custom-binder-reader-status", "페이지를 불러오는 중…"));
+    const previous = new Set(session.urls);
+    const { pageArea } = session;
+    session.busy = true;
+    updateNav(session);
+    pageArea.setAttribute("aria-busy", "true");
+    if (!session.spread) pageArea.replaceChildren(element("p", "custom-binder-reader-status", "페이지를 불러오는 중…"));
     try {
-      const page = session.pages[index];
-      const cols = clamp(page.grid?.cols, 1, 5, 3);
-      const rows = clamp(page.grid?.rows, 1, 5, 4);
-      const stage = element("div", "custom-binder-reader-stage");
-      stage.style.aspectRatio = `${cols * 63} / ${rows * 88}`;
-      stage.style.maxWidth = `${cols * 63 * 2.5}px`;
-      const images = new Map((page.images || []).map((image) => [image.id, image]));
-      const relevantIds = new Set((page.slots || []).map((slot) => slot.type === "card" ? slot.underlayImageId : slot.imageId).filter(Boolean));
-      const [background, tiles] = await Promise.all([
-        sourceUrl(session, page.background, request),
-        Promise.all([...relevantIds].map(async (id) => [id, await sourceUrl(session, images.get(id), request)])),
-      ]);
+      const stages = await Promise.all([index, index + 1].map(i =>
+        session.pages[i] ? buildStage(session, session.pages[i], request) : null));
       if (current !== session || request !== session.request) return;
-      if (background) {
-        const image = element("img", "custom-binder-reader-background");
-        image.src = background;
-        image.alt = "";
-        stage.append(image);
-      }
-      const grid = element("div", "custom-binder-reader-grid");
-      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-      grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
-      const tileUrls = new Map(tiles);
-      for (let i = 0; i < cols * rows; i++) {
-        const tile = element("div", "custom-binder-reader-tile");
-        const slot = (page.slots || [])[i];
-        const id = slot?.type === "card" ? slot.underlayImageId : slot?.imageId;
-        const url = tileUrls.get(id);
-        if (url) cropTile(tile, slot.type === "card" ? slot.underlayCrop : slot.crop, url);
-        grid.append(tile);
-      }
-      stage.append(grid);
-      const layer = element("div", "custom-binder-reader-cards");
-      for (const card of [...(page.cards || [])].sort((a, b) => Number(a.z) - Number(b.z))) {
-        const node = element("div", "custom-binder-reader-card");
-        node.style.left = `${Number(card.x) || 0}%`;
-        node.style.top = `${Number(card.y) || 0}%`;
-        node.style.width = `${Number(card.width) || 100 / cols}%`;
-        node.style.transform = `rotate(${Number(card.rotation) || 0}deg)`;
-        const image = element("img");
-        image.alt = clean(card.name);
-        image.src = clean(card.imageUrl || card.normalImageUrl);
-        image.draggable = false;
-        const owned = ownership(session.dex, card);
-        if (owned === false) {
-          const mode = session.binder.settings?.missingCardDisplay;
-          if (mode === "dim" || mode === "grayscale") image.style.filter = "grayscale(1)";
-          if (mode === "empty") image.style.visibility = "hidden";
-        }
-        node.append(image);
-        if (owned !== undefined) node.append(element("span", `custom-binder-reader-badge ${owned ? "is-owned" : ""}`, owned ? "보유" : "미보유"));
-        layer.append(node);
-      }
-      stage.append(layer);
-      pageArea.replaceChildren(stage);
+      const spread = spreadFor(session, stages);
+      await flip(session, session.spread, spread, index > session.index);
+      if (current !== session || request !== session.request) return;
+      pageArea.replaceChildren(spread);
+      session.spread = spread;
+      session.index = index;
+      release(session, previous);
     } catch (error) {
       if (current !== session || request !== session.request) return;
+      ++session.request;
       console.warn("바인더 페이지 불러오기 실패", error);
-      release(session);
+      release(session, [...session.urls].filter(url => !previous.has(url)));
       const retry = element("button", "manager-button", "다시 불러오기");
       retry.type = "button";
       retry.onclick = () => void renderPage(session, index);
-      pageArea.replaceChildren(element("p", "custom-binder-reader-status", "페이지를 불러오지 못했습니다."), retry);
+      pageArea.replaceChildren(...(session.spread ? [session.spread] : []), element("p", "custom-binder-reader-status", "페이지를 불러오지 못했습니다."), retry);
+    } finally {
+      if (current === session) {
+        session.busy = false;
+        pageArea.setAttribute("aria-busy", "false");
+        updateNav(session);
+      }
     }
   }
 
@@ -170,6 +245,7 @@
       if (!pages.length) throw new Error("저장된 페이지가 없습니다.");
       session.binder = binder;
       session.pages = pages;
+      session.ratio = Math.min(...pages.map(pageRatio));
       const nav = element("div", "custom-binder-reader-nav");
       const prev = element("button", "manager-button", "‹");
       const next = element("button", "manager-button", "›");
@@ -183,9 +259,25 @@
       const edit = element("a", "manager-button", "바인더 스튜디오에서 편집");
       edit.href = `./studio.html?binder=${encodeURIComponent(binderId)}#studio-custom`;
       Object.assign(session, { prev, next, position, pageArea });
-      prev.onclick = () => void renderPage(session, session.index - 1);
-      next.onclick = () => void renderPage(session, session.index + 1);
+      prev.onclick = () => void renderPage(session, session.index - 2);
+      next.onclick = () => void renderPage(session, session.index + 2);
       let touch = null;
+      let lastSwipe = 0;
+      pageArea.addEventListener("click", (event) => {
+        if (session.busy || Date.now() - lastSwipe < 400 || !event.target.closest) return;
+        const stage = event.target.closest(".custom-binder-reader-stage");
+        if (!stage || !session.spread?.contains(stage)) return;
+        const dialog = element("dialog", "custom-binder-reader-zoom");
+        if (!dialog.showModal) return;
+        const closeButton = element("button", "manager-button", "닫기");
+        closeButton.type = "button";
+        closeButton.onclick = () => dialog.close();
+        dialog.append(closeButton, stage.cloneNode(true));
+        dialog.addEventListener("close", () => { dialog.remove(); session.zoom = null; });
+        reader.append(dialog);
+        session.zoom = dialog;
+        dialog.showModal();
+      });
       pageArea.addEventListener("touchstart", (event) => {
         touch = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
       }, { passive: true });
@@ -194,7 +286,10 @@
         const dx = event.changedTouches[0].clientX - touch.x;
         const dy = event.changedTouches[0].clientY - touch.y;
         touch = null;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) void renderPage(session, session.index + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          lastSwipe = Date.now();
+          void renderPage(session, session.index + (dx < 0 ? 2 : -2));
+        }
       }, { passive: true });
       pageArea.addEventListener("touchcancel", () => { touch = null; });
       reader.replaceChildren(nav, pageArea, edit);
