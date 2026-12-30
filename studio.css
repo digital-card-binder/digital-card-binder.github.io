@@ -4517,6 +4517,7 @@ body[data-page="binder-studio"] {
   font-size: .59rem;
   line-height: 1.45;
 }
+.studio-wizard-next[hidden] { display: none !important; }
 .studio-wizard-next {
   display: block;
   width: 100%;
