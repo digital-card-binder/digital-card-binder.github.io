@@ -395,6 +395,35 @@
     });
   }
 
+  function bindHomeAppGuide() {
+    const guide = document.querySelector(".home-app-guide");
+    if (!guide || guide.dataset.bound === "true") return;
+    guide.dataset.bound = "true";
+
+    const android = document.getElementById("home-app-guide-android");
+    const ios = document.getElementById("home-app-guide-ios");
+    const androidDownload = document.getElementById("android-app-download-button");
+    const iosInstall = document.getElementById("ios-pwa-button");
+
+    android?.addEventListener("click", () => {
+      if (androidDownload) {
+        androidDownload.click();
+        androidDownload.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } else {
+        window.alert("안드로이드에서 디지털 카드 바인더를 열어 주세요.");
+      }
+    });
+
+    ios?.addEventListener("click", () => {
+      if (iosInstall) {
+        iosInstall.click();
+        iosInstall.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } else {
+        window.alert("아이폰 Safari에서 디지털 카드 바인더를 열어 주세요.");
+      }
+    });
+  }
+
   async function refreshCard() {
     const card = document.getElementById("ios-pwa-card");
     if (!card) return;
@@ -502,6 +531,7 @@
     if (document.body?.dataset.page === "dashboard" || document.getElementById("dashboard-news-strip")) {
       configureAppCards();
       bindAndroidDownload();
+      bindHomeAppGuide();
       await maybePromptAndroidNativeUpdate();
       await refreshCard();
     }
