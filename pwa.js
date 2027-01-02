@@ -326,9 +326,17 @@
 
   function configureAppCards() {
     const grid = document.getElementById("platform-app-grid");
+    const homeGuide = document.querySelector(".home-app-guide");
     const androidCard = document.getElementById("android-app-download");
     const iosCard = document.getElementById("ios-pwa-card");
     if (!grid) return;
+
+    // 이미 앱 또는 PWA로 실행 중이면 설치 안내는 다시 보여주지 않습니다.
+    if (isAndroidNativeApp() || isStandalone()) {
+      if (homeGuide) homeGuide.hidden = true;
+    } else if (homeGuide) {
+      homeGuide.hidden = false;
+    }
 
     if (isAndroidNativeApp()) {
       grid.hidden = true;
